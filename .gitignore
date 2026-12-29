@@ -1,0 +1,9 @@
+# Archivos transitorios de Roblox Studio
+*.rbxl.lock
+*.rbxlx.lock
+
+# Archivos de sistema y editores
+.DS_Store
+Thumbs.db
+*.swp
+*~

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Roblox Studio MCP",
+    "description": "Connects DeepSeek Harness to Roblox Studio's official MCP server over stdio."
+  }
+}
