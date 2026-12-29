@@ -1,9 +1,7 @@
--- Coleccion
--- Servidor autoritativo de la prueba 2:
---   * recogida fisica validada contra el catalogo y el perfil cargado;
---   * monedas acumuladas solo en el servidor segun las rarezas exhibidas;
---   * HUD y avisos salen del servidor; no existe remoto cliente->servidor de premios;
---   * guardado por UserId mediante Guardado (DataStore real o simulacion de sesion).
+-- Coleccion — servidor autoritativo de la prueba 3.
+-- Reúne perfiles, aparición rotativa, recogida, monedas, tienda, pista temporal,
+-- ruta alta y reto diario. Todo el estado del jugador se modifica aquí.
+-- El cliente solo recibe snapshots y envía solicitudes de compra/reclamo por ID.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -14,43 +12,61 @@ local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
 
 local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
+local ZonasCocina = require(ReplicatedStorage:WaitForChild("ZonasCocina"))
+local TiendaCatalogo = require(ReplicatedStorage:WaitForChild("TiendaCatalogo"))
+local RetosDiarios = require(ReplicatedStorage:WaitForChild("RetosDiarios"))
 local Guardado = require(ServerScriptService:WaitForChild("Guardado"))
+local Apariciones = require(ServerScriptService:WaitForChild("Apariciones"))
 
 local guardado = Guardado.nuevo()
 local root = workspace:WaitForChild("SquishyMiniatura")
 local collectibleFolder = root:WaitForChild("Coleccionables")
 local dataFolder = ReplicatedStorage:WaitForChild("SquishyMiniatura")
-local estadoHUD = dataFolder:WaitForChild("EstadoHUD") :: RemoteEvent
-local avisoRecogida = dataFolder:WaitForChild("AvisoRecogida") :: RemoteEvent
-local perfilEvent = ServerStorage:WaitForChild("SquishyEventos"):WaitForChild("PerfilActualizado") :: BindableEvent
-local plantillas = ServerStorage:WaitForChild("SquishyMiniaturaPlantillas")
 
-local sesiones = {}
-local activos = {}
-local startedAt = os.clock()
-
-for _, model in ipairs(collectibleFolder:GetChildren()) do
-	if model:IsA("Model") then
-		local id = model:GetAttribute("CatalogoId")
-		local item = type(id) == "string" and Catalogo.Obtener(id) or nil
-		local body = model.PrimaryPart or model:FindFirstChild("Cuerpo")
-		if item and body and body:IsA("BasePart") then
-			local entry = {
-				item = item,
-				model = model,
-				body = body,
-				basePosition = model:GetAttribute("PosicionBase") or body.Position,
-				phase = model:GetAttribute("Fase") or 0,
-				amp = model:GetAttribute("AmplitudBob") or 0.3,
-				bobSpeed = model:GetAttribute("VelocidadBob") or 2.1,
-				spin = model:GetAttribute("VelocidadGiro") or 40,
-				collected = false,
-				legendLight = model:FindFirstChild("LuzLegendaria", true),
-			}
-			model:SetAttribute("Recolectado", false)
-			activos[id] = entry
-		end
+local function obtenerRemote(nombre)
+	local existing = dataFolder:FindFirstChild(nombre)
+	if existing and existing:IsA("RemoteEvent") then
+		return existing
 	end
+	if existing then
+		existing:Destroy()
+	end
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = nombre
+	remote.Parent = dataFolder
+	return remote
+end
+
+local estadoHUD = obtenerRemote("EstadoHUD")
+local avisoRecogida = obtenerRemote("AvisoRecogida")
+local comprarRemoto = obtenerRemote("Comprar")
+local resultadoCompra = obtenerRemote("ResultadoCompra")
+local reclamarRetoRemoto = obtenerRemote("ReclamarReto")
+local avisoReto = obtenerRemote("AvisoReto")
+
+local eventos = ServerStorage:WaitForChild("SquishyEventos")
+local perfilEvent = eventos:WaitForChild("PerfilActualizado") :: BindableEvent
+local cojinPisado = eventos:WaitForChild("CojinPisado") :: BindableEvent
+
+local motor = Apariciones.nuevo({ zonaId = "cocina" })
+local creadosIniciales = motor:iniciar()
+local sesiones = {}
+local zona = ZonasCocina.ZonaActiva()
+
+local RANGO_RAREZA = {
+	Comun = 1,
+	Raro = 2,
+	Epico = 3,
+	Legendario = 4,
+}
+
+local function claveUpgrade(productoId)
+	if productoId == "trampolin_mejor" then
+		return "trampolinMejor"
+	elseif productoId == "acceso_zona_alta" then
+		return "accesoZonaAlta"
+	end
+	return nil
 end
 
 local function calcularIngreso(perfil)
@@ -98,23 +114,143 @@ local function diagnosticoGuardado()
 		persisteEntreReinicios = d.persisteEntreReinicios,
 		guardados = d.guardados,
 		cargas = d.cargas,
+		version = 3,
 	}
+end
+
+local function aplicarZonaAlta(abierta)
+	local cookies = root:FindFirstChild("PasarelaGalletas")
+	if not cookies then
+		return
+	end
+	cookies:SetAttribute("Desbloqueada", abierta)
+	for _, modelo in ipairs(cookies:GetChildren()) do
+		if modelo:IsA("Model") then
+			for _, d in ipairs(modelo:GetDescendants()) do
+				if d:IsA("BasePart") then
+					if d.Name == "Galleta" then
+						d.CanCollide = abierta
+						d.Transparency = abierta and 0 or 0.62
+					else
+						d.Transparency = abierta and 0 or 0.72
+					end
+				end
+			end
+		end
+	end
+	local aviso = cookies:FindFirstChild("AvisoZonaAlta")
+	if not aviso then
+		local primera = cookies:FindFirstChild("GalletaNube_01_Fresa")
+		local adornee = primera and primera:FindFirstChild("Galleta")
+		if adornee then
+			aviso = Instance.new("BillboardGui")
+			aviso.Name = "AvisoZonaAlta"
+			aviso.Adornee = adornee
+			aviso.Size = UDim2.fromOffset(260, 46)
+			aviso.StudsOffset = Vector3.new(0, 2.1, 0)
+			aviso.AlwaysOnTop = false
+			aviso.MaxDistance = 90
+			aviso.LightInfluence = 0
+			aviso.Parent = cookies
+			local etiqueta = Instance.new("TextLabel")
+			etiqueta.Size = UDim2.fromScale(1, 1)
+			etiqueta.BackgroundColor3 = Color3.fromRGB(255, 247, 232)
+			etiqueta.BackgroundTransparency = 0.08
+			etiqueta.BorderSizePixel = 0
+			etiqueta.Text = "ZONA ALTA BLOQUEADA\nDesbloquea las galletas en la tienda"
+			etiqueta.Font = Enum.Font.GothamBold
+			etiqueta.TextSize = 14
+			etiqueta.TextColor3 = Color3.fromRGB(127, 80, 124)
+			etiqueta.TextWrapped = true
+			etiqueta.Parent = aviso
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0, 14)
+			corner.Parent = etiqueta
+			local stroke = Instance.new("UIStroke")
+			stroke.Color = Color3.fromRGB(255, 197, 118)
+			stroke.Thickness = 2
+			stroke.Parent = etiqueta
+		end
+	end
+	if aviso then
+		aviso.Enabled = not abierta
+	end
+end
+
+local function objetivoPista(session, ahora)
+	if not session.pista then
+		return nil
+	end
+	if ahora >= session.pista.expiraEn then
+		session.pista = nil
+		return nil
+	end
+	return motor:objetivoMasRaro()
 end
 
 local function enviarEstado(session)
 	if not session.ready or session.player.Parent == nil then
 		return
 	end
+	local ahora = os.clock()
 	local perfil = session.profile
-	local conteo = contarColeccion(perfil)
+	local daily = perfil.daily
+	local pista = nil
+	if session.pista and ahora < session.pista.expiraEn then
+		local objetivo = objetivoPista(session, ahora)
+		if objetivo then
+			local pos = objetivo.punto.posicion
+			pista = {
+				activa = true,
+				restanteSegundos = math.ceil(session.pista.expiraEn - ahora),
+				nombre = objetivo.item.nombre,
+				rareza = objetivo.item.rareza,
+				posicion = Vector3.new(pos.X, pos.Y, pos.Z),
+			}
+		else
+			pista = {
+				activa = true,
+				restanteSegundos = math.ceil(session.pista.expiraEn - ahora),
+				nombre = "Buscando…",
+				rareza = "Comun",
+			}
+		end
+	elseif session.pista and ahora >= session.pista.expiraEn then
+		session.pista = nil
+	end
+
+	local siguienteEn = motor:proximoRespawn(ahora)
+	local activosCount = motor:conteoActivo()
 	estadoHUD:FireClient(session.player, {
 		perfilListo = true,
-		coleccion = conteo,
+		coleccion = contarColeccion(perfil),
 		total = Catalogo.Total,
 		monedas = math.floor(perfil.coins + 1e-9),
 		ingresoPorMinuto = session.income,
 		pendientes = listarPendientes(perfil),
 		guardado = diagnosticoGuardado(),
+		mejoras = {
+			trampolinMejor = perfil.upgrades.trampolinMejor == true,
+			accesoZonaAlta = perfil.upgrades.accesoZonaAlta == true,
+		},
+		pista = pista,
+		apariciones = {
+			activos = activosCount,
+			celdas = #motor.celdas,
+			puntos = #zona.puntos,
+			siguienteEn = siguienteEn and math.ceil(siguienteEn) or 0,
+		},
+		daily = {
+			dia = daily.dia,
+			retoId = session.reto.id,
+			nombre = session.reto.nombre,
+			descripcion = session.reto.descripcion,
+			progreso = daily.progreso,
+			meta = daily.meta,
+			completado = daily.completado,
+			reclamado = daily.premioReclamado,
+			premioMonedas = session.reto.premioMonedas,
+		},
 	})
 	session.lastCoinSent = math.floor(perfil.coins + 1e-9)
 end
@@ -149,6 +285,36 @@ local function publicarPerfil(session)
 		end
 	end
 	perfilEvent:Fire(session.player, owned)
+end
+
+local function prepararRetoDiario(session)
+	local hoy = RetosDiarios.DiaServidor()
+	local reto = RetosDiarios.SeleccionarParaDia(hoy)
+	local perfil = session.profile
+	local daily = perfil.daily
+	local cambio = false
+	if not daily or daily.dia ~= hoy or daily.retoId ~= reto.id then
+		perfil.daily = {
+			dia = hoy,
+			retoId = reto.id,
+			progreso = 0,
+			meta = reto.meta,
+			completado = false,
+			premioReclamado = false,
+			pisados = {},
+		}
+		cambio = true
+	else
+		daily.meta = reto.meta
+		if type(daily.pisados) ~= "table" then
+			daily.pisados = {}
+		end
+		if daily.progreso > reto.meta then
+			daily.progreso = reto.meta
+		end
+	end
+	session.reto = reto
+	return cambio
 end
 
 local function playGlowBurst(position, item)
@@ -198,42 +364,152 @@ local function playGlowBurst(position, item)
 	Debris:AddItem(holder, 0.4)
 end
 
-local function otorgar(session, item, position, opciones)
-	opciones = opciones or {}
+local function registrarProgreso(session, tipoEvento, dato)
+	if not session.ready or not session.reto then
+		return
+	end
+	local perfil = session.profile
+	local daily = perfil.daily
+	local reto = session.reto
+	if not daily or daily.dia ~= RetosDiarios.DiaServidor() or daily.retoId ~= reto.id then
+		return
+	end
+	if reto.tipo ~= tipoEvento or daily.completado then
+		return
+	end
+	local antes = daily.progreso
+	if tipoEvento == "recolectar" then
+		daily.progreso = math.min(daily.meta, daily.progreso + 1)
+	elseif tipoEvento == "pisar_cojines" then
+		if type(dato) == "string" and daily.pisados[dato] ~= true then
+			daily.pisados[dato] = true
+			daily.progreso = math.min(daily.meta, daily.progreso + 1)
+		end
+	elseif tipoEvento == "alcanzar_taza" then
+		daily.progreso = daily.meta
+	end
+	if daily.progreso ~= antes then
+		if daily.progreso >= daily.meta then
+			daily.completado = true
+			avisoReto:FireClient(session.player, {
+				tipo = "completado",
+				retoId = reto.id,
+				nombre = reto.nombre,
+				premioMonedas = reto.premioMonedas,
+			})
+		end
+		enviarEstado(session)
+		programarGuardado(session)
+	end
+end
+
+local function otorgar(session, entry, ahora)
 	if not session.ready or session.player.Parent == nil then
 		return false, "sin_sesion"
 	end
+	local item = entry.item
 	if Catalogo.Obtener(item.id) ~= item then
 		return false, "fuera_de_catalogo"
 	end
-	if session.profile.owned[item.id] == true then
-		return false, "duplicado"
+	if motor:entrada(entry.slotId) ~= entry then
+		return false, "aparicion_ya_retirada"
 	end
 
-	session.profile.owned[item.id] = true
-	session.income = calcularIngreso(session.profile)
+	local perfil = session.profile
+	local esNuevo = perfil.owned[item.id] ~= true
+	local bonus = 0
+	local pos = entry.model:GetPivot().Position
+	motor:recoger(entry.slotId, ahora)
 
-	local entry = activos[item.id]
-	if entry and not entry.collected then
-		entry.collected = true
-		entry.model:SetAttribute("Recolectado", true)
-		entry.model:Destroy()
+	perfil.stats.recogidas = (perfil.stats.recogidas or 0) + 1
+	if esNuevo then
+		perfil.owned[item.id] = true
+		session.income = calcularIngreso(perfil)
+	else
+		bonus = zona.rarezas[item.rareza].bonusRepeticion
+		perfil.coins += bonus
+		perfil.stats.repeticiones = (perfil.stats.repeticiones or 0) + 1
 	end
 
-	if not opciones.silencioso then
-		local entryPosition = position or item.posicion
-		playGlowBurst(entryPosition, item)
-		avisoRecogida:FireClient(session.player, {
-			id = item.id,
-			nombre = item.nombre,
-			rareza = item.rareza,
-			ingresoPorMinuto = Catalogo.Rarezas[item.rareza].ingresoPorMinuto,
-		})
+	playGlowBurst(pos, item)
+	avisoRecogida:FireClient(session.player, {
+		id = item.id,
+		nombre = item.nombre,
+		rareza = item.rareza,
+		ingresoPorMinuto = Catalogo.Rarezas[item.rareza].ingresoPorMinuto,
+		esNuevo = esNuevo,
+		bonusMonedas = bonus,
+	})
+	if esNuevo then
+		publicarPerfil(session)
 	end
-	publicarPerfil(session)
+	registrarProgreso(session, "recolectar", 1)
 	enviarEstado(session)
 	programarGuardado(session)
-	return true, "otorgado"
+	return true, esNuevo and "nuevo" or "repetido"
+end
+
+local function procesarCompra(session, productoId)
+	if not session.ready then
+		return false, "sesion_no_lista"
+	end
+	if type(productoId) ~= "string" then
+		return false, "producto_invalido"
+	end
+	local producto = TiendaCatalogo.Obtener(productoId)
+	if not producto then
+		return false, "producto_desconocido"
+	end
+	local perfil = session.profile
+	local upKey = claveUpgrade(productoId)
+	if upKey and perfil.upgrades[upKey] == true then
+		return false, "ya_comprado"
+	end
+	-- El precio SIEMPRE es el del catálogo del servidor. Se ignoran argumentos extra.
+	if perfil.coins + 1e-9 < producto.precio then
+		return false, "monedas_insuficientes"
+	end
+
+	perfil.coins = math.max(0, perfil.coins - producto.precio)
+	if productoId == "trampolin_mejor" then
+		perfil.upgrades.trampolinMejor = true
+		session.player:SetAttribute("TrampolinMejor", true)
+	elseif productoId == "acceso_zona_alta" then
+		perfil.upgrades.accesoZonaAlta = true
+		aplicarZonaAlta(true)
+	elseif productoId == "pista_raro" then
+		session.pista = { expiraEn = os.clock() + (producto.duracionSegundos or 20) }
+	end
+	enviarEstado(session)
+	programarGuardado(session)
+	return true, "compra_ok"
+end
+
+local function cajaPersonaje(character)
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not character or not humanoid or humanoid.Health <= 0 then
+		return nil
+	end
+	local ok, cf, size = pcall(function()
+		return character:GetBoundingBox()
+	end)
+	if not ok or not cf or not size then
+		return nil
+	end
+	return { center = cf.Position, half = size * 0.5 }
+end
+
+local function tocaModelo(entry, box, position)
+	local half = entry.halfSize or Vector3.new(1.2, 1.2, 1.2)
+	local radius = math.max(half.X, half.Z) * 0.85
+	local min = box.center - box.half
+	local max = box.center + box.half
+	local closest = Vector3.new(
+		math.clamp(position.X, min.X, max.X),
+		math.clamp(position.Y, min.Y, max.Y),
+		math.clamp(position.Z, min.Z, max.Z)
+	)
+	return (closest - position).Magnitude <= radius
 end
 
 local function iniciarSesion(player)
@@ -249,6 +525,10 @@ local function iniciarSesion(player)
 		lastAutoSave = os.clock(),
 		needsSave = false,
 		saving = false,
+		pista = nil,
+		reto = nil,
+		nextEstadoEn = os.clock(),
+		lastDiaCheck = os.clock(),
 	}
 	sesiones[userId] = session
 	task.spawn(function()
@@ -267,48 +547,22 @@ local function iniciarSesion(player)
 			return
 		end
 		session.profile = perfil
+		local resetDiario = prepararRetoDiario(session)
 		session.income = calcularIngreso(perfil)
 		session.ready = true
 		session.lastAccrual = os.clock()
 		session.lastAutoSave = os.clock()
 		session.infoCarga = info
+		player:SetAttribute("TrampolinMejor", perfil.upgrades.trampolinMejor == true)
+		player:SetAttribute("ZonaAltaDesbloqueada", perfil.upgrades.accesoZonaAlta == true)
+		player:SetAttribute("RetoDiarioId", session.reto.id)
+		aplicarZonaAlta(perfil.upgrades.accesoZonaAlta == true)
 		publicarPerfil(session)
 		enviarEstado(session)
+		if resetDiario or (session.reto and session.profile.updatedAt == nil) then
+			programarGuardado(session)
+		end
 	end)
-end
-
-local function cajaPersonaje(character)
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not character or not humanoid or humanoid.Health <= 0 then
-		return nil
-	end
-	local ok, cf, size = pcall(function()
-		return character:GetBoundingBox()
-	end)
-	if not ok or not cf or not size then
-		return nil
-	end
-	return { center = cf.Position, half = size * 0.5 }
-end
-
-local function tocaModelo(entry, box, position)
-	local half = entry.halfSize
-	if not half then
-		local ok, size = pcall(function()
-			return entry.model:GetExtentsSize()
-		end)
-		half = (ok and size and size * 0.5) or Vector3.new(1.2, 1.2, 1.2)
-		entry.halfSize = half
-	end
-	local radius = math.max(half.X, half.Z) * 0.85
-	local min = box.center - box.half
-	local max = box.center + box.half
-	local closest = Vector3.new(
-		math.clamp(position.X, min.X, max.X),
-		math.clamp(position.Y, min.Y, max.Y),
-		math.clamp(position.Z, min.Z, max.Z)
-	)
-	return (closest - position).Magnitude <= radius
 end
 
 Players.PlayerAdded:Connect(iniciarSesion)
@@ -338,45 +592,118 @@ game:BindToClose(function()
 	end
 end)
 
-RunService.Heartbeat:Connect(function(deltaTime)
-	local now = os.clock() - startedAt
+comprarRemoto.OnServerEvent:Connect(function(player, productoId)
+	-- Solo se toma el ID. Cualquier precio, moneda o cantidad extra se ignora.
+	local session = sesiones[player.UserId]
+	if not session then
+		return
+	end
+	local ok, motivo = procesarCompra(session, productoId)
+	local producto = type(productoId) == "string" and TiendaCatalogo.Obtener(productoId) or nil
+	resultadoCompra:FireClient(player, {
+		ok = ok,
+		productoId = productoId,
+		nombre = producto and producto.nombre or nil,
+		motivo = motivo,
+	})
+end)
+
+reclamarRetoRemoto.OnServerEvent:Connect(function(player)
+	-- No se lee ningún dato del cliente: el progreso y el premio viven en el servidor.
+	local session = sesiones[player.UserId]
+	if not session or not session.ready then
+		return
+	end
+	local daily = session.profile.daily
+	local motivo = nil
+	if not daily or not session.reto or daily.dia ~= RetosDiarios.DiaServidor() or daily.retoId ~= session.reto.id then
+		motivo = "reto_vencido"
+	elseif not daily.completado then
+		motivo = "reto_no_completado"
+	elseif daily.premioReclamado then
+		motivo = "premio_ya_reclamado"
+	end
+	if motivo then
+		avisoReto:FireClient(player, { tipo = "rechazado", motivo = motivo })
+		return
+	end
+	daily.premioReclamado = true
+	session.profile.coins += session.reto.premioMonedas
+	avisoReto:FireClient(player, {
+		tipo = "premio",
+		retoId = session.reto.id,
+		nombre = session.reto.nombre,
+		monedas = session.reto.premioMonedas,
+	})
+	enviarEstado(session)
+	programarGuardado(session)
+end)
+
+cojinPisado.Event:Connect(function(player, cojinNombre)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") then
+		return
+	end
+	local session = sesiones[player.UserId]
+	if session and session.ready then
+		registrarProgreso(session, "pisar_cojines", cojinNombre)
+	end
+end)
+
+RunService.Heartbeat:Connect(function()
+	local ahora = os.clock()
+	motor:animar(ahora)
+
 	local boxes = {}
 	for _, player in ipairs(Players:GetPlayers()) do
-		local character = player.Character
-		local box = cajaPersonaje(character)
+		local box = cajaPersonaje(player.Character)
 		if box then
 			boxes[player.UserId] = box
 		end
-	end
-
-	-- Animacion y recogida fisica validada en el servidor.
-	for _, entry in pairs(activos) do
-		if not entry.collected and entry.model.Parent then
-			local y = entry.basePosition.Y + math.sin(now * entry.bobSpeed + entry.phase) * entry.amp
-			local angle = now * math.rad(entry.spin) + entry.phase
-			local cf = CFrame.new(entry.basePosition.X, y, entry.basePosition.Z) * CFrame.Angles(0, angle, 0)
-			entry.model:PivotTo(cf)
-			if entry.legendLight and entry.legendLight.Parent then
-				entry.legendLight.Brightness = 3.45 + math.sin(now * 4.6 + entry.phase) * 1.05
-			end
-			for userId, box in pairs(boxes) do
-				local session = sesiones[userId]
-				if session and session.ready and session.profile.owned[entry.item.id] ~= true then
-					if tocaModelo(entry, box, cf.Position) then
-						otorgar(session, entry.item, cf.Position)
-						break
-					end
+		-- Reto "Alcanza la tapa de la taza": solo cuenta si el personaje está sobre ella.
+		local session = sesiones[player.UserId]
+		if session and session.ready and session.reto and session.reto.tipo == "alcanzar_taza" then
+			local character = player.Character
+			local hrp = character and character:FindFirstChild("HumanoidRootPart")
+			if hrp and hrp:IsA("BasePart") and hrp.Position.Y >= 24.2 then
+				local dx = hrp.Position.X - 21.0
+				local dz = hrp.Position.Z + 14.0
+				if dx * dx + dz * dz <= 7.3 * 7.3 then
+					registrarProgreso(session, "alcanzar_taza", true)
 				end
 			end
 		end
 	end
 
-	-- Monedas: solo el servidor calcula el devengo fractional; el HUD recibe enteros.
-	-- dt no se usa para el devengo porque os.clock mide tiempo real aunque el frame tarde.
+	-- Contacto físico con cualquier aparición activa.
+	for _, celda in ipairs(motor.celdas) do
+		local entry = celda.entry
+		if entry and entry.model.Parent then
+			local pos = entry.model:GetPivot().Position
+			for userId, box in pairs(boxes) do
+				local session = sesiones[userId]
+				if session and session.ready and tocaModelo(entry, box, pos) then
+					otorgar(session, entry, ahora)
+					break
+				end
+			end
+		end
+	end
+
+	-- Reapariciones cuyo temporizador ya venció.
+	local nacidos = motor:actualizar(ahora)
+	if #nacidos > 0 then
+		for _, session in pairs(sesiones) do
+			if session.ready then
+				enviarEstado(session)
+			end
+		end
+	end
+
+	-- Monedas, pista temporal, rotación de día y snapshots periódicos del HUD.
 	for _, session in pairs(sesiones) do
 		if session.ready and session.player.Parent ~= nil then
-			local elapsed = os.clock() - session.lastAccrual
-			session.lastAccrual = os.clock()
+			local elapsed = ahora - session.lastAccrual
+			session.lastAccrual = ahora
 			if elapsed > 0 and elapsed < 5 then
 				session.profile.coins += session.income * elapsed / 60
 			end
@@ -384,8 +711,25 @@ RunService.Heartbeat:Connect(function(deltaTime)
 			if whole ~= session.lastCoinSent then
 				enviarEstado(session)
 			end
-			if os.clock() - session.lastAutoSave >= 60 then
-				session.lastAutoSave = os.clock()
+			if session.pista and ahora >= session.pista.expiraEn then
+				session.pista = nil
+				enviarEstado(session)
+			end
+			if ahora >= session.nextEstadoEn then
+				session.nextEstadoEn = ahora + ((session.pista and 0.2) or 1.0)
+				enviarEstado(session)
+			end
+			if ahora - session.lastDiaCheck >= 5 then
+				session.lastDiaCheck = ahora
+				if session.reto and session.profile.daily and session.profile.daily.dia ~= RetosDiarios.DiaServidor() then
+					prepararRetoDiario(session)
+					session.lastCoinSent = -1
+					enviarEstado(session)
+					programarGuardado(session)
+				end
+			end
+			if ahora - session.lastAutoSave >= 60 then
+				session.lastAutoSave = ahora
 				programarGuardado(session)
 			end
 		end
@@ -393,8 +737,7 @@ RunService.Heartbeat:Connect(function(deltaTime)
 end)
 
 --------------------------------------------------------------------------------
--- Herramientas de prueba SOLO de servidor en Studio. No se replican al cliente
--- y no existe ningun RemoteEvent que las invoque.
+-- Fixture y diagnóstico SOLO de servidor en Studio. ServerStorage no se replica.
 --------------------------------------------------------------------------------
 local function sesionDe(userId)
 	if userId and sesiones[userId] then
@@ -414,6 +757,18 @@ if RunService:IsStudio() then
 			if not session then
 				return { error = "sin_sesion" }
 			end
+			local ahora = os.clock()
+			local pista = nil
+			if session.pista then
+				local objetivo = objetivoPista(session, ahora)
+				pista = {
+					restanteSegundos = math.ceil(session.pista.expiraEn - ahora),
+					objetivoId = objetivo and objetivo.item.id or nil,
+					objetivoNombre = objetivo and objetivo.item.nombre or nil,
+					objetivoRareza = objetivo and objetivo.item.rareza or nil,
+					puntoId = objetivo and objetivo.punto.id or nil,
+				}
+			end
 			return {
 				userId = session.userId,
 				perfilListo = session.ready,
@@ -424,15 +779,25 @@ if RunService:IsStudio() then
 				ingresoPorMinuto = session.ready and session.income or nil,
 				coleccion = session.ready and contarColeccion(session.profile) or 0,
 				owned = session.ready and session.profile.owned or {},
-				activosEnMundo = (function()
-					local n = 0
-					for _, entry in pairs(activos) do
-						if not entry.collected and entry.model.Parent then
-							n += 1
-						end
+				upgrades = session.ready and session.profile.upgrades or {},
+				stats = session.ready and session.profile.stats or {},
+				daily = session.ready and session.profile.daily or nil,
+				reto = session.reto,
+				pista = pista,
+				trampolinAttr = session.player:GetAttribute("TrampolinMejor"),
+				impulsos = session.player:GetAttribute("ImpulsosTrampolin") or 0,
+				apariciones = motor:instantanea(ahora),
+				creadosIniciales = creadosIniciales,
+				zonas = { puntos = #zona.puntos, celdas = ZonasCocina.CeldasActivas },
+				-- Datos de diseño para que el playtest pueda contrastarlos con el runtime.
+				pesosRareza = (function()
+					local t = {}
+					for _, key in ipairs(Catalogo.OrdenRarezas) do
+						t[key] = zona.rarezas[key].peso
 					end
-					return n
+					return t
 				end)(),
+				historial = motor.historial,
 			}
 		end,
 		LlenarColeccion = function(userId)
@@ -442,11 +807,6 @@ if RunService:IsStudio() then
 			end
 			for _, item in ipairs(Catalogo.Lista) do
 				session.profile.owned[item.id] = true
-				local entry = activos[item.id]
-				if entry and not entry.collected then
-					entry.collected = true
-					entry.model:Destroy()
-				end
 			end
 			session.income = calcularIngreso(session.profile)
 			session.lastAccrual = os.clock()
@@ -470,19 +830,26 @@ if RunService:IsStudio() then
 			while session.saving do
 				task.wait()
 			end
-			local esperadoOwned = {}
-			for id, value in pairs(session.profile.owned) do
-				if value == true then
-					esperadoOwned[id] = true
-				end
-			end
-			local esperadas = session.profile.coins
+			local antes = {
+				owned = contarColeccion(session.profile),
+				coins = session.profile.coins,
+				upgrades = {
+					trampolinMejor = session.profile.upgrades.trampolinMejor,
+					accesoZonaAlta = session.profile.upgrades.accesoZonaAlta,
+				},
+				daily = session.profile.daily and {
+					dia = session.profile.daily.dia,
+					retoId = session.profile.daily.retoId,
+					progreso = session.profile.daily.progreso,
+					completado = session.profile.daily.completado,
+					premioReclamado = session.profile.daily.premioReclamado,
+				} or nil,
+			}
 			local okSave, infoSave = guardado:Guardar(session.userId, session.profile)
 			if not okSave then
 				session.ready = true
 				return { ok = false, fase = "guardar", error = tostring(infoSave) }
 			end
-			-- Borra la copia viva para obligar a reconstruirla desde el almacen.
 			session.profile = Guardado.nuevoPerfil()
 			session.income = 0
 			local cargado, okLoad, infoLoad = guardado:Cargar(session.userId)
@@ -491,40 +858,52 @@ if RunService:IsStudio() then
 				return { ok = false, fase = "cargar", error = tostring(infoLoad) }
 			end
 			session.profile = cargado
+			prepararRetoDiario(session)
 			session.income = calcularIngreso(cargado)
 			session.ready = true
 			session.lastAccrual = os.clock()
 			session.lastAutoSave = os.clock()
 			session.lastCoinSent = -1
-			local restaurado = {
-				owned = 0,
-				todosCoinciden = true,
-			}
-			for _, item in ipairs(Catalogo.Lista) do
-				if cargado.owned[item.id] == true then
-					restaurado.owned += 1
-				end
-				if (cargado.owned[item.id] == true) ~= (esperadoOwned[item.id] == true) then
-					restaurado.todosCoinciden = false
-				end
-			end
+			session.player:SetAttribute("TrampolinMejor", cargado.upgrades.trampolinMejor == true)
 			publicarPerfil(session)
 			enviarEstado(session)
+			local despues = {
+				owned = contarColeccion(cargado),
+				coins = cargado.coins,
+				upgrades = {
+					trampolinMejor = cargado.upgrades.trampolinMejor,
+					accesoZonaAlta = cargado.upgrades.accesoZonaAlta,
+				},
+				daily = cargado.daily and {
+					dia = cargado.daily.dia,
+					retoId = cargado.daily.retoId,
+					progreso = cargado.daily.progreso,
+					completado = cargado.daily.completado,
+					premioReclamado = cargado.daily.premioReclamado,
+				} or nil,
+			}
+			local function igual(a, b)
+				if type(a) ~= type(b) then return false end
+				if type(a) ~= "table" then return a == b end
+				for k, v in pairs(a) do if not igual(v, b[k]) then return false end end
+				for k, v in pairs(b) do if a[k] == nil then return false end end
+				return true
+			end
 			return {
 				ok = true,
 				modo = guardado.modo,
 				guardado = infoSave,
 				carga = infoLoad,
-				ownedEsperado = (function()
-					local n = 0
-					for _ in pairs(esperadoOwned) do n += 1 end
-					return n
-				end)(),
-				ownedRestaurado = restaurado.owned,
-				todosCoinciden = restaurado.todosCoinciden,
-				monedasAntes = esperadas,
-				monedasDespues = cargado.coins,
-				diferenciaMonedas = cargado.coins - esperadas,
+				ownedEsperado = antes.owned,
+				ownedRestaurado = despues.owned,
+				upgradesAntes = antes.upgrades,
+				upgradesDespues = despues.upgrades,
+				dailyAntes = antes.daily,
+				dailyDespues = despues.daily,
+				todoCoincide = igual(antes.upgrades, despues.upgrades) and igual(antes.daily, despues.daily) and antes.owned == despues.owned,
+				monedasAntes = antes.coins,
+				monedasDespues = despues.coins,
+				diferenciaMonedas = despues.coins - antes.coins,
 				ingresoRestaurado = session.income,
 			}
 		end,
@@ -533,8 +912,6 @@ if RunService:IsStudio() then
 		end,
 	}
 
-	-- Puente de pruebas server-only. Vive en ServerStorage (no se replica al cliente).
-	-- No existe ningun RemoteEvent/BindableEvent cliente->servidor para premios.
 	local puente = ServerStorage:FindFirstChild("SquishyDebug")
 	if puente then
 		puente:Destroy()

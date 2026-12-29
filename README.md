@@ -1,96 +1,102 @@
 # MiniVerseSquishy
 
-Prototipo **Squishy + Miniatura** en Roblox Studio: colección de 20 mini-squishys con rarezas, vitrina personal de tres estantes, economía pasiva y HUD, construido sobre la prueba 1.
+Prototipo **Squishy + Miniatura** en Roblox Studio. La prueba 3 añade aparición rotativa de los 20 squishys, tienda con tres destinos para las monedas y reto diario, sobre la vitrina y la economía de la prueba 2.
 
-![Unicornio Pastel épico recogido en el HUD](evidencia/prueba2/02_popup_epico_unicornio.jpg)
+![Aviso de squishy y cuenta atrás de la siguiente aparición](evidencia/prueba3/01_rotacion_popup_y_cuenta_atras.jpg)
 
-## Estado
+## Estado actual: prueba 3
 
-**Prueba 2 completada.** El place sigue **privado y sin publicar en Roblox**. Ya existen catálogo, colección, rarezas, vitrina, monedas por minuto, HUD y capa de guardado. Todavía no hay intercambio ni publicación.
+**Place privado, sin publicar.** Lee el concepto y las 10 reglas de Dani; esta iteración implementa la fase de reto diario y ataca directamente los dos riesgos señalados: colección agotable por ubicaciones fijas y monedas sin destino.
 
-| Comprobación | Resultado |
+| Sistema | Resultado |
 |---|---|
-| Catálogo | **20** mini-squishys únicos por código: 10 comunes, 6 raros, 3 épicos y 1 legendario |
-| Jugador miniatura | Avatar de 5.46 studs; taza de 22 y libros de 10.8 |
-| Sensación squishy | `SquishyPlatform` sin cambios; escala Y 1.000 → 0.380 al pisar y rebote a 1.000 al soltar |
-| Colección física | El recorrido real por los cojines recogió 4 squishys, incluido el épico **Unicornio Pastel** |
-| Vitrina | Exhibición automática en 3 estantes; capacidad verificada **20/20** con fixture de servidor |
-| Economía | 2 comunes + 1 raro + 1 épico = **27 monedas/min**; catálogo completo = **200 monedas/min** |
-| Guardado real | `DataStoreService` rechazó el place privado: *“You must publish this place to the web to access DataStore.”* |
-| Guardado simulado | Modo Memoria: guardar → borrar copia viva → cargar restauró 4/4 ítems, 27/min y las monedas (error de redondeo 0.00047) |
-| Consola | 0 errores y 0 avisos de los scripts del prototipo; solo siguen las dos líneas informativas del plugin previo BattleMon |
-| Antitrampa simple | El cliente falsificó HUD, atributos locales y disparó ambos RemoteEvents: servidor siguió en 4/20, 27/min, sin legendario; el HUD volvió solo a los valores del servidor |
+| Puntos de aparición | **35** únicos en 7 zonas: 5 cojines, 4 libros, 6 galletas, 4 taza, 5 escondites, 6 altas (cima del libro 3) y 5 mesa |
+| Apariciones simultáneas | **12** celdas activas, nunca dos veces el mismo squishy a la vez |
+| Rarezas por sorteo | **60% común, 27% raro, 10% épico, 3% legendario** (pesos base; se normalizan si una opción no está disponible) |
+| Reaparición | Común **8 s**, raro **15 s**, épico **25 s**, legendario **45 s** |
+| Repetición | No duplica vitrina; paga bonus de **2 / 8 / 30 / 150 monedas** según rareza |
+| Trampolín mejor | **40 monedas**, permanente; impulso vertical de 86 studs/s al pisar un cojín |
+| Pista de raro | **20 monedas**, 20 s; flecha en HUD + objetivo más raro activo |
+| Acceso zona alta | **80 monedas**, permanente; convierte las galletas fantasma en plataformas sólidas |
+| Reto diario | Según fecha del servidor UTC; hoy 2026-12-29: **Caza dulce**, recoger 5 squishys, premio **150 monedas** |
+| Guardado | DataStore v3 real implementado; en Studio privado sigue en **Memoria simulada de sesión** y se informa en el HUD |
 
-## Evidencia de la prueba 2
+## Evidencia de la prueba 3
 
-- [Video del playtest: recoger → HUD/rareza → vitrina → monedas 0→1→2](evidencia/prueba2/SquishyMiniatura_prueba2_coleccion_vitrina_monedas.mp4)
-- [GIF de la misma secuencia](evidencia/prueba2/SquishyMiniatura_prueba2_coleccion_vitrina_monedas.gif)
-- [Hoja de secuencia](evidencia/prueba2/SquishyMiniatura_prueba2_secuencia.png)
-- [Captura del aviso de épico: Unicornio Pastel](evidencia/prueba2/02_popup_epico_unicornio.jpg)
-- [HUD con monedas subiendo](evidencia/prueba2/03_hud_monedas_subiendo.jpg)
-- [Vitrina con los 4 squishys recogidos durante el juego](evidencia/prueba2/04_vitrina_4_exhibidos_jugador.jpg)
-- [Vitrina completa 20/20 — prueba de capacidad con fixture de servidor](evidencia/prueba2/05_vitrina_20_llena_fixture_servidor.jpg)
-- [Reporte técnico completo](REPORTE.md) y [verificación estructurada](evidencia/prueba2/verificacion_prueba2.json)
+- [Rotación: recoger y ver la cuenta atrás de reaparición — MP4](evidencia/prueba3/prueba3_rotacion_recoger_y_reaparecer.mp4) · [GIF](evidencia/prueba3/prueba3_rotacion_recoger_y_reaparecer.gif)
+- [Comprar Trampolín mejor — MP4](evidencia/prueba3/prueba3_tienda_comprar_trampolin.mp4)
+- [Trampolín en uso: salto alto en cojín — MP4](evidencia/prueba3/prueba3_trampolin_en_uso.mp4) · [Secuencia del salto](evidencia/prueba3/prueba3_trampolin_secuencia.png)
+- [Reto diario completado 5/5 y listo para reclamar](evidencia/prueba3/02_reto_completado_5_de_5.jpg)
+- [Pista activa apuntando a Sandía Mágica + Trampolín activo](evidencia/prueba3/03_pista_activa_y_trampolin.jpg)
+- [Inicio limpio: 12 apariciones sobre 35 puntos y HUD de tienda/reto](evidencia/prueba3/04_inicio_rotativo_12_de_35.jpg)
+- [Verificación estructurada de la prueba 3](evidencia/prueba3/verificacion_prueba3.json) · [Reporte técnico](REPORTE.md)
 
-## Catálogo
+> El clip de rotación muestra la recogida dentro del juego, el aviso de rareza, la cuenta atrás y la vuelta a 12/12. El servidor reapareció a **Pulpito Uva** en `mesa_izquierda` tras 8 s (el punto quedó fuera del encuadre). El clip de tienda usa saldo acelerado con el fixture de servidor `LlenarColeccion` para poder grabar la compra; el cobro y el impulso fueron los reales del servidor. El reto se completó en una sesión real aparte y se evidencia con capturas y estado del servidor.
 
-| Rareza | Cantidad | Ingreso/min c/u | Total/min | Presentación |
-|---|---:|---:|---:|---|
-| Común | 10 | 1 | 10 | Color pastel sólido, sin luz ni partículas |
-| Raro | 6 | 5 | 30 | Brillo suave (`Highlight` + luz tenue) |
-| Épico | 3 | 20 | 60 | Luz propia + partículas ligeras |
-| Legendario | 1 | 100 | 100 | Luz fuerte pulsante, giro rápido, aura y dos emisores de partículas |
-| **Total** | **20** | | **200** | |
+## Cómo funciona ahora
 
-- **Comunes:** Osito Cacao, Conejita Menta, Fresita Rosa, Pollito Durazno, Nube Lavanda, Gatito Limón, Pulpito Uva, Cerdito Vainilla, Florcita Rosa, Ranita Cielo.
-- **Raros:** Sandía Mágica, Dino Menta, Zorrito Nube, Pingüino Arándano, Mariposa Melocotón, Dulce Fresa.
-- **Épicos:** Unicornio Pastel, Dragón Turquesa, Estrellita Fugaz.
-- **Legendario:** Rey Mantequilla, en el centro de la taza.
+### 1. Aparición rotativa data-driven
 
-Los 20 son **originales y generados por código con primitivas**: esferas, cilindros y bloques de Roblox con colores propios. Cada uno tiene arquetipo, silueta, accesorios y paleta propios. No se insertaron modelos, mallas, texturas ni sonidos externos.
+- [ZonasCocina.luau](src/ZonasCocina.luau) contiene 35 puntos, pesos por rareza, pesos por zona, demoras y bonus. El legendario solo puede caer en `altas` (75%) o `taza` (25%).
+- [Apariciones.luau](src/Apariciones.luau) es el motor reutilizable: elige rareza por peso, luego un ítem no activo de esa rareza y luego un punto libre de una zona permitida. Excluye `ultimoPuntoPorItem[itemId]` para que el mismo squishy nunca repita lugar en dos apariciones consecutivas.
+- `CatalogoSquishys` es la fuente de los 20 registros; cada uno incluye `zona = "cocina"`.
+- El servidor crea 12 clones desde `ServerStorage.SquishyMiniaturaPlantillas` al iniciar y cada 8/15/25/45 s según lo recogido. El cliente no conoce ni decide sorteos.
 
-### Mapa de aparición
+### 2. Tienda con destino (monedas del juego)
 
-| Zona | Cantidad | Dónde |
-|---|---:|---|
-| Cojines | 5 | Uno sobre cada cojín de la prueba 1 |
-| Libros | 4 | Fresita Rosa sobre el marcapáginas dorado; Pollito Durazno en el libro 2; Zorrito Nube y Dragón Turquesa en la cima del libro 3 |
-| Ruta de galletas | 5 | Nube Lavanda, Sandía Mágica, Pingüino Arándano, Mariposa Melocotón y Estrellita Fugaz |
-| Taza | 1 | Rey Mantequilla sobre el café, tras subir seis galletas flotantes |
-| Mesa | 3 | Gatito Limón, Florcita Rosa y Ranita Cielo |
-| Escondidos | 2 | Pulpito Uva detrás del asa de la taza; Cerdito Vainilla detrás de la vitrina |
+| Producto | Precio | Tipo | Efecto |
+|---|---:|---|---|
+| Trampolín mejor | 40 | Permanente | El cojín sigue hundiéndose y rebotando igual; además, al pisarlo lanza al personaje con velocidad vertical 86 studs/s. |
+| Pista de raro | 20 | Consumible 20 s | Flecha en HUD que apunta al squishy de mayor rareza presente (Legendario > Épico > Raro > Común), con nombre, rareza y cuenta atrás. |
+| Acceso zona alta | 80 | Permanente | Las seis galletas dejan de ser fantasmas y se vuelven sólidas; desaparece el letrero de bloqueo. |
 
-## Cómo funciona
+**Tiempos para ganar cada mejora** (sin contar bonus por repeticiones):
 
-1. **Recoger:** el servidor detecta el contacto del personaje con cada modelo, valida que el ID exista en `CatalogoSquishys` y que el jugador esté cargado. Desaparece el modelo, se actualiza el perfil y el HUD muestra nombre + rareza durante unos segundos.
-2. **Vitrina:** al cambiar el perfil, el servidor reconstruye los exhibidos. Los comunes van en el estante inferior, los raros en el medio y los 3 épicos + el legendario arriba. No requiere botón.
-3. **Monedas:** cada squishy obtenido/exhibido aporta su tarifa. El servidor acumula fracciones cada Heartbeat y el HUD muestra el entero; no existe RemoteEvent cliente→servidor para acreditar premios.
-4. **HUD:** colección X/20, monedas, ingreso por minuto, estado del guardado y listas de lo que falta por rareza.
-5. **Guardado:** `Guardado` implementa DataStore real con clave `User_<UserId>` y almacén `SquishyMiniatura_Perfiles_v2`. En este place privado de Studio el DataStore no está permitido, así que el mismo módulo usa **Memoria** como simulación de sesión y lo indica en pantalla.
+| Tasa de ingreso | Trampolín 40 | Pista 20 | Acceso 80 | Las tres 140 |
+|---|---:|---:|---:|---:|
+| 5/min (inicio con 5 comunes) | 8.0 min | 4.0 min | 16.0 min | 28.0 min |
+| 27/min (2 comunes + 1 raro + 1 épico) | 1.48 min | 44 s | 2.96 min | 5.19 min |
+| 60/min (ejemplo intermedio) | 40 s | 20 s | 80 s | 2.33 min |
+| 200/min (catálogo 20/20) | 12 s | 6 s | 24 s | 42 s |
 
-> **Límite de persistencia:** mientras el place siga privado/local, el perfil **no sobrevive a cerrar o reiniciar el playtest**; cada sesión de Studio comprobada empieza en 0/20 y 0 monedas. Para producción hay que publicar en una experiencia con DataStore habilitado y añadir bloqueo de sesión, migraciones y política de retención/RTBF antes de lanzar. La vitrina física es de un jugador por servidor en este prototipo; la colección y las monedas ya se guardan por UserId.
+Los tres destinos juntos cuestan **140 monedas**: alcanzables en una sesión de 10–15 min desde una tasa temprana de 27/min (≈5.2 min) y en 42 s con la colección completa. El reto diario aporta 150 monedas extra.
 
-## Scripts y archivos
+Todos los precios y efectos viven en [TiendaCatalogo.luau](src/TiendaCatalogo.luau) y [Coleccion.server.luau](src/Coleccion.server.luau). `Comprar` solo recibe el ID; el servidor ignora precios, monedas o tablas extra.
 
-| Archivo | Tipo | Papel |
-|---|---|---|
-| [CatalogoSquishys.luau](src/CatalogoSquishys.luau) | ModuleScript | Fuente única de los 20 ítems, rarezas, tarifas y posiciones |
-| [Coleccion.server.luau](src/Coleccion.server.luau) | Script servidor | Recogida, perfiles, monedas, HUD y puente de pruebas solo-servidor |
-| [Vitrina.server.luau](src/Vitrina.server.luau) | Script servidor | Exhibición automática en tres estantes |
-| [Guardado.luau](src/Guardado.luau) | ModuleScript servidor | DataStore real con fallback honesto a Memoria en Studio privado |
-| [HUD.client.luau](src/HUD.client.luau) | LocalScript | Interfaz pasiva; solo escucha eventos del servidor |
-| [SquishyPlatform.server.luau](src/SquishyPlatform.server.luau) | Script servidor | **Sin cambios respecto a la prueba 1**: squash, rebote y resorte |
-| [build_prueba2_entorno.luau](tools/build_prueba2_entorno.luau) | Herramienta Luau | Genera galletas, marcapáginas, vitrina y eventos |
-| [build_prueba2_catalogo.luau](tools/build_prueba2_catalogo.luau) | Herramienta Luau | Genera los 20 modelos y sus 20 plantillas de vitrina |
-| [SquishyMiniatura.rbxl](SquishyMiniatura.rbxl) | Place local | Abrir en Studio 0.751 o posterior |
+### 3. Reto diario
 
-La prueba 1 sigue documentada en [REPORTE_prueba1.md](REPORTE_prueba1.md) y su evidencia permanece en `evidencia/`.
+[RetosDiarios.luau](src/RetosDiarios.luau) define tres retos y elige uno con `(día_del_mes % 3) + 1` usando `os.date("!%Y-%m-%d", os.time())` del servidor:
 
-## Abrir y probar
+| Día del mes módulo 3 | Reto | Meta | Premio |
+|---|---|---|---:|
+| 0 | Rebote total: pisa los 5 cojines distintos | 5 | 150 |
+| 1 | Cumbre de café: alcanza la tapa de la taza | 1 | 200 |
+| 2 | Caza dulce: recoge 5 squishys | 5 | 150 |
 
-1. Abrir [SquishyMiniatura.rbxl](SquishyMiniatura.rbxl) en Roblox Studio.
-2. Pulsar **Probar** o `F5`.
-3. Caminar con `W` por los cojines para recoger los primeros squishys; los coleccionables se recogen al tocarlos. Tras el cuarto cojín, la ruta de galletas sube hacia la taza.
-4. Para una prueba de capacidad, en el servidor de Studio se puede invocar `ServerStorage.SquishyDebug:Invoke("LlenarColeccion")`. Es un fixture de pruebas **solo de servidor**, no un remoto de juego.
+Hoy 29/12/2026 (29 % 3 = 2) tocó **Caza dulce**. El progreso se registra en el servidor: cada recogida suma 1; `CojinPisado` (evento interno del servidor) registra cojines distintos; la tapa se valida por posición sobre la taza. Al completar se habilita el botón `RECLAMAR`; `ReclamarReto` no lee datos del cliente y paga una sola vez. En el playtest se completó orgánicamente con 5 squishys (Pulpito Uva, Pollito Durazno, Ranita Cielo, Fresita Rosa y Osito Cacao), se reclamó +150 y un segundo reclamo fue rechazado.
 
-No hay audio: los dos sonidos gratuitos encontrados en Creator Store eran de una librería comercial o sin licencia libre verificable, así que se aplicó la regla de no usar audio sin licencia y se usaron luces/partículas propias. El brillo y los destellos de recogida son efectos visuales, no archivos de audio.
+**Límite de Studio privado:** el día es la fecha UTC del equipo/servidor local; no hay reinicio persistente entre sesiones en modo Memoria. La rotación para días 29, 30 y 31 se verificó con la función de selección.
+
+### 4. Guardado y regresión
+
+- `Guardado` sube a **esquema 3 / almacén v3**: además de `owned` y `coins`, guarda `upgrades`, `stats` y `daily`. Prueba integrada: 20/20 ítems, ambos upgrades permanentes y estado diario se conservaron tras guardar, vaciar memoria y recargar; diferencia de monedas −0.000415 por redondeo.
+- **DataStore real sigue sin poder probarse** en este place privado; la ruta de producción está implementada y el HUD muestra `simulación de sesión`.
+- `SquishyPlatform` conserva el resorte y la deformación originales; solo se añadió el evento interno de pisada y el impulso condicionado al atributo de servidor `TrampolinMejor`.
+- Vitrina, HUD, rarezas y anti-trampa de la prueba 2 siguen funcionando. LogService final: **0 errores, 0 avisos** en servidor y cliente.
+
+## Archivos principales
+
+| Archivo | Papel |
+|---|---|
+| [SquishyMiniatura.rbxl](SquishyMiniatura.rbxl) | Place local listo para Studio 0.751+ |
+| [CatalogoSquishys.luau](src/CatalogoSquishys.luau) | Datos de los 20 squishys (incluye zona) |
+| [ZonasCocina.luau](src/ZonasCocina.luau) | 35 puntos y reglas de aparición de la cocina |
+| [Apariciones.luau](src/Apariciones.luau) | Motor de sorteos, reaparición y modelos activos |
+| [TiendaCatalogo.luau](src/TiendaCatalogo.luau) | Productos, precios y duraciones |
+| [RetosDiarios.luau](src/RetosDiarios.luau) | Retos y rotación por fecha del servidor |
+| [Coleccion.server.luau](src/Coleccion.server.luau) | Servidor autoritativo completo |
+| [Guardado.luau](src/Guardado.luau) | DataStore / simulación, esquema 3 |
+| [HUD.client.luau](src/HUD.client.luau) | HUD de colección, pendientes, rotación, tienda, pista y reto |
+| [SquishyPlatform.server.luau](src/SquishyPlatform.server.luau) | Sensación squishy + mejora trampolín |
+
+Reportes históricos: [prueba 2](REPORTE_prueba2.md) · [prueba 1](REPORTE_prueba1.md). No hay audio ni assets externos; todo es geometría y UI propias con primitivas y colores propios. El place no se publica hasta que Dani lo indique.

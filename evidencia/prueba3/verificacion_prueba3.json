@@ -1,0 +1,159 @@
+{
+  "prueba": 3,
+  "proyecto": "MiniVerseSquishy",
+  "fecha_local": "2026-12-29",
+  "zona_horaria": "America/Mexico_City",
+  "base_commit_prueba2": "32c9ec8",
+  "publicado": false,
+  "aparicion_rotativa": {
+    "puntos_totales": 35,
+    "puntos_por_zona": {"cojines": 5, "libros": 4, "galletas": 6, "taza": 4, "escondites": 5, "altas": 6, "mesa": 5},
+    "celdas_activas": 12,
+    "peso_por_rareza": {"Comun": 60, "Raro": 27, "Epico": 10, "Legendario": 3},
+    "probabilidad_base_por_rareza_pct": {"Comun": 60, "Raro": 27, "Epico": 10, "Legendario": 3},
+    "probabilidad_por_item_del_sorteo_pct": {"Comun": 6.0, "Raro": 4.5, "Epico": 3.333, "Legendario": 3.0},
+    "demora_reaparicion_segs": {"Comun": 8, "Raro": 15, "Epico": 25, "Legendario": 45},
+    "bonus_repeticion_monedas": {"Comun": 2, "Raro": 8, "Epico": 30, "Legendario": 150},
+    "regla_mismo_punto": "ultimoPuntoPorItem[itemId] se excluye en el siguiente sorteo de ese item",
+    "regla_sin_duplicados_activos": "activosPorId impide dos apariciones simultaneas del mismo item",
+    "pesos_zona_por_rareza": {
+      "Comun": {"cojines": 30, "mesa": 25, "escondites": 15, "libros": 10, "galletas": 10, "taza": 5, "altas": 5},
+      "Raro": {"cojines": 8, "mesa": 5, "escondites": 15, "libros": 20, "galletas": 25, "taza": 10, "altas": 17},
+      "Epico": {"libros": 22, "galletas": 30, "taza": 18, "altas": 25, "escondites": 5},
+      "Legendario": {"altas": 75, "taza": 25}
+    },
+    "ejemplo_observado_1": {"item": "pulpito_uva", "secuencia": 6, "punto": "cojin_rosa", "siguiente_secuencia": 13, "siguiente_punto": "alta_libro3_a", "mismo_punto": false},
+    "ejemplo_observado_2": {"item": "pollito_durazno", "secuencia": 12, "punto": "cojin_menta", "siguiente_secuencia": 14, "siguiente_punto": "galleta_fresa", "mismo_punto": false},
+    "video_rotacion": {
+      "recogido": "Ranita Cielo (Comun) en cojin_lavanda",
+      "popup_y_cuenta_atras": true,
+      "reaparicion_observada_servidor": "Pulpito Uva (Comun) en mesa_izquierda a los 8 s",
+      "nota": "El servidor reapareció el objeto en otro punto. En el clip la cuenta atrás y el retorno a 12/12 son visibles; el nuevo punto mesa_izquierda quedó fuera del encuadre de la cámara."
+    }
+  },
+  "tienda": {
+    "moneda": "monedas del juego; sin Robux",
+    "productos": {
+      "trampolin_mejor": {"precio": 40, "tipo": "permanente", "efecto": "al pisar un cojín, impulso vertical 86 studs/s tras 0.15 s; ImpulsosTrampolin aumenta"},
+      "pista_raro": {"precio": 20, "tipo": "temporal", "duracion_segs": 20, "efecto": "flecha en HUD y brillo de objetivo hacia el squishy de mayor rareza activo"},
+      "acceso_zona_alta": {"precio": 80, "tipo": "permanente", "efecto": "galletas pasan de fantasma/no colisionable a sólidas y desaparece el letrero de bloqueo"}
+    },
+    "tiempo_estimado_para_ganar_cada_mejora": {
+      "tasa_base_5_por_min": {"trampolin_segs": 480, "pista_segs": 240, "acceso_segs": 960, "los_tres_segs": 1680},
+      "tasa_temprana_27_por_min": {"trampolin_segs": 88.9, "pista_segs": 44.4, "acceso_segs": 177.8, "los_tres_segs": 311.1},
+      "tasa_media_60_por_min": {"trampolin_segs": 40, "pista_segs": 20, "acceso_segs": 80, "los_tres_segs": 140},
+      "tasa_catalogo_completo_200_por_min": {"trampolin_segs": 12, "pista_segs": 6, "acceso_segs": 24, "los_tres_segs": 42},
+      "sesion_10_15_min": "los tres destinos (140 monedas) se alcanzan en 5.2 min a 27/min y en 42 s a 200/min"
+    },
+    "prueba_compra_trampolin": {
+      "modalidad": "sesión de QA con colección 20/20 por fixture de servidor para acelerar el saldo; la compra y el efecto se ejecutaron en el juego",
+      "monedas_antes_de_compra_aprox": 94,
+      "precio_cobrado": 40,
+      "resultado_hud": "✓ Trampolín mejor activado.",
+      "boton": "ACTIVO",
+      "trampolin_mejor_servidor": true,
+      "atributo_jugador": true,
+      "impulsos_tras_uso": 41,
+      "altura_hrp_observada_studs": 22.02,
+      "salto_normal_aprox_max_studs": 5.39,
+      "video_compra_segs": 5.7,
+      "video_uso_segs": 6.4
+    },
+    "prueba_pista": {
+      "comprada": true,
+      "objetivo": "Sandía Mágica",
+      "rareza_objetivo": "Raro",
+      "visible_hud": true,
+      "flecha_rotada_grados": 140.0,
+      "cuenta_regresiva_inicial": 19,
+      "expiro": true,
+      "estado_final": "pista nil"
+    },
+    "prueba_acceso_zona_alta": {
+      "comprada": true,
+      "galletas_desbloqueadas": true,
+      "galleta_1_collide": true,
+      "galleta_1_transparency": 0.0,
+      "letrero_visible": false
+    }
+  },
+  "reto_diario": {
+    "dia_servidor_utc": "2026-12-29",
+    "reto": "Caza dulce",
+    "descripcion": "Recoge 5 squishys",
+    "meta": 5,
+    "premio_monedas": 150,
+    "rotacion": "indice = (dia_del_mes % 3) + 1; 29 -> indice 3 Caza dulce",
+    "otros_retos": ["Rebote total: pisar los 5 cojines distintos", "Cumbre de café: alcanzar la tapa de la taza"],
+    "progreso_antes": 0,
+    "progreso_al_completar": 5,
+    "completado": true,
+    "reclamado": true,
+    "monedas_al_completar_aprox": 11.9,
+    "hud_al_completar": {"coleccion": "5 / 20", "ingreso_por_minuto": 5, "monedas": 12, "boton": "RECLAMAR", "estado": "¡Reto completado! Reclama tu premio."},
+    "hud_tras_reclamar": {"boton": "ENTREGADO", "estado": "¡Premio recibido! +150 monedas.", "monedas": 163},
+    "recompensa_pagada_una_vez": true,
+    "segundo_reclamo": {"rechazado": true, "motivo": "premio_ya_reclamado", "hud": "Servidor rechazó el reclamo: premio ya entregado."}
+  },
+  "antitrampa": {
+    "compra_sin_monedas_con_precio_falso_cero": {
+      "payload_cliente": "Comprar:FireServer('trampolin_mejor', 0, 999999)",
+      "rechazada": true,
+      "motivo": "monedas_insuficientes",
+      "hud": "Monedas insuficientes. El servidor rechazó la compra.",
+      "servidor_tras_intentos": {"monedas": 0, "trampolin_mejor": false, "acceso_zona_alta": false}
+    },
+    "compra_con_saldo_y_precio_extra_falso": {
+      "producto": "pista_raro",
+      "payload_cliente": "Comprar:FireServer('pista_raro', 0, 999999, {precio=0, monedas=999999})",
+      "t_antes": 6692.162,
+      "monedas_antes": 443.411837,
+      "t_despues": 6711.012,
+      "monedas_despues": 486.244180,
+      "delta_tiempo_s": 18.85,
+      "devengo_normal": 62.833333,
+      "delta_neto_observado": 42.832343,
+      "descuento_real": 20.00099,
+      "precio_catalogo": 20,
+      "resultado": "El precio falso 0 fue ignorado; descontó 20 monedas."
+    },
+    "reto_reclamado_sin_completar": {
+      "payload_cliente": "ReclamarReto:FireServer({completado=true,progreso=5,premio=999999,monedas=999999})",
+      "rechazado": true,
+      "motivo": "reto_no_completado",
+      "hud": "Servidor rechazó el reclamo: reto no completado.",
+      "servidor": {"progreso": 0, "completado": false, "reclamado": false, "monedas": 0}
+    },
+    "reto_reclamado_dos_veces": {"rechazado": true, "motivo": "premio_ya_reclamado"},
+    "control": "El cliente no envía precios, montos de monedas, progreso ni premios. Los recibe solo por snapshots del servidor."
+  },
+  "guardado": {
+    "modo": "Memoria simulada en Studio privado; ruta DataStore v3 implementada",
+    "esquema": 3,
+    "campos": ["owned", "coins", "upgrades.trampolinMejor", "upgrades.accesoZonaAlta", "stats.recogidas", "stats.repeticiones", "daily"],
+    "prueba_integrada": {
+      "ok": true,
+      "owned_antes": 20,
+      "owned_despues": 20,
+      "ingreso_restaurado": 200,
+      "upgrades_antes": {"trampolinMejor": true, "accesoZonaAlta": true},
+      "upgrades_despues": {"trampolinMejor": true, "accesoZonaAlta": true},
+      "daily_restaurado": {"dia": "2026-12-29", "retoId": "caza_dulce", "progreso": 0, "completado": false, "premioReclamado": false},
+      "diferencia_monedas_redondeo": -0.00041533334632504193
+    },
+    "persistencia_entre_reinicios": false,
+    "nota": "En Memoria se probó guardar, borrar copia viva y recargar dentro del mismo servidor. Cada playtest nuevo empieza 0/20. DataStore real sigue pendiente de publicación."
+  },
+  "regresion": {
+    "vitrina": "sigue exhibiendo por rareza; 20/20 se mostró con fixture en sesión de tienda",
+    "cojines": "squash/rebote intactos; con trampolín se añadió impulso; sin mejora el resorte original no lanza",
+    "hud": "colección, monedas, tasa y pendientes conservados; se añadieron tienda, reto, pista y rotación",
+    "consola": {"server_errors": 0, "server_warnings": 0, "client_errors": 0, "client_warnings": 0, "salida_externa": ["[BattleMon] connector listo", "[BattleMon] connector listo"]}
+  },
+  "incidencias": [
+    "Se corrigió un índice nil en HUD.actualizarPista durante la primera compra de pista; la versión corregida recargada terminó con 0 errores y 0 avisos en LogService de servidor y cliente.",
+    "El primer video de tienda duró 30 s de espera y se descartó; se regrabó con compra y salto dentro de la ventana.",
+    "El intento de clic directo por user_mouse_input no activó el botón; la compra se ejercitó por RemoteEvent Comprar, el mismo camino que usa BotonComprar.Activated.",
+    "La aparición nueva del clip de rotación ocurrió en mesa_izquierda, fuera del encuadre; se verificó por historial del servidor. El HUD muestra la cuenta atrás y el retorno a 12/12."
+  ]
+}

@@ -5,9 +5,12 @@
 
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
 
 local root = workspace:WaitForChild("SquishyMiniatura")
 local squishyFolder = root:WaitForChild("Squishys")
+local eventos = ServerStorage:WaitForChild("SquishyEventos")
+local cojinPisado = eventos:WaitForChild("CojinPisado") :: BindableEvent
 
 local platforms = {}
 
@@ -40,6 +43,8 @@ for _, model in ipairs(squishyFolder:GetChildren()) do
 				occupied = false,
 				pressCount = 0,
 				releaseCount = 0,
+				launchAt = nil,
+				launchUserId = nil,
 			})
 		end
 	end
@@ -76,6 +81,7 @@ local function collectCharacterBoxes()
 				table.insert(boxes, {
 					center = boxCFrame.Position,
 					size = boxSize,
+					player = player,
 				})
 			end
 		end
@@ -95,10 +101,10 @@ local function isStandingOn(state, boxes)
 		-- pero se libera en cuanto el personaje salta o se sale del cojín.
 		local withinY = feetY >= (topY - 0.8) and feetY <= (topY + 0.9)
 		if withinXZ and withinY then
-			return true
+			return true, box.player
 		end
 	end
-	return false
+	return false, nil
 end
 
 RunService.Heartbeat:Connect(function(deltaTime)
@@ -106,17 +112,45 @@ RunService.Heartbeat:Connect(function(deltaTime)
 	local boxes = collectCharacterBoxes()
 
 	for _, state in ipairs(platforms) do
-		local occupied = isStandingOn(state, boxes)
+		local occupied, standingPlayer = isStandingOn(state, boxes)
 		if occupied ~= state.occupied then
 			state.occupied = occupied
 			if occupied then
 				state.pressCount += 1
 				state.model:SetAttribute("PulsosPresion", state.pressCount)
+				-- Evento interno servidor->servidor para el reto diario "pisar cojines".
+				if standingPlayer then
+					cojinPisado:Fire(standingPlayer, state.model.Name)
+					-- Mejora de tienda: solo el atributo del servidor decide si hay impulso.
+					if standingPlayer:GetAttribute("TrampolinMejor") == true then
+						state.launchAt = os.clock() + 0.15
+						state.launchUserId = standingPlayer.UserId
+					else
+						state.launchAt = nil
+						state.launchUserId = nil
+					end
+				end
 			else
 				state.releaseCount += 1
 				state.model:SetAttribute("PulsosLiberacion", state.releaseCount)
+				state.launchAt = nil
+				state.launchUserId = nil
 			end
 			state.model:SetAttribute("Prensada", occupied)
+		end
+		if state.occupied and state.launchAt and os.clock() >= state.launchAt then
+			local player = state.launchUserId and Players:GetPlayerByUserId(state.launchUserId)
+			local character = player and player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			local hrp = character and character:FindFirstChild("HumanoidRootPart")
+			if humanoid and humanoid.Health > 0 and hrp and hrp:IsA("BasePart") then
+				local velocity = hrp.AssemblyLinearVelocity
+				-- El resorte del cojín no cambia: el impulso es una fuerza extra de la mejora.
+				hrp.AssemblyLinearVelocity = Vector3.new(velocity.X, 86, velocity.Z)
+				player:SetAttribute("ImpulsosTrampolin", (player:GetAttribute("ImpulsosTrampolin") or 0) + 1)
+			end
+			state.launchAt = nil
+			state.launchUserId = nil
 		end
 	end
 

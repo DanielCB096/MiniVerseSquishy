@@ -1,15 +1,22 @@
 -- HUD
--- Interfaz de la prueba 2. El cliente SOLO dibuja lo que llega por RemoteEvent
--- desde Coleccion (servidor). No calcula premios ni envia peticiones de monedas.
+-- Interfaz de la prueba 3. El cliente solo dibuja snapshots del servidor y
+-- envía solicitudes de compra/reclamo por ID o sin datos; nunca precios, montos
+-- de monedas ni progreso de reto. Toda concesión se valida en el servidor.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 
 local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
+local TiendaCatalogo = require(ReplicatedStorage:WaitForChild("TiendaCatalogo"))
 local dataFolder = ReplicatedStorage:WaitForChild("SquishyMiniatura")
 local estadoHUD = dataFolder:WaitForChild("EstadoHUD") :: RemoteEvent
 local avisoRecogida = dataFolder:WaitForChild("AvisoRecogida") :: RemoteEvent
+local comprarRemoto = dataFolder:WaitForChild("Comprar") :: RemoteEvent
+local resultadoCompra = dataFolder:WaitForChild("ResultadoCompra") :: RemoteEvent
+local reclamarRetoRemoto = dataFolder:WaitForChild("ReclamarReto") :: RemoteEvent
+local avisoReto = dataFolder:WaitForChild("AvisoReto") :: RemoteEvent
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local screenGui = Instance.new("ScreenGui")
@@ -181,6 +188,18 @@ local rateLabel = label(ratePill, {
 	ZIndex = 4,
 })
 
+local rotationLabel = label(main, {
+	Name = "RotacionApariciones",
+	Position = UDim2.fromOffset(24, 147),
+	Size = UDim2.new(1, -48, 0, 14),
+	Font = Enum.Font.GothamMedium,
+	Text = "Apariciones rotativas: cargando…",
+	TextSize = 11,
+	TextColor3 = INK_SOFT,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+
 local saveLabel = label(screenGui, {
 	Name = "EstadoGuardado",
 	Position = UDim2.fromOffset(26, 188),
@@ -252,9 +271,248 @@ for index, rarezaKey in ipairs(Catalogo.OrdenRarezas) do
 end
 
 --------------------------------------------------------------------------------
+-- RETO DIARIO, PISTA Y TIENDA (columna derecha)
+--------------------------------------------------------------------------------
+local function makeButton(parent, name, position, size, text, background, textColor)
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Position = position
+	button.Size = size
+	button.BackgroundColor3 = background
+	button.BackgroundTransparency = 0
+	button.BorderSizePixel = 0
+	button.AutoButtonColor = true
+	button.Font = Enum.Font.GothamBold
+	button.Text = text
+	button.TextSize = 12
+	button.TextColor3 = textColor
+	button.TextWrapped = true
+	button.ZIndex = 6
+	button.Parent = parent
+	addCorner(button, 14)
+	return button
+end
+
+local dailyShadow = frame(screenGui, "SombraReto", UDim2.new(1, -14, 0, 28), UDim2.fromOffset(324, 140), rgb(111, 81, 139), 0.9, 0)
+dailyShadow.AnchorPoint = Vector2.new(1, 0)
+addCorner(dailyShadow, 26)
+local dailyPanel = frame(screenGui, "PanelRetoDiario", UDim2.new(1, -18, 0, 24), UDim2.fromOffset(320, 136), rgb(255, 249, 252), 0.05, 2)
+dailyPanel.AnchorPoint = Vector2.new(1, 0)
+addCorner(dailyPanel, 25)
+addStroke(dailyPanel, rgb(184, 224, 208), 2.2, 0.05)
+
+local dailyKicker = label(dailyPanel, {
+	Name = "Dia",
+	Position = UDim2.fromOffset(16, 9),
+	Size = UDim2.new(1, -32, 0, 14),
+	Font = Enum.Font.GothamBold,
+	Text = "RETO DEL DÍA · …",
+	TextSize = 11,
+	TextColor3 = rgb(91, 143, 124),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+local dailyName = label(dailyPanel, {
+	Name = "Nombre",
+	Position = UDim2.fromOffset(16, 24),
+	Size = UDim2.new(1, -32, 0, 24),
+	Font = Enum.Font.GothamBlack,
+	Text = "Cargando…",
+	TextSize = 20,
+	TextColor3 = INK,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+local dailyDesc = label(dailyPanel, {
+	Name = "Descripcion",
+	Position = UDim2.fromOffset(16, 49),
+	Size = UDim2.new(1, -32, 0, 18),
+	Text = "",
+	TextSize = 12.5,
+	TextColor3 = INK_SOFT,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+local dailyProgressBg = frame(dailyPanel, "ProgresoFondo", UDim2.fromOffset(16, 76), UDim2.fromOffset(174, 12), rgb(230, 216, 234), 0.15, 3)
+addCorner(dailyProgressBg, 8)
+local dailyProgressFill = frame(dailyProgressBg, "Progreso", UDim2.fromOffset(0, 0), UDim2.fromScale(0, 1), rgb(143, 215, 187), 0, 4)
+addCorner(dailyProgressFill, 8)
+local dailyProgressText = label(dailyPanel, {
+	Name = "ProgresoTexto",
+	Position = UDim2.fromOffset(198, 69),
+	Size = UDim2.fromOffset(106, 24),
+	Font = Enum.Font.GothamBold,
+	Text = "0 / 5",
+	TextSize = 13,
+	TextColor3 = rgb(78, 142, 120),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Center,
+	ZIndex = 3,
+})
+local dailyReward = label(dailyPanel, {
+	Name = "Recompensa",
+	Position = UDim2.fromOffset(16, 96),
+	Size = UDim2.fromOffset(174, 18),
+	Font = Enum.Font.GothamBold,
+	Text = "Recompensa: +150 monedas",
+	TextSize = 12,
+	TextColor3 = GOLD,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+local dailyButton = makeButton(dailyPanel, "BotonReclamar", UDim2.fromOffset(198, 94), UDim2.fromOffset(106, 29), "RECLAMAR", rgb(225, 214, 230), rgb(137, 118, 146))
+dailyButton.Active = false
+dailyButton.TextSize = 11
+local dailyStatus = label(dailyPanel, {
+	Name = "EstadoReto",
+	Position = UDim2.fromOffset(16, 119),
+	Size = UDim2.new(1, -32, 0, 14),
+	Font = Enum.Font.GothamMedium,
+	Text = "Completa el reto para reclamar tu premio.",
+	TextSize = 10.5,
+	TextColor3 = INK_SOFT,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+
+local pistaShadow = frame(screenGui, "SombraPista", UDim2.new(1, -14, 0, 174), UDim2.fromOffset(324, 58), rgb(111, 81, 139), 0.9, 0)
+pistaShadow.AnchorPoint = Vector2.new(1, 0)
+addCorner(pistaShadow, 21)
+local panelPista = frame(screenGui, "PanelPista", UDim2.new(1, -18, 0, 170), UDim2.fromOffset(320, 54), rgb(248, 243, 255), 0.04, 2)
+panelPista.AnchorPoint = Vector2.new(1, 0)
+panelPista.Visible = false
+addCorner(panelPista, 21)
+local pistaStroke = addStroke(panelPista, rgb(177, 126, 238), 2.3, 0)
+local pistaArrow = label(panelPista, {
+	Name = "Flecha",
+	Position = UDim2.fromOffset(12, 6),
+	Size = UDim2.fromOffset(42, 42),
+	Font = Enum.Font.GothamBlack,
+	Text = "▲",
+	TextSize = 31,
+	TextColor3 = rgb(177, 126, 238),
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextYAlignment = Enum.TextYAlignment.Center,
+	ZIndex = 5,
+})
+local pistaKicker = label(panelPista, {
+	Name = "Kicker",
+	Position = UDim2.fromOffset(62, 7),
+	Size = UDim2.new(1, -76, 0, 15),
+	Font = Enum.Font.GothamBold,
+	Text = "PISTA ACTIVA · 20 s",
+	TextSize = 10.5,
+	TextColor3 = rgb(127, 90, 177),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+local pistaName = label(panelPista, {
+	Name = "Objetivo",
+	Position = UDim2.fromOffset(62, 23),
+	Size = UDim2.new(1, -76, 0, 24),
+	Font = Enum.Font.GothamBold,
+	Text = "Buscando objetivo…",
+	TextSize = 16,
+	TextColor3 = INK,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+
+local shopShadow = frame(screenGui, "SombraTienda", UDim2.new(1, -14, 0, 236), UDim2.fromOffset(324, 324), rgb(111, 81, 139), 0.9, 0)
+shopShadow.AnchorPoint = Vector2.new(1, 0)
+addCorner(shopShadow, 26)
+local shopPanel = frame(screenGui, "PanelTienda", UDim2.new(1, -18, 0, 232), UDim2.fromOffset(320, 320), rgb(255, 250, 253), 0.04, 2)
+shopPanel.AnchorPoint = Vector2.new(1, 0)
+addCorner(shopPanel, 25)
+addStroke(shopPanel, rgb(255, 188, 211), 2.2, 0.06)
+label(shopPanel, {
+	Name = "Titulo",
+	Position = UDim2.fromOffset(16, 10),
+	Size = UDim2.new(1, -32, 0, 18),
+	Font = Enum.Font.GothamBold,
+	Text = "TIENDA · MONEDAS",
+	TextSize = 13,
+	TextColor3 = INK,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+label(shopPanel, {
+	Name = "Subtitulo",
+	Position = UDim2.fromOffset(16, 27),
+	Size = UDim2.new(1, -32, 0, 14),
+	Font = Enum.Font.GothamMedium,
+	Text = "Precios del servidor. Toca un botón para comprar.",
+	TextSize = 10.5,
+	TextColor3 = INK_SOFT,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+
+local shopRows = {}
+local shopColors = {
+	trampolin_mejor = rgb(235, 250, 244),
+	pista_raro = rgb(246, 240, 255),
+	acceso_zona_alta = rgb(255, 244, 233),
+}
+for index, productoId in ipairs(TiendaCatalogo.Orden) do
+	local def = TiendaCatalogo.Productos[productoId]
+	local rowColor = shopColors[productoId] or rgb(250, 245, 252)
+	local row = frame(shopPanel, "Fila_" .. productoId, UDim2.fromOffset(8, 46 + (index - 1) * 78), UDim2.fromOffset(304, 74), rowColor, 0.03, 3)
+	addCorner(row, 16)
+	addStroke(row, rowColor:Lerp(rgb(130, 104, 150), 0.25), 1.4, 0.25)
+	local title = label(row, {
+		Name = "Nombre",
+		Position = UDim2.fromOffset(13, 7),
+		Size = UDim2.fromOffset(190, 19),
+		Font = Enum.Font.GothamBold,
+		Text = def.nombre,
+		TextSize = 14,
+		TextColor3 = INK,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 4,
+	})
+	label(row, {
+		Name = "Descripcion",
+		Position = UDim2.fromOffset(13, 27),
+		Size = UDim2.fromOffset(194, 42),
+		Text = def.descripcion,
+		TextSize = 11.2,
+		TextColor3 = INK_SOFT,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		ZIndex = 4,
+	})
+	local button = makeButton(row, "BotonComprar", UDim2.fromOffset(213, 20), UDim2.fromOffset(81, 34), tostring(def.precio), PINK, WHITE)
+	button.TextSize = 11.5
+	button.Activated:Connect(function()
+		-- Solo viaja el ID; el servidor consulta el precio real en TiendaCatalogo.
+		comprarRemoto:FireServer(productoId)
+	end)
+	shopRows[productoId] = { button = button, def = def, title = title }
+end
+
+local shopFeedback = label(shopPanel, {
+	Name = "MensajeTienda",
+	Position = UDim2.fromOffset(14, 287),
+	Size = UDim2.new(1, -28, 0, 22),
+	Font = Enum.Font.GothamBold,
+	Text = "Objetivo: Trampolín mejor por 40 monedas.",
+	TextSize = 11,
+	TextColor3 = INK_SOFT,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Center,
+	ZIndex = 3,
+})
+
+local pistaObjetivoPos = nil
+local dailyToastUntil = 0
+local shopFeedbackUntil = 0
+
+--------------------------------------------------------------------------------
 -- AVISO TEMPORAL DE RECOGIDA
 --------------------------------------------------------------------------------
-local popup = frame(screenGui, "AvisoRecogida", UDim2.fromScale(0.6, 0.035), UDim2.fromOffset(378, 92), rgb(255, 251, 253), 0.03, 30)
+local popup = frame(screenGui, "AvisoRecogida", UDim2.fromScale(0.54, 0.035), UDim2.fromOffset(378, 92), rgb(255, 251, 253), 0.03, 30)
 popup.AnchorPoint = Vector2.new(0.5, 0)
 popup.Visible = false
 addCorner(popup, 26)
@@ -307,13 +565,20 @@ local function mostrarAviso(payload)
 	popupToken += 1
 	local token = popupToken
 	local accent = meta.color
+	local esNuevo = payload.esNuevo ~= false
 	popupStroke.Color = accent
 	popup.BackgroundColor3 = rgb(255, 255, 255):Lerp(accent, 0.08)
 	popupKicker.TextColor3 = accent:Lerp(rgb(66, 40, 85), 0.35)
+	popupKicker.Text = esNuevo and "¡NUEVO SQUISHY!" or "¡REPETIDO! HAS GANADO MONEDAS EXTRA"
+	popupKicker.TextSize = esNuevo and 12 or 11
 	popupName.Text = tostring(payload.nombre or "")
 	popupName.TextColor3 = accent:Lerp(rgb(59, 38, 80), 0.62)
 	popupRarity.TextColor3 = accent:Lerp(rgb(48, 32, 66), 0.28)
-	popupRarity.Text = (RARITY_UPPER[payload.rareza] or meta.nombre) .. "  ·  +" .. tostring(meta.ingresoPorMinuto) .. " monedas/min"
+	if esNuevo then
+		popupRarity.Text = (RARITY_UPPER[payload.rareza] or meta.nombre) .. "  ·  +" .. tostring(meta.ingresoPorMinuto) .. " monedas/min"
+	else
+		popupRarity.Text = (RARITY_UPPER[payload.rareza] or meta.nombre) .. "  ·  +" .. tostring(payload.bonusMonedas or 0) .. " monedas extra"
+	end
 	popup.Visible = true
 	popup.Size = UDim2.fromOffset(348, 84)
 	TweenService:Create(popup, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
@@ -329,6 +594,121 @@ end
 --------------------------------------------------------------------------------
 -- ESTADO AUTORITATIVO RECIBIDO DEL SERVIDOR
 --------------------------------------------------------------------------------
+local function actualizarRotacion(apariciones)
+	if type(apariciones) ~= "table" then
+		return
+	end
+	local activos = apariciones.activos or 0
+	local celdas = apariciones.celdas or 0
+	local siguiente = apariciones.siguienteEn or 0
+	local puntos = apariciones.puntos or 0
+	if siguiente > 0 then
+		rotationLabel.Text = string.format("Rotación: %d/%d activos · %d puntos · nueva aparición en %ds", activos, celdas, puntos, siguiente)
+	else
+		rotationLabel.Text = string.format("Rotación: %d/%d activos · %d puntos · mapa completo", activos, celdas, puntos)
+	end
+end
+
+local function actualizarTienda(estado)
+	local coins = estado.monedas or 0
+	local mejoras = estado.mejoras or {}
+	local pista = estado.pista
+	for productoId, row in pairs(shopRows) do
+		local button = row.button
+		local def = row.def
+		local owned = (productoId == "trampolin_mejor" and mejoras.trampolinMejor == true)
+			or (productoId == "acceso_zona_alta" and mejoras.accesoZonaAlta == true)
+		local pistaActiva = productoId == "pista_raro" and pista and pista.activa == true
+		local alcanza = coins >= def.precio
+		if owned then
+			button.Text = "ACTIVO"
+			button.TextSize = 11.5
+			button.BackgroundColor3 = rgb(166, 226, 201)
+			button.TextColor3 = rgb(42, 104, 86)
+			button.AutoButtonColor = false
+			button.Active = false
+		else
+			button.Text = pistaActiva and "RENOVAR" or tostring(def.precio)
+			button.TextSize = pistaActiva and 10.2 or 11.5
+			button.Active = true
+			button.AutoButtonColor = true
+			if alcanza then
+				button.BackgroundColor3 = productoId == "pista_raro" and rgb(177, 126, 238) or PINK
+				button.TextColor3 = WHITE
+			else
+				button.BackgroundColor3 = rgb(225, 214, 230)
+				button.TextColor3 = rgb(124, 105, 135)
+			end
+		end
+	end
+end
+
+local function actualizarDiario(daily)
+	if type(daily) ~= "table" then
+		return
+	end
+	local progreso = tonumber(daily.progreso) or 0
+	local meta = math.max(1, tonumber(daily.meta) or 1)
+	dailyKicker.Text = "RETO DEL DÍA · " .. tostring(daily.dia or "")
+	dailyName.Text = tostring(daily.nombre or "Reto diario")
+	dailyDesc.Text = tostring(daily.descripcion or "")
+	dailyProgressFill.Size = UDim2.fromScale(math.clamp(progreso / meta, 0, 1), 1)
+	dailyProgressText.Text = tostring(progreso) .. " / " .. tostring(meta)
+	dailyReward.Text = "Recompensa: +" .. tostring(daily.premioMonedas or 0) .. " monedas"
+	local mensajeDefault
+	local colorDefault
+	if daily.reclamado then
+		dailyButton.Text = "ENTREGADO"
+		dailyButton.BackgroundColor3 = rgb(208, 228, 219)
+		dailyButton.TextColor3 = rgb(72, 113, 98)
+		dailyButton.Active = false
+		dailyButton.AutoButtonColor = false
+		mensajeDefault = "Premio entregado. Vuelve mañana por otro reto."
+		colorDefault = rgb(65, 129, 107)
+	elseif daily.completado then
+		dailyButton.Text = "RECLAMAR"
+		dailyButton.BackgroundColor3 = rgb(112, 214, 170)
+		dailyButton.TextColor3 = rgb(33, 86, 69)
+		dailyButton.Active = true
+		dailyButton.AutoButtonColor = true
+		mensajeDefault = "¡Reto completado! Reclama tu premio."
+		colorDefault = rgb(43, 125, 98)
+	else
+		dailyButton.Text = "RECLAMAR"
+		dailyButton.BackgroundColor3 = rgb(225, 214, 230)
+		dailyButton.TextColor3 = rgb(137, 118, 146)
+		dailyButton.Active = false
+		dailyButton.AutoButtonColor = false
+		mensajeDefault = "Completa el reto para reclamar tu premio."
+		colorDefault = INK_SOFT
+	end
+	if os.clock() >= dailyToastUntil then
+		dailyStatus.Text = mensajeDefault
+		dailyStatus.TextColor3 = colorDefault
+	end
+end
+
+local function actualizarPista(pista)
+	if type(pista) == "table" and pista.activa == true then
+		local meta = Catalogo.Rarezas[pista.rareza]
+		local accent = meta and meta.color or rgb(177, 126, 238)
+		pistaStroke.Color = accent
+		pistaArrow.TextColor3 = accent
+		pistaArrow.Text = "▲"
+		pistaKicker.Text = "PISTA ACTIVA · " .. tostring(pista.restanteSegundos or 0) .. " s"
+		local sufijo = ""
+		if pista.rareza and meta then
+			sufijo = " · " .. (RARITY_UPPER[pista.rareza] or meta.nombre)
+		end
+		pistaName.Text = tostring(pista.nombre or "Buscando…") .. sufijo
+		pistaObjetivoPos = pista.posicion
+		panelPista.Visible = true
+	else
+		pistaObjetivoPos = nil
+		panelPista.Visible = false
+	end
+end
+
 local lastCoins = nil
 local coinTween = nil
 
@@ -349,6 +729,10 @@ local function aplicarEstado(estado)
 	collectionLabel.Text = tostring(estado.coleccion or 0) .. " / " .. tostring(estado.total or Catalogo.Total)
 	coinsLabel.Text = formatNumber(estado.monedas) .. " monedas"
 	rateLabel.Text = "+" .. tostring(estado.ingresoPorMinuto or 0) .. "/min"
+	actualizarRotacion(estado.apariciones)
+	actualizarTienda(estado)
+	actualizarDiario(estado.daily)
+	actualizarPista(estado.pista)
 
 	local pendientes = estado.pendientes or {}
 	for _, rarezaKey in ipairs(Catalogo.OrdenRarezas) do
@@ -392,6 +776,75 @@ local function aplicarEstado(estado)
 	end
 	lastCoins = estado.monedas or 0
 end
+
+local function mostrarResultadoCompra(payload)
+	if type(payload) ~= "table" then
+		return
+	end
+	local nombre = payload.nombre or tostring(payload.productoId or "producto")
+	if payload.ok then
+		if payload.productoId == "pista_raro" then
+			shopFeedback.Text = "Pista activada: sigue la flecha durante 20 s."
+		else
+			shopFeedback.Text = "✓ " .. nombre .. " activado."
+		end
+		shopFeedback.TextColor3 = rgb(44, 129, 104)
+	else
+		local motivos = {
+			monedas_insuficientes = "Monedas insuficientes. El servidor rechazó la compra.",
+			ya_comprado = "Ya tienes esa mejora permanente.",
+			producto_desconocido = "Producto desconocido: el servidor rechazó la compra.",
+			producto_invalido = "Solicitud inválida: el servidor rechazó la compra.",
+			sesion_no_lista = "El perfil aún no está listo.",
+		}
+		shopFeedback.Text = motivos[payload.motivo] or ("Compra rechazada: " .. tostring(payload.motivo))
+		shopFeedback.TextColor3 = rgb(190, 72, 95)
+	end
+	shopFeedbackUntil = os.clock() + 6
+end
+
+local function mostrarAvisoReto(payload)
+	if type(payload) ~= "table" then
+		return
+	end
+	if payload.tipo == "completado" then
+		dailyStatus.Text = "¡Reto completado! Pulsa RECLAMAR."
+		dailyStatus.TextColor3 = rgb(43, 125, 98)
+	elseif payload.tipo == "premio" then
+		dailyStatus.Text = "¡Premio recibido! +" .. tostring(payload.monedas or 0) .. " monedas."
+		dailyStatus.TextColor3 = GOLD
+	elseif payload.tipo == "rechazado" then
+		local motivos = {
+			reto_no_completado = "Servidor rechazó el reclamo: reto no completado.",
+			premio_ya_reclamado = "Servidor rechazó el reclamo: premio ya entregado.",
+			reto_vencido = "Servidor rechazó el reclamo: el reto del día cambió.",
+		}
+		dailyStatus.Text = motivos[payload.motivo] or ("Reclamo rechazado: " .. tostring(payload.motivo))
+		dailyStatus.TextColor3 = rgb(190, 72, 95)
+	end
+	dailyToastUntil = os.clock() + 6
+end
+
+dailyButton.Activated:Connect(function()
+	if dailyButton.Active then
+		reclamarRetoRemoto:FireServer()
+	end
+end)
+
+resultadoCompra.OnClientEvent:Connect(mostrarResultadoCompra)
+avisoReto.OnClientEvent:Connect(mostrarAvisoReto)
+
+RunService.RenderStepped:Connect(function()
+	if not panelPista.Visible or not pistaObjetivoPos then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local relativo = camera.CFrame:PointToObjectSpace(pistaObjetivoPos)
+	pistaArrow.Rotation = math.deg(math.atan2(relativo.X, -relativo.Z))
+end)
 
 estadoHUD.OnClientEvent:Connect(aplicarEstado)
 avisoRecogida.OnClientEvent:Connect(mostrarAviso)

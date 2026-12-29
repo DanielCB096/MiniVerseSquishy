@@ -101,7 +101,8 @@ for index, def in ipairs(cookieDefs) do
 		Reflectance = 0.03,
 		TopSurface = Enum.SurfaceType.Smooth,
 		BottomSurface = Enum.SurfaceType.Smooth,
-		CanCollide = true,
+		CanCollide = false,
+		Transparency = 0.62,
 	})
 	model.PrimaryPart = base
 	for chipIndex, angleDeg in ipairs({ 35, 125, 215, 305 }) do
@@ -117,6 +118,7 @@ for index, def in ipairs(cookieDefs) do
 			CanCollide = false,
 			CanTouch = false,
 			CanQuery = false,
+			Transparency = 0.72,
 		})
 	end
 	model:SetAttribute("AlturaSuperior", def.top)
@@ -236,7 +238,7 @@ vitrina:SetAttribute("Yaw", 90)
 local data = Instance.new("Folder")
 data.Name = "SquishyMiniatura"
 data.Parent = ReplicatedStorage
-for _, eventName in ipairs({ "EstadoHUD", "AvisoRecogida" }) do
+for _, eventName in ipairs({ "EstadoHUD", "AvisoRecogida", "Comprar", "ResultadoCompra", "ReclamarReto", "AvisoReto" }) do
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = eventName
 	remote.Parent = data
@@ -248,5 +250,8 @@ eventos.Parent = ServerStorage
 local perfilEvent = Instance.new("BindableEvent")
 perfilEvent.Name = "PerfilActualizado"
 perfilEvent.Parent = eventos
+local cojinEvent = Instance.new("BindableEvent")
+cojinEvent.Name = "CojinPisado"
+cojinEvent.Parent = eventos
 
 return string.format("Entorno prueba 2: %d galletas, vitrina y eventos listos.", #cookieDefs)

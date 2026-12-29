@@ -1,236 +1,189 @@
-# SquishyMiniatura — prueba 2: vitrina, rarezas y guardado
+# SquishyMiniatura — prueba 3: aparición rotativa, tienda y reto diario
 
 **Proyecto:** MiniVerseSquishy · **Fecha:** 29 de diciembre de 2026 (America/Mexico_City)  
-**Base:** prueba 1, commit `99a604e` · **Estado:** prueba 2 cerrada técnicamente, place privado y sin publicar.  
-**Fuera de alcance en esta iteración:** intercambio, publicación, audio, vitrina multijugador física.
+**Base:** prueba 2, commit `32c9ec8` · **Estado:** cerrada técnicamente; place privado, sin publicar.  
+**Alcance:** aparición rotativa, monedas con tres destinos, reto diario, guardado de los nuevos campos y regresión. Sin intercambio, publicación ni audio.
 
 ## Resultado
 
-La escena de la prueba 1 se conservó y se extendió con **20 mini-squishys originales**, catálogo de cuatro rarezas, vitrina automática de tres estantes, economía pasiva por minuto, HUD de colección/pendientes y una capa de guardado con ruta real de DataStore y simulación honesta para el place privado.
+Se leyeron el concepto completo y las 10 reglas aportados por Dani. Los squishys ya no viven en ubicaciones fijas: el servidor mantiene **12 apariciones activas** elegidas por rareza y zona sobre **35 puntos** de la cocina, y al recoger una programa otra tras la demora de su rareza, cambiando de punto para el mismo squishy. Las monedas ahora tienen tres destinos en una tienda validada por servidor y hay un reto diario rotativo por fecha del servidor.
 
-El playtest real recogió **4 squishys** caminando por los cojines: Osito Cacao, Conejita Menta, Dulce Fresa (raro) y **Unicornio Pastel (épico)**. El HUD pasó de 0/20 a 4/20, el aviso mostró nombre y rareza, la vitrina exhibió los cuatro y las monedas subieron de 0 a 1 y 2 con una tasa de +27/min. Un fixture **solo de servidor** llevó la colección a 20/20 para verificar la capacidad completa, el reparto 10/6/3/1 y el ingreso de 200/min.
+Playtest real: se completó el reto del día **Caza dulce** recogiendo 5 squishys, se reclamaron **+150 monedas** y se verificó que un segundo reclamo se rechaza. Se compraron **Trampolín mejor**, **Pista de raro** y **Acceso zona alta**; el trampolín lanzó al personaje a más de 17 studs sobre un cojín, la pista mostró flecha hacia el objetivo más raro y el acceso hizo sólidas las galletas. Consola final: **0 errores, 0 avisos** del prototipo.
 
-## 1. Qué se añadió sobre la escena existente
+## 1. Aparición rotativa
 
-No se rehízo la mesa, la taza, los libros ni los cojines. El script `SquishyPlatform` y la geometría de los cinco cojines quedaron intactos; el HUD y los coleccionables de la prueba 1 se reemplazaron por el sistema nuevo.
+### Zonas y puntos (35 únicos)
 
-- **6 galletas flotantes** (`PasarelaGalletas`): plataformas estáticas de 0.85 studs de grosor, radios 1.8–2.3, alturas superiores 4.4 → 7.4 → 10.3 → 13.2 → 16.1 → 19.0. Llevan chispas de chocolate con esferas y permiten ascender hasta la taza.
-- **Marcapáginas dorado** (`AyudaLibros`): superficie a 4.0 studs que sirve de escalón para subir al libro 1 y luego a los libros 2 y 3.
-- **Vitrina personal** (`VitrinaPersonal`): zócalo rosa, postes lavanda, respaldo crema, techo, interior con tres estantes, cristal frontal y laterales, tiradores, letrero `VITRINA · MINIVERSE`, luz interior tenue y cuatro placas de rareza con su tarifa. El frente mira hacia la zona de juego.
-- **Tres estantes con plazas fijas:** 10 comunes abajo, 6 raros en medio, 3 épicos + 1 legendario arriba. Total 20 plazas. Los modelos se escalan por rareza (0.58 / 0.78 / 0.90 / 0.98) y conservan su orientación hacia el frente.
-- **20 modelos originales** hechos con `Part` esféricas, cilíndricas y de bloque, más luces, `Highlight` y `ParticleEmitter` con la textura de chispas integrada de Roblox. No se insertaron mallas, modelos, texturas ni assets de Creator Store. Tampoco audio.
-- **Escena total:** 428 `BasePart` aproximados dentro de `Workspace.SquishyMiniatura`, incluyendo decorado y galletas. El catálogo tiene 20 modelos activos y 20 plantillas de exhibición en `ServerStorage`.
-
-## 2. Catálogo y rarezas
-
-Fuente única: [CatalogoSquishys.luau](src/CatalogoSquishys.luau).
-
-| Rareza | Ítems | Tarifa c/u | Ingreso total | Efecto visual |
-|---|---:|---:|---:|---|
-| Común | 10 | 1/min | 10/min | Color pastel sólido; sin luces ni partículas |
-| Raro | 6 | 5/min | 30/min | `Highlight` tenue + luz suave pequeña |
-| Épico | 3 | 20/min | 60/min | Luz propia más marcada + partículas ligeras |
-| Legendario | 1 | 100/min | 100/min | Luz pulsante, giro 82°/s, aura y dos emisores de partículas |
-| **Total** | **20** | | **200/min** | |
-
-- **Comunes (10):** Osito Cacao, Conejita Menta, Fresita Rosa, Pollito Durazno, Nube Lavanda, Gatito Limón, Pulpito Uva, Cerdito Vainilla, Florcita Rosa, Ranita Cielo.
-- **Raros (6):** Sandía Mágica, Dino Menta, Zorrito Nube, Pingüino Arándano, Mariposa Melocotón, Dulce Fresa.
-- **Épicos (3):** Unicornio Pastel, Dragón Turquesa, Estrellita Fugaz.
-- **Legendario (1):** **Rey Mantequilla**, un osito dorado con corona, en el centro del café de la taza. Es el punto más alto: requiere recorrer los cojines y saltar por las seis galletas flotantes.
-
-Cada arquetipo tiene piezas, accesorios y paleta propios: osito, conejito, fresa, pollito, nube, gatito, pulpo, cerdito, flor, ranita, sandía, dino, zorrito, pingüino, mariposa, dulce envuelto, unicornio, dragón, estrella y rey. Los generadores reproducibles son [build_prueba2_catalogo.luau](tools/build_prueba2_catalogo.luau) y [build_prueba2_entorno.luau](tools/build_prueba2_entorno.luau).
-
-### Ubicación de los 20
-
-| Zona | Cantidad | Ítems |
+| Zona | Puntos | Ejemplos |
 |---|---:|---|
-| Cojines | 5 | Osito Cacao (rosa), Conejita Menta (menta), Dulce Fresa (lavanda), Unicornio Pastel (limón), Dino Menta (durazno) |
-| Libros | 4 | Fresita Rosa sobre el marcapáginas del libro 1; Pollito Durazno en el libro 2; Zorrito Nube y Dragón Turquesa en el libro 3 |
-| Ruta de galletas | 5 | Nube Lavanda (G1), Sandía Mágica (G3), Pingüino Arándano (G4), Mariposa Melocotón (G5), Estrellita Fugaz (G6) |
-| Tapa de la taza | 1 | Rey Mantequilla en el centro del café |
-| Mesa | 3 | Gatito Limón junto a la vitrina, Florcita Rosa cerca del inicio, Ranita Cielo frente a la taza |
-| Escondidos | 2 | Pulpito Uva detrás del asa de la taza; Cerdito Vainilla detrás de la vitrina |
+| Cojines | 5 | Centro flotante de cada cojín de la prueba 1 |
+| Libros | 4 | Marcapáginas, frente del libro 2 y dos puntos del libro 3 |
+| Galletas | 6 | Uno por cada galleta de la ruta alta |
+| Taza | 4 | Centro, izquierda, derecha y frente de la tapa de la taza |
+| Escondites | 5 | Detrás del asa, detrás de la vitrina, esquinas y laterales |
+| Altas | 6 | Perchas adicionales en la cima del libro más alto (zonas altas) |
+| Mesa | 5 | Zonas despejadas de la mesa |
 
-## 3. Arquitectura y autoridad
+Los datos completos están en [ZonasCocina.luau](src/ZonasCocina.luau). Los puntos `libros` y `altas` comparten el libro 3 como objeto físico, pero son coordenadas distintas con separación suficiente.
 
-| Script / módulo | Ubicación | Responsabilidad |
-|---|---|---|
-| `CatalogoSquishys` (ModuleScript) | ReplicatedStorage | Datos estáticos de 20 ítems, IDs, nombres, rarezas, tarifas, colores y coordenadas. No concede nada. |
-| `Coleccion` (Script) | ServerScriptService | Carga perfiles, detecta contacto físico, valida contra catálogo, otorga una sola vez por ID, calcula ingreso, acumula monedas, persiste, envía HUD/avisos y publica el perfil a Vitrina. |
-| `Vitrina` (Script) | ServerScriptService | Escucha `PerfilActualizado`, limpia y reconstruye los clones de exhibición en sus plazas. |
-| `Guardado` (ModuleScript) | ServerScriptService | Intenta DataStore real; si el place privado lo bloquea en Studio, usa memoria de sesión. Sanea claves y monedas. |
-| `HUD` (LocalScript) | StarterPlayerScripts | Solo crea la interfaz y escucha `EstadoHUD` / `AvisoRecogida`. No tiene código para conceder monedas o ítems. |
-| `SquishyPlatform` (Script) | ServerScriptService | **Sin modificar.** Mantiene el resorte amortiguado de la prueba 1. |
+### Probabilidades y tiempos
 
-### Flujo de recogida
+Cada celda vacía hace un sorteo ponderado. Pesos base por rareza:
 
-1. El servidor anima giro/bob de cada modelo activo y compara la caja del personaje con la posición del modelo.
-2. `Coleccion` exige perfil cargado, ID válido del catálogo y que el jugador no posea ya ese ID.
-3. Marca `owned[id]=true`, destruye el modelo del mundo, dispara un destello visual propio, publica la lista a Vitrina, envía el HUD actualizado y guarda.
-4. El aviso al cliente incluye nombre y rareza; el HUD lo muestra 5.6 s y respeta el orden de llegada.
-5. La vitrina reconstruye la colección inmediatamente y las monedas empiezan a acumularse a la nueva tasa.
+| Rareza | Peso | Probabilidad | Probabilidad por ítem individual* | Demora al reaparecer | Bonus por repetido |
+|---|---:|---:|---:|---:|---:|
+| Común | 60 | **60%** | 60% / 10 = **6.00%** | **8 s** | **2 monedas** |
+| Raro | 27 | **27%** | 27% / 6 = **4.50%** | **15 s** | **8 monedas** |
+| Épico | 10 | **10%** | 10% / 3 = **3.33%** | **25 s** | **30 monedas** |
+| Legendario | 3 | **3%** | **3.00%** (un solo ítem) | **45 s** | **150 monedas** |
 
-### Antitrampa básico comprobado
+\*Valores iniciales con todos los ítems y puntos disponibles. Si el ítem ya está activo o su último punto es el único libre, el peso se normaliza entre las opciones válidas. Los ítems de una rareza se eligen de forma uniforme.
 
-- No existe ningún RemoteEvent ni BindableEvent cliente→servidor que acredite ítems o monedas. `EstadoHUD` y `AvisoRecogida` se usan solo de servidor a cliente.
-- El HUD no calcula premios; solo pinta el estado recibido.
-- La vitrina y el ingreso se derivan del perfil del servidor; el cliente no puede alterarlos.
-- El fixture de capacidad `SquishyDebug` es un `BindableFunction` dentro de `ServerStorage`, creado solo si `RunService:IsStudio()`. No se replica al cliente.
+Pesos por zona dentro de cada rareza (suman 100):
 
-## 4. Guardado: qué se probó y qué no persiste
+| Rareza | Cojines | Mesa | Escondites | Libros | Galletas | Taza | Altas |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Común | 30 | 25 | 15 | 10 | 10 | 5 | 5 |
+| Raro | 8 | 5 | 15 | 20 | 25 | 10 | 17 |
+| Épico | — | — | 5 | 22 | 30 | 18 | 25 |
+| Legendario | — | — | — | — | — | 25 | 75 |
 
-### Límite encontrado
+El legendario **solo** puede aparecer en `altas` (cima del libro más alto) o `taza`, los puntos más difíciles. Los épicos no aparecen en cojines ni mesa.
 
-Antes de construir se ejecutó en el servidor de Studio:
+### Reglas del motor
 
-```text
-DataStoreService:GetDataStore("SquishyMiniatura_Test2_Pruebas")
-→ You must publish this place to the web to access DataStore.
-```
+[Apariciones.luau](src/Apariciones.luau):
 
-El place no se publicó, respetando la regla de Dani. Por tanto **no fue posible probar DataStore real entre sesiones**. Sería deshonesto afirmar que el progreso quedó persistido en la nube.
+1. `Random.new` en servidor; el cliente no participa.
+2. Elige rareza por peso entre las que tienen al menos un ítem libre con algún punto permitido.
+3. Elige un ítem de esa rareza que no esté ya activo (`activosPorId` impide duplicados simultáneos).
+4. Elige un punto libre de una zona con peso para esa rareza. Excluye `ultimoPuntoPorItem[itemId]`: **el mismo squishy nunca repite punto en dos apariciones consecutivas**.
+5. `recoger` destruye el modelo y programa `respawnAt = ahora + demoraReaparicion[rarezaRecogida]`. El Heartbeat del servidor lo sustituye por un nuevo sorteo.
 
-### Ruta implementada para producción
+**Prueba observada en la primera sesión:** historial de 14 apariciones;
+- `pulpito_uva`: secuencia 6 en `cojin_rosa` → secuencia 13 en `alta_libro3_a`.
+- `pollito_durazno`: secuencia 12 en `cojin_menta` → secuencia 14 en `galleta_fresa`.
+- Ninguno volvió a su punto inmediatamente anterior para el mismo ítem.
 
-`Guardado` usa `DataStoreService:GetDataStore("SquishyMiniatura_Perfiles_v2")`, clave `User_<UserId>`, un registro por usuario y versión de esquema `2`. Incluye `pcall`, tres intentos con espera, saneamiento de IDs contra catálogo, monedas no negativas y redondeo a milésimas antes de guardar. En un servidor publicado con DataStore disponible, esa rama es la que se usa (`modo="DataStore"`, `persisteEntreReinicios=true`).
+**Prueba en video (sesión independiente):** se recogió **Ranita Cielo** en `cojin_lavanda`; el HUD mostró `1/20`, el popup de común y `Rotación: 11/12 activos · 35 puntos · nueva aparición en 7s`. El servidor registró la secuencia 13: **Pulpito Uva en `mesa_izquierda`** (nuevo ítem y nuevo punto) a los 8 s. La captura del video no contiene ese punto porque quedó detrás de la cámara; el historial del servidor sí lo confirma. El clip sí muestra la cuenta atrás y el regreso a 12/12.
 
-### Simulación de sesión (lo que sí se probó)
+### Colección única y repetidos
 
-Al fallar DataStore en Studio, `Guardado` cambió a `modo="Memoria"` y el HUD mostró `Guardado: simulación de sesión (sin DataStore)`. El servidor guardó una copia del perfil por UserId en memoria. La prueba integrada ejecutó:
+`owned` sigue teniendo como máximo los 20 IDs del catálogo. Primera recogida: añade a colección/vitrina y actualiza ingreso. Repetición: no toca vitrina ni rareza; suma `bonusRepeticion` a `coins` y el popup dice `¡REPETIDO! HAS GANADO MONEDAS EXTRA`. `stats.recogidas` y `stats.repeticiones` se guardan.
 
-1. Guardar el perfil actual de 4 ítems y monedas fraccionarias.
-2. Sustituir la copia viva por un perfil vacío.
-3. Volver a cargar desde la capa de guardado.
-4. Reconstruir HUD y vitrina.
+## 2. Tienda: monedas con destino
 
-Resultado: **4 ítems esperados / 4 restaurados**, `todosCoinciden=true`, ingreso restaurado **27/min**, monedas 14.007533 → **14.008** (diferencia 0.000467 por redondeo a milésimas). El HUD siguió mostrando 4/20 y las monedas continuaron subiendo. La vitrina volvió a exhibir los cuatro.
+Datos en [TiendaCatalogo.luau](src/TiendaCatalogo.luau). Los precios se muestran en el HUD; no hay Robux ni compras externas.
 
-### Qué persiste y qué falta
+| Producto | Precio | Tipo | Efecto real implementado |
+|---|---:|---|---|
+| **Trampolín mejor** | 40 | Permanente | `SquishyPlatform` mantiene el resorte original. Si el atributo de servidor `TrampolinMejor` es verdadero, 0.15 s después de pisar aplica `AssemblyLinearVelocity.Y = 86` (el salto normal máximo es ~5.39 studs; el impulso puede superar 17 studs). Incrementa `ImpulsosTrampolin`. |
+| **Pista de raro** | 20 | Temporal 20 s | El servidor busca la aparición activa con mayor rareza (Legendario > Épico > Raro > Común) y envía al HUD nombre, rareza, posición y segundos restantes. El HUD muestra una flecha que rota hacia el objetivo. Al expirar, `pista=nil`. Si el objetivo se recoge, apunta al siguiente más raro. |
+| **Acceso zona alta** | 80 | Permanente | Cambia las seis galletas de `Transparency 0.62, CanCollide=false` (fantasma) a opacas y sólidas; oculta el letrero `ZONA ALTA BLOQUEADA`. Permite usar la ruta de saltos a la taza. |
 
-- **Persiste en la simulación:** dentro del mismo servidor/playtest, el perfil guardado puede reconstruirse desde la instantánea en memoria por UserId.
-- **No persiste:** al detener y volver a iniciar el playtest en este place privado, el perfil vuelve a 0/20, 0 monedas y vitrina vacía. Se comprobó en tres inicios independientes. Tampoco se comparte entre servidores ni se conserva al cerrar Studio.
-- **Para producción falta:** publicar en una experiencia con DataStore habilitado (o habilitar Studio API Access en una experiencia publicada), probar dos sesiones reales, bloqueo de sesión/`UpdateAsync` para concurrencia, migraciones de esquema, política de retención/RTBF, límites de reintentos y monitoreo. La interfaz ya distingue claramente DataStore activo de simulación.
+### Tiempo para ganar cada mejora
 
-## 5. Playtest y mediciones
+| Tasa | Trampolín 40 | Pista 20 | Acceso 80 | Las tres 140 |
+|---|---:|---:|---:|---:|
+| 5/min (5 comunes) | 8.0 min | 4.0 min | 16.0 min | 28.0 min |
+| 27/min (2 comunes + 1 raro + 1 épico) | 1.48 min | 44 s | 2.96 min | **5.19 min** |
+| 60/min (intermedio) | 40 s | 20 s | 80 s | 2.33 min |
+| 200/min (20/20) | 12 s | 6 s | 24 s | **42 s** |
 
-### Regresión de la sensación squishy
+Los tres destinos cuestan 140 monedas; con la tasa temprana de 27/min se compran dentro de una sesión de 10–15 min, y con la colección completa en 42 s. Los bonus por repetidos y las 150 monedas del reto aceleran la compra.
 
-En la sesión de regresión, caminando con `W` por MCP:
+### Pruebas de compra y uso
 
-| Cojín | Escala Y | Altura (studs) | Pulsos presión/liberación | Estado al cerrar |
-|---|---:|---:|---:|---|
-| SquishyRosa | 1.000 | 1.100 | 1/1 | libre, rebotó |
-| SquishyMenta | 1.000 | 1.100 | 1/1 | libre, rebotó |
-| SquishyLavanda | 1.000 | 1.100 | 1/1 | libre, rebotó |
-| SquishyLimon | **0.380** | **0.418** | 1/0 | pisado al cerrar |
-| SquishyDurazno | 1.000 | 1.100 | 0/0 | no se pisó en esta pasada |
+- **Compra real con saldo ganado:** tras completar el reto y cobrar 150 monedas, el HUD mostró 165 monedas; `Comprar:FireServer("trampolin_mejor")` descontó 40 (HUD 129, botón `ACTIVO`, texto `✓ Trampolín mejor activado.`). Al subir a un cojín, el personaje quedó a **Y=17.64** con `ImpulsosTrampolin=8`; siguió rebotando hasta 37 impulsos. Es evidencia de que el impulso no es cosmético.
+- **Video de compra y uso:** sesión de QA con `LlenarColeccion` por fixture de servidor para partir de 200/min y ahorrar tiempo. El precio cobrado, la lógica de compra y el impulso son los del servidor. El primer clip muestra el antes (botón rosado 40) y el después (`ACTIVO`, `✓ Trampolín mejor activado.`, monedas descontadas). El segundo muestra caminar al cojín y salir despedido varias veces.
+- **Pista:** comprada por 20 desde 284–301 monedas en el HUD. El servidor informó objetivo **Sandía Mágica (Raro)** porque era el más raro activo; HUD `PISTA ACTIVA · 19 s`, flecha rotada 140°, panel visible. Pasados 20 s el debug del servidor devolvió `pista=nil`.
+- **Acceso:** `Comprar:FireServer("acceso_zona_alta", 0, 999999)` activó `accesoZonaAlta=true`; `GalletaNube_01_Fresa.Galleta.CanCollide=true`, `Transparency=0`, `Desbloqueada=true`, `AvisoZonaAlta.Enabled=false`. El precio real del catálogo (80) se descontó, no el 0 falso.
 
-`SquishyPlatform` no cambió respecto a la prueba 1 y los cinco cojines conservan su geometría; la pasada de regresión de la prueba 2 volvió a hundir y liberar los cuatro primeros. La prueba 1 ya había validado los cinco.
+## 3. Reto diario
 
-### Recorrido real grabado
+Datos en [RetosDiarios.luau](src/RetosDiarios.luau). Fecha del servidor: `os.date("!%Y-%m-%d", os.time())` (UTC). Índice = `(día_del_mes % 3) + 1`.
 
-Video: [SquishyMiniatura_prueba2_coleccion_vitrina_monedas.mp4](evidencia/prueba2/SquishyMiniatura_prueba2_coleccion_vitrina_monedas.mp4) · 7.73 s, 1168×800, H.264, sin pista de audio. GIF y hoja de secuencia disponibles en la misma carpeta.
+| Día del mes % 3 | Reto | Tipo | Meta | Premio |
+|---|---|---|---:|---:|
+| 0 | Rebote total | Pisar 5 cojines distintos | 5 | 150 monedas |
+| 1 | Cumbre de café | Alcanzar la tapa de la taza | 1 | 200 monedas |
+| 2 | **Caza dulce** | Recoger 5 squishys | 5 | **150 monedas** |
 
-1. Inicio: 0/20, 0 monedas, +0/min, vitrina vacía, 20 modelos activos.
-2. Caminar con `W` por los cojines recoge Osito Cacao (común), Conejita Menta (común), Dulce Fresa (raro) y Unicornio Pastel (épico). Los avisos aparecen en el HUD con nombre y rareza.
-3. En la parada final: **4/20**, ingreso **+27/min** (=1+1+5+20), **16** coleccionables restantes, vitrina con **4** exhibidos y aviso visible `Unicornio Pastel · Épico · +20 monedas/min`.
-4. Las monedas pasan de **0 → 1 → 2** durante la espera del clip; el estado del servidor en esa sesión confirmó `monedasExactas≈6.35` al momento de la consulta y el ingreso 27/min.
-5. La lista de pendientes se reduce: Común faltan 8, Raro faltan 5, Épico faltan 2, Legendario falta 1.
+Hoy **29/12/2026**, 29 % 3 = 2 → índice 3 → **Caza dulce**. El estado diario se guarda en `profile.daily` (`dia`, `retoId`, `progreso`, `meta`, `completado`, `premioReclamado`, `pisados`). Al cambiar el día del servidor, el Heartbeat reinicia el reto (comprobado cada 5 s).
 
-La fuente de la primera captura es el propio HUD del juego; las capturas 02–04 son fotogramas del video de Studio para evitar superposición de ventanas del escritorio.
+- `recolectar`: cada primera recogida o repetido suma 1.
+- `pisar_cojines`: `SquishyPlatform` dispara el BindableEvent servidor `CojinPisado`; solo cuenta un nombre de cojín distinto por día.
+- `alcanzar_taza`: el servidor comprueba HRP con Y ≥ 24.2 y distancia horizontal ≤ 7.3 studs al centro de la taza.
+- Al llegar a la meta se marca `completado=true` y se habilita `RECLAMAR`; no se paga automáticamente. `ReclamarReto` no recibe datos, comprueba completado/no reclamado, paga una vez y guarda.
 
-### Prueba de capacidad 20/20 y economía
+### Playtest real del reto
 
-Se usó el fixture **de servidor** `SquishyDebug:LlenarColeccion()` después de confirmar el recorrido real:
+En la sesión real se recogieron, con combinación de teclado y `character_navigation` por MCP, **Pulpito Uva (cojín rosa), Pollito Durazno (cojín menta), Ranita Cielo (cojín durazno), Fresita Rosa (mesa) y Osito Cacao (mesa izquierda)**. El HUD pasó de 0/5 a **5/5**, colección **5/20**, tasa **+5/min**, botón verde `RECLAMAR`. Al reclamar: `¡Premio recibido! +150 monedas.`, botón `ENTREGADO`, HUD de ~12 a **163 monedas**. Un segundo reclamo devolvió `premio_ya_reclamado`.
 
-- Resultado: colección **20/20**, 0 coleccionables activos en el mundo, ingreso **200/min**, vitrina **20/20**.
-- Reparto por estante confirmado por atributo de cada exhibido: **Común 10, Raro 6, Épico 3, Legendario 1**.
-- HUD: `20 / 20`, `+200/min`, las cuatro rarezas como completas; monedas enteras subiendo (92–93 al consultar).
-- Medición exacta en una ventana de 6.017 s con la colección completa: monedas 1.9813 → 22.0361, incremento **20.0548**; esperado `200/min × 6.017 s / 60 = 20.0568`; error −0.0020 por temporización de frames. Esto valida la generación por minuto y la suma de tarifas.
+**Límite:** en Studio privado la fecha es la del equipo/servidor local; no hay reinicio persistente ni cambio de día entre sesiones en modo Memoria. Se validó la rotación pura para días 29, 30 y 31 (Caza dulce, Rebote total, Cumbre de café). El reto se evidenció con capturas y estado del servidor; no se grabó video de los 5 agrupados, sí del sistema de aparición y tienda.
 
-La captura [05_vitrina_20_llena_fixture_servidor.jpg](evidencia/prueba2/05_vitrina_20_llena_fixture_servidor.jpg) corresponde a la prueba de capacidad llenada por servidor; no es un recorrido manual de los 20. El video y las capturas 01–04 sí provienen del juego real con entrada de teclado por MCP.
+## 4. Guardado y regresión
 
-### Prueba antitrampa simple
+- `Guardado` ahora usa **esquema 3**, almacén `SquishyMiniatura_Perfiles_v3`, clave `User_<UserId>`. Campos: `owned`, `coins`, `upgrades.trampolinMejor`, `upgrades.accesoZonaAlta`, `stats.recogidas`, `stats.repeticiones`, `daily`.
+- **DataStore real:** sigue sin poder probarse en este place privado (el error de publicación ya se documentó en la prueba 2). La ruta real está implementada con `pcall` y tres intentos; en Studio privado se usa **Memoria** y el HUD lo declara.
+- **Prueba integrada de guardado v3 (sesión de tienda):** guardar → vaciar perfil vivo → cargar dejó **20/20 ítems**, ingreso **200/min**, `upgrades` con trampolín y acceso en `true`, `daily` Caza dulce 0/5 sin reclamar; diferencia de monedas −0.000415 por redondeo. No sobrevive a reiniciar Studio: es simulación de servidor, no persistencia real.
+- **Vitrina:** sigue mostrando los 20 únicos por estantes; no se duplica por repetidos.
+- **Cojines:** el resorte y la deformación no cambiaron. Sin `TrampolinMejor` siguen igual que la prueba 1/2; con la mejora añaden impulso. Se observaron de nuevo pulsos y rebotes.
+- **Consola final:** `LogService` en Server y Client reportó historial=1, errores=0, avisos=0; `get_console_output` solo muestra las dos líneas heredadas de BattleMon.
+- **Antitrampa ya existente:** HUD pasivo, sin remoto de premios; la tienda y el reclamo fueron probados con payloads falsos.
 
-Con 4/20 y 27/min, desde el DataModel **Client** se ejecutó un ataque de prueba:
+## 5. Antitrampa de tienda y reto
 
-```lua
--- Cliente
-data.EstadoHUD:FireServer({monedas=999999,coleccion=20,owned={rey_mantequilla=true}})
-data.AvisoRecogida:FireServer({monedas=999999,coleccion=20,owned={rey_mantequilla=true}})
-local p = game.Players.LocalPlayer
-p:SetAttribute("Monedas", 999999)
-p:SetAttribute("Coleccion", 20)
-gui.PanelHUD.ContadorColeccion.Text = "20 / 20"
-gui.PanelHUD.Monedas.Text = "999,999 monedas"
-```
+| Intento desde Client | Respuesta / estado del servidor |
+|---|---|
+| `Comprar:FireServer("trampolin_mejor", 0, 999999)` con 0 monedas | Rechazado `monedas_insuficientes`; HUD: `Monedas insuficientes. El servidor rechazó la compra.` Servidor: 0 monedas, ambos upgrades `false`. |
+| `Comprar:FireServer("acceso_zona_alta", -500, {...})` con 0 monedas | Rechazado; no se activó acceso. |
+| `ReclamarReto:FireServer({completado=true,progreso=5,premio=999999,monedas=999999})` con 0/5 | Rechazado `reto_no_completado`; HUD: `Servidor rechazó el reclamo: reto no completado.` Servidor: 0/5, no completado, no reclamado, 0 monedas. |
+| Con saldo: `Comprar:FireServer("pista_raro", 0, 999999, {precio=0, monedas=999999})` | Aceptado como compra legítima, pero **descontó 20**: antes 443.411837 en t=6692.162, después 486.244180 en t=6711.012. Devengo normal 62.833333; delta neto 42.832343 = 62.833333 − **20.00099**. El precio falso fue ignorado. |
+| Segundo `ReclamarReto` después de cobrar | Rechazado `premio_ya_reclamado`; monedas no suben 150 de nuevo. |
 
-Resultado inmediato en cliente: etiquetas falsificadas `20 / 20` y `999,999 monedas`; atributos locales 999999/20; ambos remotos aceptaron `FireServer` sin error. `ServerStorage` no mostró ningún hijo al cliente, `require(ServerScriptService.Guardado)` falló y `_G.SquishyMiniaturaDebug` fue `nil`.
-
-Estado del **servidor** antes y después:
-
-| Momento | Colección | Activos | Ingreso | Monedas exactas | Vitrina | Posee Rey Mantequilla |
-|---|---:|---:|---:|---:|---:|---|
-| Antes, t=3316.580 | 4 | 16 | 27/min | 25.835085 | 4 | No |
-| Después del ataque, t=3341.945 | **4** | **16** | **27/min** | **37.249534** | **4** | **No** |
-
-El cambio de monedas fue 11.414449 en 25.365 s. El devengo normal es `27/min × 25.365/60 = 11.41425`; no hubo salto por el ataque. Al llegar el siguiente estado autoritativo, el HUD del cliente volvió solo a `4 / 20` y `42 monedas` (el valor local falso del atributo siguió en 999999, pero no afecta al servidor). El bridado de prueba está en `ServerStorage`; el cliente no puede invocarlo ni modificarlo.
-
-### Consola y logs
-
-`get_console_output` devolvió únicamente las dos líneas heredadas del plugin preexistente BattleMon:
-
-```text
-[BattleMon] connector listo
-[BattleMon] connector listo
-```
-
-No hubo errores ni avisos de `CatalogoSquishys`, `Coleccion`, `Vitrina`, `Guardado` ni `HUD`. El estado final de Studio fue **Edit**, el place sigue `persistedToCloud:false`. Además, las seis fuentes cargadas en Studio compilaron con `loadstring` (sintaxis Luau válida).
+El cliente solo envía `productoId` en compras y ningún argumento en reclamo. Los precios, monedas, progreso y premio se leen exclusivamente de tablas y perfiles del servidor.
 
 ## 6. Evidencia
 
 | Archivo | Contenido |
 |---|---|
-| [01_inicio_hud_0_de_20.jpg](evidencia/prueba2/01_inicio_hud_0_de_20.jpg) | POV inicial limpio de la prueba 2, HUD 0/20, 0 monedas, lista de pendientes, vitrina vacía |
-| [02_popup_epico_unicornio.jpg](evidencia/prueba2/02_popup_epico_unicornio.jpg) | Fotograma del video: aviso `Unicornio Pastel`, `ÉPICO · +20 monedas/min`, HUD 4/20, +27/min, vitrina con exhibidos |
-| [03_hud_monedas_subiendo.jpg](evidencia/prueba2/03_hud_monedas_subiendo.jpg) | Mismo momento con las monedas ya en 1 y el aviso todavía visible |
-| [04_vitrina_4_exhibidos_jugador.jpg](evidencia/prueba2/04_vitrina_4_exhibidos_jugador.jpg) | Fotograma posterior del recorrido real: 4/20, 2 monedas, vitrina con los 4 recogidos |
-| [05_vitrina_20_llena_fixture_servidor.jpg](evidencia/prueba2/05_vitrina_20_llena_fixture_servidor.jpg) | Capacidad completa 20/20 por fixture de servidor, con HUD 20/20 y +200/min |
-| [SquishyMiniatura_prueba2_coleccion_vitrina_monedas.mp4](evidencia/prueba2/SquishyMiniatura_prueba2_coleccion_vitrina_monedas.mp4) | Clip de 7.73 s: recoger → popup de rareza → vitrina → monedas 0→1→2 |
-| [SquishyMiniatura_prueba2_coleccion_vitrina_monedas.gif](evidencia/prueba2/SquishyMiniatura_prueba2_coleccion_vitrina_monedas.gif) | Misma secuencia en GIF |
-| [SquishyMiniatura_prueba2_secuencia.png](evidencia/prueba2/SquishyMiniatura_prueba2_secuencia.png) | Hoja de secuencia del clip |
-| [verificacion_prueba2.json](evidencia/prueba2/verificacion_prueba2.json) | Métricas estructuradas de catálogo, playtest, guardado y antitrampa |
+| [prueba3_rotacion_recoger_y_reaparecer.mp4](evidencia/prueba3/prueba3_rotacion_recoger_y_reaparecer.mp4) | 11.2 s: caminar, recoger Ranita Cielo (1/20), popup, cuenta atrás 11/12 → 7 s y regreso a 12/12. |
+| [prueba3_rotacion_recoger_y_reaparecer.gif](evidencia/prueba3/prueba3_rotacion_recoger_y_reaparecer.gif) | Mismo clip en GIF. |
+| [prueba3_tienda_comprar_trampolin.mp4](evidencia/prueba3/prueba3_tienda_comprar_trampolin.mp4) | Clip de compra: antes/después del botón y mensaje de activación. |
+| [prueba3_trampolin_en_uso.mp4](evidencia/prueba3/prueba3_trampolin_en_uso.mp4) | Clip de uso: el personaje pisa el cojín y sale despedido. |
+| [01_rotacion_popup_y_cuenta_atras.jpg](evidencia/prueba3/01_rotacion_popup_y_cuenta_atras.jpg) | Cuadro del video con popup y `Rotación: 11/12 ... nueva aparición en 7s`. |
+| [02_reto_completado_5_de_5.jpg](evidencia/prueba3/02_reto_completado_5_de_5.jpg) | HUD real del reto completado, botón RECLAMAR activo, 5/20 y +5/min. |
+| [03_pista_activa_y_trampolin.jpg](evidencia/prueba3/03_pista_activa_y_trampolin.jpg) | Pista de Sandía Mágica con flecha, cuenta atrás y Trampolín ACTIVO. |
+| [04_inicio_rotativo_12_de_35.jpg](evidencia/prueba3/04_inicio_rotativo_12_de_35.jpg) | Inicio limpio con 12/12 activas, 35 puntos, tienda y reto. |
+| [prueba3_rotacion_secuencia.png](evidencia/prueba3/prueba3_rotacion_secuencia.png) · [prueba3_trampolin_secuencia.png](evidencia/prueba3/prueba3_trampolin_secuencia.png) | Hojas de secuencia. |
+| [verificacion_prueba3.json](evidencia/prueba3/verificacion_prueba3.json) | Todos los números, pruebas y límites en JSON. |
 
-La evidencia de la prueba 1 se conserva en `evidencia/` y [REPORTE_prueba1.md](REPORTE_prueba1.md).
+Videos MP4 sin audio (el lugar no usa audio); el primer clip de tienda se descartó porque los 30 s de grabación se consumieron en espera. Los clips finales se recortaron con `ffmpeg` de capturas de Studio.
 
-## 7. Herramientas MCP usadas e incidencias
+## 7. Herramientas e incidencias
 
-**MCP usados correctamente:** `list_roblox_studios`, `get_best_practices` (data y networking), `get_studio_state`, `get_console_output`, `execute_luau` en Edit/Server/Client, `multi_edit`, `save_place`, `start_stop_play`, `screen_capture`, `video_capture`, `user_keyboard_input`, `script_read` y `search_asset`.
-
-- La consulta inicial de DataStore se hizo por MCP en servidor y devolvió el error de publicación; determinó el diseño de `Guardado`.
-- `execute_luau` con un `timeout` personalizado devolvió una vez “timeout must be a number…”; la misma llamada sin ese campo funcionó.
-- `screen_capture` dejó de mostrar el mundo 3D en las últimas capturas (solo HUD) cuando la vista de Studio no estaba al frente; las capturas finales de evidencia se tomaron antes de ese estado o se extrajeron del video de Studio. No se forzó más la ventana para no interrumpir el escritorio del usuario.
-- La entrada global de teclado perdió foco ante otra ventana del escritorio; se cambió a `user_keyboard_input` de Roblox por MCP y se eliminaron las capturas temporales de escritorio. El playtest de evidencia se hizo ya con la entrada oficial de Roblox.
-- `video_capture` entrega 30 s; la primera toma tuvo 3 frames perdidos y un destello de colección demasiado brillante. Se redujo el efecto de destello y se regrabó con 1 frame perdido. El clip final recorta solo los 7.73 s útiles con `ffmpeg`.
-- `get_console_output` mantiene dos líneas heredadas de BattleMon; no son errores ni del prototipo.
+- **MCP:** `list_roblox_studios`, `get_best_practices`, `get_console_output`, `execute_luau` (Edit/Server/Client), `multi_edit`, `save_place`, `start_stop_play`, `screen_capture`, `video_capture`, `user_keyboard_input`, `character_navigation`, `user_mouse_input`, `script_read`, `search_asset`.
+- Se leyó el concepto completo y las 10 reglas aportados por Dani; el archivo no estaba en el workspace pese a la ruta indicada, así que se tomó el texto pegado por Dani como fuente.
+- `HttpService:GetAsync` a `127.0.0.1` es rechazado por Studio (`private/reserved IP addresses are not allowed`); se descartó la recarga local por HTTP y se subieron los fuentes exactos por el MCP oficial usando stdio JSON-RPC (`tools/mcp_stdio_push.py`).
+- **Bug corregido:** el primer HUD de prueba 3 no declaraba `pistaKicker`; al comprar la primera pista lanzó `attempt to index nil with 'Text'`. Se declaró la variable, se recargó el LocalScript y el playtest final de server/client terminó con 0 errores/avisos. El clip de tienda se grabó después de esta corrección.
+- `user_mouse_input` con clic sobre el botón del trampolín no activó el botón; la compra se realizó mediante `Comprar:FireServer("trampolin_mejor")`, el mismo remoto que dispara el botón. El comportamiento de la tienda es el mismo.
+- `video_capture` limita a ~30 s: la primera toma de tienda solo mostró reposo; se regrabó una segunda con la compra y el salto dentro de la ventana. El clip de rotación muestra nueva aparición en `mesa_izquierda` fuera de cámara; se confirma por historial del servidor y HUD.
+- El generador de builders `build_prueba2_*` se actualizó para cookies bloqueadas/eventos nuevos. La escena se extendió sin rehacer mesa/taza/libros/cojines.
 
 ## 8. Tiempo
 
-- **Inicio de la prueba 2:** 13:00:24 (hora local).
-- **Sondeo de DataStore y arquitectura:** primeros minutos.
-- **Escena, catálogo, scripts y primer playtest:** hasta ~13:16.
-- **Ajustes de iluminación/destellos, prueba de guardado y antitrampa:** hasta ~13:24.
-- **Grabación definitiva:** 13:28:50–13:29:20 (30 s brutos).
-- **Regresión de cojines, fixture 20/20 y medición de economía:** ~13:36.
-- **Cierre de evidencia, documentación y push:** ~13:43.
+- **Inicio de la prueba 3:** 13:44:32 (hora local), incluyendo lectura del concepto.
+- **Diseño de datos, motor, tienda, reto, HUD y carga en Studio:** ~13:45–14:04.
+- **Sesión real de reto, compras, antitrampa y guardado:** ~14:04–14:18.
+- **Grabación de rotación, tienda y trampolín; documentación y commit:** hasta ~14:31.
+- **Total aproximado:** **46 minutos**.
 
-Tiempo total desde el inicio hasta el cierre técnico validado: aproximadamente **36 minutos**. Tiempo total incluyendo documentación, evidencia y publicación en GitHub: aproximadamente **43 minutos**.
+## 9. Límites y siguientes pasos
 
-## 9. Límites y pendientes de producción
-
-- **DataStore real no probado** por estar el place privado/local; la ruta de código está preparada, pero hay que validarla en una experiencia publicada con API Services/DataStore.
-- **Sin guardado entre reinicios en modo simulación**; esto es intencional y está visible en el HUD.
-- **Vitrina física de un jugador por servidor:** el primer jugador es el propietario de la vitrina visible. Las colecciones y monedas sí se separan por UserId. Para multijugador real se necesita una vitrina/plot por jugador o renderizado local filtrado por propietario.
-- **No se completó manualmente el ascenso al legendario** en la grabación; se verificaron por servidor los 20 ítems, la exhibición y la economía, y la ruta de galletas está construida como plataformas estáticas con saltos calculados. Falta una sesión de QA manual de parkour para pulir dificultad y recogida de libros/galletas altas.
-- **Sin intercambio, rarezas evolutivas, cajas, compras, misiones ni audio.** No se avanzó en nada fuera de este alcance.
-- El nombre del almacén y la versión de perfil están versionados (`v2`, esquema 2), pero antes de producción conviene añadir migraciones explícitas y bloqueo de sesión.
+- **DataStore real no probado** por seguir el place privado; la simulación v3 se probó dentro de la misma sesión y no persiste entre reinicios. Para producción: publicar, habilitar API/DataStore, validar dos sesiones reales, session locking/migraciones/RTBF.
+- **Fecha del reto diario** es la del servidor local en Studio; no se probó el cruce de medianoche en tiempo real, solo la rotación por función y el reinicio diferido en Heartbeat.
+- **La indicación de dependencias entre jugadores:** la vitrina física, la puerta de galletas y la pista muestran estado del primer jugador activo; el prototipo sigue siendo de un jugador por servidor. Antes de multijugador habrá que instanciar vitrinas/plots y efectos por jugador.
+- **Parkour completo**: no se completó manualmente la escalada legendaria en esta pasada; las galletas se hicieron sólidas y el salto mejorado permite alturas mayores (17+ studs), pero falta QA de precisión del recorrido a la taza.
+- **Evidencia del reto:** se capturó el estado completado y el premio por servidor/HUD; no se grabó video dedicado de la secuencia de 5 recogidas. El video de rotación muestra el mecanismo de recogida; la nueva aparición ocurrió fuera de cámara y se prueba con historial del servidor.
+- No se implementó intercambio, mini casa, eventos por horas, Robux ni audio. No se publica nada hasta indicación de Dani.

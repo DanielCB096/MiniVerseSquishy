@@ -13,8 +13,8 @@ local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local Guardado = {}
 Guardado.__index = Guardado
 
-local VERSION_PERFIL = 2
-local NOMBRE_ALMACEN = "SquishyMiniatura_Perfiles_v2"
+local VERSION_PERFIL = 3
+local NOMBRE_ALMACEN = "SquishyMiniatura_Perfiles_v3"
 
 local function copiar(tabla)
 	if type(tabla) ~= "table" then
@@ -32,6 +32,15 @@ function Guardado.nuevoPerfil()
 		version = VERSION_PERFIL,
 		owned = {},
 		coins = 0,
+		upgrades = {
+			trampolinMejor = false,
+			accesoZonaAlta = false,
+		},
+		stats = {
+			recogidas = 0,
+			repeticiones = 0,
+		},
+		daily = nil,
 		updatedAt = os.time(),
 	}
 end
@@ -98,6 +107,39 @@ function Guardado:sanitizar(raw)
 	end
 	if type(raw.updatedAt) == "number" then
 		perfil.updatedAt = raw.updatedAt
+	end
+	if type(raw.upgrades) == "table" then
+		perfil.upgrades.trampolinMejor = raw.upgrades.trampolinMejor == true
+		perfil.upgrades.accesoZonaAlta = raw.upgrades.accesoZonaAlta == true
+	end
+	if type(raw.stats) == "table" then
+		for _, campo in ipairs({ "recogidas", "repeticiones" }) do
+			local valor = raw.stats[campo]
+			if type(valor) == "number" and valor == valor and valor >= 0 and valor < 1e12 then
+				perfil.stats[campo] = math.floor(valor)
+			end
+		end
+	end
+	if type(raw.daily) == "table" and type(raw.daily.dia) == "string" and type(raw.daily.retoId) == "string" then
+		local progreso = type(raw.daily.progreso) == "number" and raw.daily.progreso or 0
+		local meta = type(raw.daily.meta) == "number" and raw.daily.meta or 0
+		local pisados = {}
+		if type(raw.daily.pisados) == "table" then
+			for nombre, valor in pairs(raw.daily.pisados) do
+				if type(nombre) == "string" and valor == true then
+					pisados[nombre] = true
+				end
+			end
+		end
+		perfil.daily = {
+			dia = string.sub(raw.daily.dia, 1, 10),
+			retoId = string.sub(raw.daily.retoId, 1, 40),
+			progreso = math.clamp(math.floor(progreso), 0, 1000000),
+			meta = math.clamp(math.floor(meta), 1, 1000000),
+			completado = raw.daily.completado == true,
+			premioReclamado = raw.daily.premioReclamado == true,
+			pisados = pisados,
+		}
 	end
 	return perfil
 end
