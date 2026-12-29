@@ -211,7 +211,7 @@ local function makeSurfaceText(part, text, textColor, background, textScaled)
 end
 
 local letrero = vpart("LetreroVitrina", Vector3.new(12.2, 1.15, 0.38), CFrame.new(0, 12.72, -1.35), rgb(255, 222, 146), Enum.Material.SmoothPlastic, { CanCollide = false })
-makeSurfaceText(letrero, "VITRINA · MINIVERSE", rgb(112, 79, 139), rgb(255, 222, 146), true)
+makeSurfaceText(letrero, "VITRINA · SQUISHYMINIATURA", rgb(112, 79, 139), rgb(255, 222, 146), true)
 
 local rarityPlaques = {
 	{ x = -6.9, text = "COMÚN +1/min", color = rgb(152, 225, 198), textColor = rgb(53, 107, 91) },

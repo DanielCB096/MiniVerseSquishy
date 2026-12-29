@@ -63,6 +63,13 @@ function Guardado.nuevo(opciones)
 	self._ids = Catalogo.IdsValidos()
 	self._memoria = {}
 	self._store = nil
+	self._bloqueos = {}
+	self.escrituraBloqueada = false
+	self.bloqueoPerdido = false
+	self.lockTtl = 60
+	self.lockRenovacion = 20
+	self.serverId = game.JobId ~= "" and game.JobId or ("studio-" .. tostring(os.time()) .. "-" .. tostring(math.random(100000, 999999)))
+	self.lockId = self.serverId .. ":" .. tostring(math.floor(os.clock() * 1000))
 
 	local ok, resultado = pcall(function()
 		return DataStoreService:GetDataStore(self.nombreAlmacen)
@@ -88,6 +95,94 @@ end
 
 function Guardado:clave(userId)
 	return "User_" .. tostring(userId)
+end
+
+function Guardado:claveBloqueo(userId)
+	return self:clave(userId) .. ":lock"
+end
+
+-- Bloqueo de sesion por UpdateAsync con caducidad. Un segundo servidor que no
+-- puede adquirirlo no carga ni escribe el perfil: se le degrada a sesion temporal.
+function Guardado:AdquirirBloqueo(userId)
+	if self.modo ~= "DataStore" or not self._store then
+		return false, "sin_datastore"
+	end
+	if self._bloqueos[userId] then
+		return true
+	end
+	local lockKey = self:claveBloqueo(userId)
+	for intento = 1, 3 do
+		local ahora = os.time()
+		local ok, resultado = pcall(function()
+			return self._store:UpdateAsync(lockKey, function(actual)
+				if type(actual) == "table" and type(actual.expiresAt) == "number" and actual.expiresAt > ahora and actual.owner ~= self.lockId then
+					return actual
+				end
+				return { owner = self.lockId, expiresAt = ahora + self.lockTtl, updatedAt = ahora }
+			end)
+		end)
+		if ok and type(resultado) == "table" and resultado.owner == self.lockId then
+			self._bloqueos[userId] = resultado.expiresAt
+			return true
+		end
+		if ok then
+			self.ultimoError = "sesion_abierta_en_otro_servidor"
+		else
+			self.ultimoError = "bloqueo: " .. tostring(resultado)
+		end
+		if intento < 3 then
+			task.wait(intento * 0.4)
+		end
+	end
+	return false, self.ultimoError
+end
+
+function Guardado:RenovarBloqueo(userId)
+	if self.modo ~= "DataStore" then
+		return true
+	end
+	if not self._bloqueos[userId] then
+		return false, "sin_bloqueo_de_sesion"
+	end
+	local lockKey = self:claveBloqueo(userId)
+	local ahora = os.time()
+	local ok, resultado = pcall(function()
+		return self._store:UpdateAsync(lockKey, function(actual)
+			if type(actual) == "table" and actual.owner == self.lockId then
+				return { owner = self.lockId, expiresAt = ahora + self.lockTtl, updatedAt = ahora }
+			end
+			if type(actual) == "table" then
+				return actual
+			end
+			return { owner = "__sin_bloqueo__", expiresAt = 0, updatedAt = ahora }
+		end)
+	end)
+	if ok and type(resultado) == "table" and resultado.owner == self.lockId then
+		self._bloqueos[userId] = resultado.expiresAt
+		return true
+	end
+	self.bloqueoPerdido = true
+	self.escrituraBloqueada = true
+	self.estado = "bloqueo_perdido"
+	self.ultimoError = "No se pudo renovar el bloqueo de sesion: " .. tostring(ok and "propietario distinto" or resultado)
+	return false, self.ultimoError
+end
+
+function Guardado:LiberarBloqueo(userId)
+	if self.modo ~= "DataStore" or not self._store or not self._bloqueos[userId] then
+		return true
+	end
+	local lockKey = self:claveBloqueo(userId)
+	pcall(function()
+		self._store:UpdateAsync(lockKey, function(actual)
+			if type(actual) == "table" and actual.owner == self.lockId then
+				return { owner = "", expiresAt = 0, updatedAt = os.time() }
+			end
+			return type(actual) == "table" and actual or { owner = "", expiresAt = 0, updatedAt = os.time() }
+		end)
+	end)
+	self._bloqueos[userId] = nil
+	return true
 end
 
 function Guardado:sanitizar(raw)
@@ -168,6 +263,11 @@ function Guardado:Cargar(userId)
 		return nil, false, self.motivo
 	end
 
+	local lockOk, lockErr = self:AdquirirBloqueo(userId)
+	if not lockOk then
+		return nil, false, tostring(lockErr)
+	end
+
 	for intento = 1, 3 do
 		local ok, raw = pcall(function()
 			return self._store:GetAsync(clave)
@@ -183,15 +283,16 @@ function Guardado:Cargar(userId)
 			}
 		end
 		self.ultimoError = tostring(raw)
-		local minuscula = string.lower(self.ultimoError)
-		if self.permitirSimulacion and RunService:IsStudio() and (string.find(minuscula, "publish", 1, true) or string.find(minuscula, "api access", 1, true)) then
-			activarSimulacion(self, self.ultimoError)
-			return self:Cargar(userId)
-		end
 		if intento < 3 then
 			task.wait(intento)
 		end
 	end
+	-- Si no se pudo leer, NUNCA se escribe un perfil vacio encima: se libera el
+	-- bloqueo y se devuelve error para que Coleccion abra una sesion temporal.
+	self.escrituraBloqueada = true
+	self.estado = "degradado_sin_guardado"
+	self.motivo = "No se pudo leer DataStore; sesion temporal sin guardado: " .. tostring(self.ultimoError)
+	self:LiberarBloqueo(userId)
 	return nil, false, self.ultimoError
 end
 
@@ -211,6 +312,19 @@ function Guardado:Guardar(userId, perfil)
 	if self.modo ~= "DataStore" or not self._store then
 		return false, self.motivo
 	end
+	if self.escrituraBloqueada or self.bloqueoPerdido then
+		return false, self.motivo ~= "" and self.motivo or "escritura_bloqueada"
+	end
+	if not self._bloqueos[userId] then
+		return false, "sin_bloqueo_de_sesion"
+	end
+	local expira = self._bloqueos[userId]
+	if os.time() >= expira - 3 then
+		local renovado, errRenov = self:RenovarBloqueo(userId)
+		if not renovado then
+			return false, tostring(errRenov)
+		end
+	end
 
 	for intento = 1, 3 do
 		local ok, err = pcall(function()
@@ -222,11 +336,6 @@ function Guardado:Guardar(userId, perfil)
 			return true, { modo = "DataStore", clave = clave }
 		end
 		self.ultimoError = tostring(err)
-		local minuscula = string.lower(self.ultimoError)
-		if self.permitirSimulacion and RunService:IsStudio() and (string.find(minuscula, "publish", 1, true) or string.find(minuscula, "api access", 1, true)) then
-			activarSimulacion(self, self.ultimoError)
-			return self:Guardar(userId, perfil)
-		end
 		if intento < 3 then
 			task.wait(intento)
 		end
@@ -255,6 +364,16 @@ function Guardado:Diagnostico()
 		ultimoGuardado = self.ultimoGuardado,
 		ultimaCarga = self.ultimaCarga,
 		perfilesEnMemoria = enMemoria,
+		bloqueosActivos = (function()
+			local n = 0
+			for _ in pairs(self._bloqueos) do
+				n += 1
+			end
+			return n
+		end)(),
+		escrituraBloqueada = self.escrituraBloqueada or self.bloqueoPerdido,
+		lockTtl = self.lockTtl,
+		lockRenovacion = self.lockRenovacion,
 		persisteEntreReinicios = self.modo == "DataStore" and self.estado == "listo",
 	}
 end

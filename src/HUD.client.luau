@@ -121,7 +121,7 @@ label(main, {
 	Position = UDim2.fromOffset(88, 17),
 	Size = UDim2.new(1, -110, 0, 20),
 	Font = Enum.Font.GothamBold,
-	Text = "MINIVERSE SQUISHY",
+	Text = "SQUISHY MINIATURA",
 	TextSize = 15,
 	TextColor3 = INK,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -755,6 +755,12 @@ local function aplicarEstado(estado)
 	elseif guardado.modo == "DataStore" and guardado.estado == "listo" then
 		saveLabel.Text = "● Guardado: DataStore activo"
 		saveLabel.TextColor3 = rgb(50, 133, 108)
+	elseif guardado.estado == "temporal_sin_guardado" then
+		saveLabel.Text = "! Guardado temporal: DataStore no disponible"
+		saveLabel.TextColor3 = rgb(196, 73, 95)
+	elseif guardado.estado == "error_escritura_reintentando" then
+		saveLabel.Text = "! Sin guardar: reintentando DataStore"
+		saveLabel.TextColor3 = rgb(176, 102, 28)
 	else
 		saveLabel.Text = "● Guardado no disponible"
 		saveLabel.TextColor3 = rgb(205, 82, 102)

@@ -1,189 +1,199 @@
-# SquishyMiniatura — prueba 3: aparición rotativa, tienda y reto diario
+# SquishyMiniatura — prueba 4: publicación privada y DataStore real
 
-**Proyecto:** MiniVerseSquishy · **Fecha:** 29 de diciembre de 2026 (America/Mexico_City)  
-**Base:** prueba 2, commit `32c9ec8` · **Estado:** cerrada técnicamente; place privado, sin publicar.  
-**Alcance:** aparición rotativa, monedas con tres destinos, reto diario, guardado de los nuevos campos y regresión. Sin intercambio, publicación ni audio.
+**Proyecto:** MiniVerseSquishy (nombre interno del repositorio) · **Fecha:** 29 de diciembre de 2026 (America/Mexico_City)
+**Base:** prueba 3, commit `46b6136` · **Estado:** cerrada técnicamente; experiencia publicada con visibilidad **PRIVATE**, sin lanzamiento público.
+**Alcance:** publicación privada autorizada, acceso de Studio a APIs, DataStore real, bloqueo de sesión, modo degradado seguro, dos sesiones reales con persistencia y regresión. Sin Robux, intercambio, audio ni publicación pública.
 
 ## Resultado
 
-Se leyeron el concepto completo y las 10 reglas aportados por Dani. Los squishys ya no viven en ubicaciones fijas: el servidor mantiene **12 apariciones activas** elegidas por rareza y zona sobre **35 puntos** de la cocina, y al recoger una programa otra tras la demora de su rareza, cambiando de punto para el mismo squishy. Las monedas ahora tienen tres destinos en una tienda validada por servidor y hay un reto diario rotativo por fecha del servidor.
+La experiencia quedó creada en la cuenta de Dani como **SquishyMiniatura Dev**, universo **10797046397**, root place **134002430007901**, con visibilidad **PRIVATE** confirmada por Open Cloud. El diálogo de Studio indicó «Solo disponible para ti y tus colaboradores»; no se pulsó «Lanzamiento público» ni se invitó a nadie.
 
-Playtest real: se completó el reto del día **Caza dulce** recogiendo 5 squishys, se reclamaron **+150 monedas** y se verificó que un segundo reclamo se rechaza. Se compraron **Trampolín mejor**, **Pista de raro** y **Acceso zona alta**; el trampolín lanzó al personaje a más de 17 studs sobre un cojín, la pista mostró flecha hacia el objetivo más raro y el acceso hizo sólidas las galletas. Consola final: **0 errores, 0 avisos** del prototipo.
+Se activó el acceso de Studio a los servicios API y se reemplazó la simulación por **DataStore real** en el almacén `SquishyMiniatura_Perfiles_v3`, clave `User_<UserId>`, esquema 3. Se endureció el guardado con un candado atómico por usuario, renovación periódica, guardado al salir y modo degradado que nunca escribe un perfil vacío.
 
-## 1. Aparición rotativa
+**Prueba principal:** una sesión real en Studio cargó un perfil nuevo (0/20). El personaje recolectó 5 squishys, el reto **Caza dulce** llegó a 5/5, se reclamaron **+150 monedas**, se compraron **Trampolín mejor**, **Acceso zona alta** y una **Pista de raro** temporal, y se salió. Un Play nuevo cargó el mismo perfil con **5/20**, **37.338335 monedas**, ambos upgrades permanentes, el reto **5/5 ya reclamado** y la pista temporal ausente. El autosave incrementó el contador de guardados sin salir y el bloqueo rechazó a una segunda instancia de guardado.
 
-### Zonas y puntos (35 únicos)
+> **Avance adicional observado:** tras la segunda sesión, el perfil siguió jugando y recolectando mientras el Play estaba abierto. La comprobación extra cargó 6/20 guardados y luego el personaje local llegó a **13/20** con **408.072 monedas** en DataStore. No envié entradas de movimiento en esa tanda; el servidor solo mostraba al jugador local. Se registra como avance real adicional del mismo perfil, no como parte del conteo controlado.
 
-| Zona | Puntos | Ejemplos |
-|---|---:|---|
-| Cojines | 5 | Centro flotante de cada cojín de la prueba 1 |
-| Libros | 4 | Marcapáginas, frente del libro 2 y dos puntos del libro 3 |
-| Galletas | 6 | Uno por cada galleta de la ruta alta |
-| Taza | 4 | Centro, izquierda, derecha y frente de la tapa de la taza |
-| Escondites | 5 | Detrás del asa, detrás de la vitrina, esquinas y laterales |
-| Altas | 6 | Perchas adicionales en la cima del libro más alto (zonas altas) |
-| Mesa | 5 | Zonas despejadas de la mesa |
+## 1. Publicación privada y marca neutral
 
-Los datos completos están en [ZonasCocina.luau](src/ZonasCocina.luau). Los puntos `libros` y `altas` comparten el libro 3 como objeto físico, pero son coordenadas distintas con separación suficiente.
-
-### Probabilidades y tiempos
-
-Cada celda vacía hace un sorteo ponderado. Pesos base por rareza:
-
-| Rareza | Peso | Probabilidad | Probabilidad por ítem individual* | Demora al reaparecer | Bonus por repetido |
-|---|---:|---:|---:|---:|---:|
-| Común | 60 | **60%** | 60% / 10 = **6.00%** | **8 s** | **2 monedas** |
-| Raro | 27 | **27%** | 27% / 6 = **4.50%** | **15 s** | **8 monedas** |
-| Épico | 10 | **10%** | 10% / 3 = **3.33%** | **25 s** | **30 monedas** |
-| Legendario | 3 | **3%** | **3.00%** (un solo ítem) | **45 s** | **150 monedas** |
-
-\*Valores iniciales con todos los ítems y puntos disponibles. Si el ítem ya está activo o su último punto es el único libre, el peso se normaliza entre las opciones válidas. Los ítems de una rareza se eligen de forma uniforme.
-
-Pesos por zona dentro de cada rareza (suman 100):
-
-| Rareza | Cojines | Mesa | Escondites | Libros | Galletas | Taza | Altas |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Común | 30 | 25 | 15 | 10 | 10 | 5 | 5 |
-| Raro | 8 | 5 | 15 | 20 | 25 | 10 | 17 |
-| Épico | — | — | 5 | 22 | 30 | 18 | 25 |
-| Legendario | — | — | — | — | — | 25 | 75 |
-
-El legendario **solo** puede aparecer en `altas` (cima del libro más alto) o `taza`, los puntos más difíciles. Los épicos no aparecen en cojines ni mesa.
-
-### Reglas del motor
-
-[Apariciones.luau](src/Apariciones.luau):
-
-1. `Random.new` en servidor; el cliente no participa.
-2. Elige rareza por peso entre las que tienen al menos un ítem libre con algún punto permitido.
-3. Elige un ítem de esa rareza que no esté ya activo (`activosPorId` impide duplicados simultáneos).
-4. Elige un punto libre de una zona con peso para esa rareza. Excluye `ultimoPuntoPorItem[itemId]`: **el mismo squishy nunca repite punto en dos apariciones consecutivas**.
-5. `recoger` destruye el modelo y programa `respawnAt = ahora + demoraReaparicion[rarezaRecogida]`. El Heartbeat del servidor lo sustituye por un nuevo sorteo.
-
-**Prueba observada en la primera sesión:** historial de 14 apariciones;
-- `pulpito_uva`: secuencia 6 en `cojin_rosa` → secuencia 13 en `alta_libro3_a`.
-- `pollito_durazno`: secuencia 12 en `cojin_menta` → secuencia 14 en `galleta_fresa`.
-- Ninguno volvió a su punto inmediatamente anterior para el mismo ítem.
-
-**Prueba en video (sesión independiente):** se recogió **Ranita Cielo** en `cojin_lavanda`; el HUD mostró `1/20`, el popup de común y `Rotación: 11/12 activos · 35 puntos · nueva aparición en 7s`. El servidor registró la secuencia 13: **Pulpito Uva en `mesa_izquierda`** (nuevo ítem y nuevo punto) a los 8 s. La captura del video no contiene ese punto porque quedó detrás de la cámara; el historial del servidor sí lo confirma. El clip sí muestra la cuenta atrás y el regreso a 12/12.
-
-### Colección única y repetidos
-
-`owned` sigue teniendo como máximo los 20 IDs del catálogo. Primera recogida: añade a colección/vitrina y actualiza ingreso. Repetición: no toca vitrina ni rareza; suma `bonusRepeticion` a `coins` y el popup dice `¡REPETIDO! HAS GANADO MONEDAS EXTRA`. `stats.recogidas` y `stats.repeticiones` se guardan.
-
-## 2. Tienda: monedas con destino
-
-Datos en [TiendaCatalogo.luau](src/TiendaCatalogo.luau). Los precios se muestran en el HUD; no hay Robux ni compras externas.
-
-| Producto | Precio | Tipo | Efecto real implementado |
-|---|---:|---|---|
-| **Trampolín mejor** | 40 | Permanente | `SquishyPlatform` mantiene el resorte original. Si el atributo de servidor `TrampolinMejor` es verdadero, 0.15 s después de pisar aplica `AssemblyLinearVelocity.Y = 86` (el salto normal máximo es ~5.39 studs; el impulso puede superar 17 studs). Incrementa `ImpulsosTrampolin`. |
-| **Pista de raro** | 20 | Temporal 20 s | El servidor busca la aparición activa con mayor rareza (Legendario > Épico > Raro > Común) y envía al HUD nombre, rareza, posición y segundos restantes. El HUD muestra una flecha que rota hacia el objetivo. Al expirar, `pista=nil`. Si el objetivo se recoge, apunta al siguiente más raro. |
-| **Acceso zona alta** | 80 | Permanente | Cambia las seis galletas de `Transparency 0.62, CanCollide=false` (fantasma) a opacas y sólidas; oculta el letrero `ZONA ALTA BLOQUEADA`. Permite usar la ruta de saltos a la taza. |
-
-### Tiempo para ganar cada mejora
-
-| Tasa | Trampolín 40 | Pista 20 | Acceso 80 | Las tres 140 |
-|---|---:|---:|---:|---:|
-| 5/min (5 comunes) | 8.0 min | 4.0 min | 16.0 min | 28.0 min |
-| 27/min (2 comunes + 1 raro + 1 épico) | 1.48 min | 44 s | 2.96 min | **5.19 min** |
-| 60/min (intermedio) | 40 s | 20 s | 80 s | 2.33 min |
-| 200/min (20/20) | 12 s | 6 s | 24 s | **42 s** |
-
-Los tres destinos cuestan 140 monedas; con la tasa temprana de 27/min se compran dentro de una sesión de 10–15 min, y con la colección completa en 42 s. Los bonus por repetidos y las 150 monedas del reto aceleran la compra.
-
-### Pruebas de compra y uso
-
-- **Compra real con saldo ganado:** tras completar el reto y cobrar 150 monedas, el HUD mostró 165 monedas; `Comprar:FireServer("trampolin_mejor")` descontó 40 (HUD 129, botón `ACTIVO`, texto `✓ Trampolín mejor activado.`). Al subir a un cojín, el personaje quedó a **Y=17.64** con `ImpulsosTrampolin=8`; siguió rebotando hasta 37 impulsos. Es evidencia de que el impulso no es cosmético.
-- **Video de compra y uso:** sesión de QA con `LlenarColeccion` por fixture de servidor para partir de 200/min y ahorrar tiempo. El precio cobrado, la lógica de compra y el impulso son los del servidor. El primer clip muestra el antes (botón rosado 40) y el después (`ACTIVO`, `✓ Trampolín mejor activado.`, monedas descontadas). El segundo muestra caminar al cojín y salir despedido varias veces.
-- **Pista:** comprada por 20 desde 284–301 monedas en el HUD. El servidor informó objetivo **Sandía Mágica (Raro)** porque era el más raro activo; HUD `PISTA ACTIVA · 19 s`, flecha rotada 140°, panel visible. Pasados 20 s el debug del servidor devolvió `pista=nil`.
-- **Acceso:** `Comprar:FireServer("acceso_zona_alta", 0, 999999)` activó `accesoZonaAlta=true`; `GalletaNube_01_Fresa.Galleta.CanCollide=true`, `Transparency=0`, `Desbloqueada=true`, `AvisoZonaAlta.Enabled=false`. El precio real del catálogo (80) se descontó, no el 0 falso.
-
-## 3. Reto diario
-
-Datos en [RetosDiarios.luau](src/RetosDiarios.luau). Fecha del servidor: `os.date("!%Y-%m-%d", os.time())` (UTC). Índice = `(día_del_mes % 3) + 1`.
-
-| Día del mes % 3 | Reto | Tipo | Meta | Premio |
-|---|---|---|---:|---:|
-| 0 | Rebote total | Pisar 5 cojines distintos | 5 | 150 monedas |
-| 1 | Cumbre de café | Alcanzar la tapa de la taza | 1 | 200 monedas |
-| 2 | **Caza dulce** | Recoger 5 squishys | 5 | **150 monedas** |
-
-Hoy **29/12/2026**, 29 % 3 = 2 → índice 3 → **Caza dulce**. El estado diario se guarda en `profile.daily` (`dia`, `retoId`, `progreso`, `meta`, `completado`, `premioReclamado`, `pisados`). Al cambiar el día del servidor, el Heartbeat reinicia el reto (comprobado cada 5 s).
-
-- `recolectar`: cada primera recogida o repetido suma 1.
-- `pisar_cojines`: `SquishyPlatform` dispara el BindableEvent servidor `CojinPisado`; solo cuenta un nombre de cojín distinto por día.
-- `alcanzar_taza`: el servidor comprueba HRP con Y ≥ 24.2 y distancia horizontal ≤ 7.3 studs al centro de la taza.
-- Al llegar a la meta se marca `completado=true` y se habilita `RECLAMAR`; no se paga automáticamente. `ReclamarReto` no recibe datos, comprueba completado/no reclamado, paga una vez y guarda.
-
-### Playtest real del reto
-
-En la sesión real se recogieron, con combinación de teclado y `character_navigation` por MCP, **Pulpito Uva (cojín rosa), Pollito Durazno (cojín menta), Ranita Cielo (cojín durazno), Fresita Rosa (mesa) y Osito Cacao (mesa izquierda)**. El HUD pasó de 0/5 a **5/5**, colección **5/20**, tasa **+5/min**, botón verde `RECLAMAR`. Al reclamar: `¡Premio recibido! +150 monedas.`, botón `ENTREGADO`, HUD de ~12 a **163 monedas**. Un segundo reclamo devolvió `premio_ya_reclamado`.
-
-**Límite:** en Studio privado la fecha es la del equipo/servidor local; no hay reinicio persistente ni cambio de día entre sesiones en modo Memoria. Se validó la rotación pura para días 29, 30 y 31 (Caza dulce, Rebote total, Cumbre de café). El reto se evidenció con capturas y estado del servidor; no se grabó video de los 5 agrupados, sí del sistema de aparición y tienda.
-
-## 4. Guardado y regresión
-
-- `Guardado` ahora usa **esquema 3**, almacén `SquishyMiniatura_Perfiles_v3`, clave `User_<UserId>`. Campos: `owned`, `coins`, `upgrades.trampolinMejor`, `upgrades.accesoZonaAlta`, `stats.recogidas`, `stats.repeticiones`, `daily`.
-- **DataStore real:** sigue sin poder probarse en este place privado (el error de publicación ya se documentó en la prueba 2). La ruta real está implementada con `pcall` y tres intentos; en Studio privado se usa **Memoria** y el HUD lo declara.
-- **Prueba integrada de guardado v3 (sesión de tienda):** guardar → vaciar perfil vivo → cargar dejó **20/20 ítems**, ingreso **200/min**, `upgrades` con trampolín y acceso en `true`, `daily` Caza dulce 0/5 sin reclamar; diferencia de monedas −0.000415 por redondeo. No sobrevive a reiniciar Studio: es simulación de servidor, no persistencia real.
-- **Vitrina:** sigue mostrando los 20 únicos por estantes; no se duplica por repetidos.
-- **Cojines:** el resorte y la deformación no cambiaron. Sin `TrampolinMejor` siguen igual que la prueba 1/2; con la mejora añaden impulso. Se observaron de nuevo pulsos y rebotes.
-- **Consola final:** `LogService` en Server y Client reportó historial=1, errores=0, avisos=0; `get_console_output` solo muestra las dos líneas heredadas de BattleMon.
-- **Antitrampa ya existente:** HUD pasivo, sin remoto de premios; la tienda y el reclamo fueron probados con payloads falsos.
-
-## 5. Antitrampa de tienda y reto
-
-| Intento desde Client | Respuesta / estado del servidor |
+| Dato | Valor |
 |---|---|
-| `Comprar:FireServer("trampolin_mejor", 0, 999999)` con 0 monedas | Rechazado `monedas_insuficientes`; HUD: `Monedas insuficientes. El servidor rechazó la compra.` Servidor: 0 monedas, ambos upgrades `false`. |
-| `Comprar:FireServer("acceso_zona_alta", -500, {...})` con 0 monedas | Rechazado; no se activó acceso. |
-| `ReclamarReto:FireServer({completado=true,progreso=5,premio=999999,monedas=999999})` con 0/5 | Rechazado `reto_no_completado`; HUD: `Servidor rechazó el reclamo: reto no completado.` Servidor: 0/5, no completado, no reclamado, 0 monedas. |
-| Con saldo: `Comprar:FireServer("pista_raro", 0, 999999, {precio=0, monedas=999999})` | Aceptado como compra legítima, pero **descontó 20**: antes 443.411837 en t=6692.162, después 486.244180 en t=6711.012. Devengo normal 62.833333; delta neto 42.832343 = 62.833333 − **20.00099**. El precio falso fue ignorado. |
-| Segundo `ReclamarReto` después de cobrar | Rechazado `premio_ya_reclamado`; monedas no suben 150 de nuevo. |
+| Nombre visible | **SquishyMiniatura Dev** |
+| Universo | **10797046397** |
+| Root place | **134002430007901** |
+| Propietario | Cuenta de Dani |
+| Visibilidad | **PRIVATE** |
+| Creada | `2026-12-29T21:09:33.277Z` |
+| Dispositivos | Desktop, móvil y tablet habilitados; consola no |
+| Consulta pública de games | Devolvió `id=0`, `[TITLE UNAVAILABLE]`, `isContentRestricted=true`; no expone ficha ni datos del juego privado |
 
-El cliente solo envía `productoId` en compras y ningún argumento en reclamo. Los precios, monedas, progreso y premio se leen exclusivamente de tablas y perfiles del servidor.
+La consulta autenticada `GET /cloud/v2/universes/10797046397` respondió **200** con `"visibility":"PRIVATE"`. El lugar interno de Studio conserva el nombre genérico `Lugar de Daniel_CB096: 12292026_1`; el nombre de experiencia, que es el visible, sí es el autorizado.
+
+### Qué hizo el agente y qué necesitó a Dani
+
+| Paso | Responsable |
+|---|---|
+| Reemplazar «MINIVERSE SQUISHY» en el HUD por **SQUISHY MINIATURA** y el letrero por **VITRINA · SQUISHYMINIATURA** | Agente |
+| Archivo → Publicar como → crear experiencia nueva | Agente desde Studio |
+| Escribir el nombre provisional ya autorizado y avanzar en los dos pasos del asistente | Agente desde Studio |
+| Esperar la subida y cerrar el diálogo de audiencia sin invitar ni hacer público | Agente desde Studio |
+| Verificar visibilidad con Open Cloud y la API pública | Agente por MCP |
+| Archivo → Configuración de experiencia → Seguridad → activar acceso de Studio a los servicios API → Guardar | Agente desde Studio |
+| Subir los scripts endurecidos y guardar la place en la nube | Agente por MCP y Studio UI |
+| Decisión adicional durante el flujo | **Ninguna** |
+
+La sesión de Studio ya estaba iniciada con la cuenta correcta. No apareció captcha, 2FA, solicitud de nombre adicional ni permisos; no fue necesario pedir intervención a Dani. `MiniVerseSquishy` permanece solo como nombre interno del repositorio/documentación y no aparece en la experiencia.
+
+### Enlaces entregados para entrar desde el celular
+
+- Página/arranque: https://www.roblox.com/games/start?placeId=134002430007901
+- Ficha: https://www.roblox.com/games/134002430007901
+- App de Roblox: `roblox://experiences/start?placeId=134002430007901`
+
+Solo funcionan con la cuenta de Dani o colaboradores autorizados. La versión en la nube de la place llegó a **v5** con el código endurecido.
+
+## 2. DataStore real
+
+El primer Play en la place publicada devolvió `502: API Services rejected request with error. Error code: 7 Reason: Studio access to APIs is not allowed.` Al activar **Seguridad → Activar el acceso de Studio a los servicios API** y guardar, el Play siguiente cargó `modo=DataStore`, `estado=listo`, `persisteEntreReinicios=true`. El HUD cambió de la etiqueta ámbar de simulación a verde **«● Guardado: DataStore activo»**.
+
+| Parámetro | Valor |
+|---|---|
+| Servicio | `DataStoreService` |
+| Almacén | `SquishyMiniatura_Perfiles_v3` |
+| Clave de perfil | `User_<UserId>` |
+| Clave de candado | `User_<UserId>:lock` |
+| Versión de esquema | 3 |
+| Campos | `owned`, `coins`, `upgrades.trampolinMejor`, `upgrades.accesoZonaAlta`, `stats.recogidas`, `stats.repeticiones`, `daily` y `updatedAt` |
+
+La simulación en memoria se conserva únicamente como recurso de desarrollo si `GetDataStore` no está disponible en un place local; en la experiencia publicada con API activa la ruta es DataStore. Un fallo de lectura ya no activa la memoria simulada: abre una sesión temporal degradada y bloquea la escritura.
+
+## 3. Guardado seguro para producción mínima
+
+Archivos: [Guardado.luau](src/Guardado.luau) · [Coleccion.server.luau](src/Coleccion.server.luau) · [HUD.client.luau](src/HUD.client.luau).
+
+### Bloqueo de sesión
+
+- Antes de leer, cada servidor adquiere `User_<UserId>:lock` con **`UpdateAsync`** atómico. El valor guarda un `owner` único (JobId y reloj de alta resolución) y `expiresAt`.
+- Si existe un propietario vigente distinto, el segundo servidor **no lee ni escribe el perfil**: devuelve `sesion_abierta_en_otro_servidor`.
+- TTL de **60 s**, renovado por el Heartbeat cada **20 s**. Si la renovación falla o el propietario cambió, la sesión pasa a degradada y deja de guardar.
+- `Guardar` comprueba que la instancia posea el candado; sin él devuelve `sin_bloqueo_de_sesion` y no llama a `SetAsync`.
+- La salida normal libera el candado (`owner=""`, `expiresAt=0`). Si un servidor muere sin liberarlo, otro puede entrar al caducar el TTL.
+
+**Prueba real durante la sesión 1:** una segunda instancia de `Guardado` intentó cargar al mismo usuario y obtuvo `exito=false`, `motivo=sesion_abierta_en_otro_servidor`, `perfil=nil`. Su `Guardar` con un perfil nuevo devolvió `exito=false`, `motivo=sin_bloqueo_de_sesion`. La sesión original continuó intacta y las sesiones siguientes cargaron el perfil real, lo que confirma también la liberación del candado.
+
+### Cuándo se guarda
+
+| Momento | Comportamiento |
+|---|---|
+| Cada recogida, compra o reclamo | Programa guardado inmediato; las escrituras concurrentes se serializan con `saving`/`needsSave` |
+| Autosave | Cada **60 s** por sesión lista |
+| Salida del jugador | `Players.PlayerRemoving` guarda antes de liberar el candado |
+| Cierre del servidor | `game:BindToClose` guarda y libera cada sesión |
+| Sesión degradada | Nunca guarda; salir o cerrar el servidor tampoco escribe |
+
+### Si DataStore falla o el perfil está bloqueado
+
+1. `Cargar` intenta el candado y hasta tres lecturas. Si no puede, devuelve error; **no crea ni guarda un perfil vacío**.
+2. `iniciarSesion` abre una sesión **temporal jugable** con perfil nuevo, ingreso 0, sin mejoras, reto reiniciado y `degradado=true`.
+3. El HUD muestra **«! Guardado temporal: DataStore no disponible»**. `programarGuardado` retorna sin escribir, y salida/cierre omiten la escritura.
+4. Si una escritura falla sin degradar el bloqueo, el HUD muestra **«! Sin guardar: reintentando DataStore»** y el siguiente autosave o mutación vuelve a intentarlo.
+
+### Prueba controlada del modo degradado
+
+Con Studio en Edit se colocó temporalmente un candado ajeno en `User_<UserId>:lock` y se abrió Play. La sesión devolvió `origen=temporal_sin_guardado`, `motivo=sesion_abierta_en_otro_servidor`; el HUD mostró **«! Guardado temporal: DataStore no disponible»**. Se envió `W` por MCP y el juego siguió jugable: el personaje recolectó squishys y el HUD temporal llegó a **3/20**, reto temporal **3/5**, sin ningún guardado (`guardados=0`).
+
+Después de detener la sesión degradada, una **lectura directa con `GetAsync`** confirmó que el perfil real seguía exactamente en **13/20**, **408.072 monedas**, stats **19 recogidas / 6 repeticiones**, ambos upgrades en `true`, reto Caza dulce **5/5 reclamado**. El candado de prueba se retiró de forma condicional y la lectura final dio `owner=""`, `expiresAt=0`.
+
+**Límite de esta validación:** se probó el camino de candado ajeno, no un fallo de red espontáneo de `GetAsync`; el reintento de escritura ante un `SetAsync` fallido está implementado pero no se forzó un fallo real de escritura.
+
+## 4. Dos sesiones reales con progreso persistente
+
+Ambas sesiones controladas se ejecutaron en **Studio Play sobre la experiencia privada publicada**, con la cuenta de Dani y DataStore real. No se usaron fixtures `LlenarColeccion` ni perfiles de memoria.
+
+| Momento | Colección | Monedas exactas | Ingreso | Upgrades permanentes | Reto Caza dulce | Pista temporal |
+|---|---:|---:|---:|---|---|---|
+| Inicio sesión 1 (perfil nuevo) | 0/20 | 0.000000 | 0/min | ambos `false` | 0/5, sin reclamar | no |
+| Sesión 1, sondeo final antes de salir | 5/20 | 32.089397 | +9/min | ambos `true` | 5/5, reclamado | expiró |
+| **Guardado de sesión 1 y carga de sesión 2** | **5/20** | **37.338335** | **+9/min** | **ambos `true`** | **5/5, reclamado** | **no reaparece** |
+| Guardado al salir de sesión 2, leído en la comprobación posterior | 6/20 | 53.371973 | +10/min | ambos `true` | 5/5, reclamado | no |
+| Cierre de la comprobación extra (lectura directa de DataStore) | 13/20 | 408.072000 | +181/min | ambos `true` | 5/5, reclamado | no |
+
+La diferencia de **5.248938 monedas** entre el sondeo final de la sesión 1 y lo que cargó la sesión 2 es exactamente el devengo normal de +9/min durante los segundos que la sesión siguió abierta antes de salir y guardar. No hubo bonificaciones ni monedas offline.
+
+### Sesión 1
+
+- **Recogidas reales:** `cerdito_vainilla`, `dino_menta`, `gatito_limon`, `pulpito_uva`, `ranita_cielo` (4 comunes + 1 raro). Stats: 5 recogidas, 0 repeticiones; ingreso resultante **+9/min**.
+- **Reto:** `Caza dulce`, día `2026-12-29`, progreso **5/5**, `completado=true`. `ReclamarReto:FireServer()` pagó **+150** una vez; botón **ENTREGADO** y estado `premioReclamado=true`.
+- **Compras:** Trampolín mejor **−40** permanente, Acceso zona alta **−80** permanente, Pista de raro **−20** temporal. Total gastado **140**; ambos permanentes quedaron `ACTIVO`.
+- **Pista temporal:** el HUD mostró `PISTA ACTIVA · 12 s` con objetivo **Rey Mantequilla · Legendario**, botón `RENOVAR`; luego expiró y el servidor devolvió `pista=nil`. No reapareció en la sesión 2.
+- **Estado del guardado:** `bloqueosActivos=1`, TTL 60 s, renovación 20 s, `guardados=14`, `cargas=1`, `escrituraBloqueada=false`, `ultimoError=nil`.
+
+### Sesión 2
+
+- Cargó `modo=DataStore`, `estado=listo`, `persiste=true`, **cargas=1**, **bloqueosActivos=1**.
+- Restauró los **5 IDs exactos**, **37.338335 monedas**, ingreso **+9/min**, stats **5/0**, `trampolinMejor=true`, `accesoZonaAlta=true` y el reto `caza_dulce` con **5/5**, `completado=true`, `premioReclamado=true`. `pista=nil`.
+- **Autosave periódico:** sin salir ni comprar, el contador de guardados pasó de **0 a 1** y el sondeo mostró **46.560466 monedas** manteniendo +9/min y el resto del perfil.
+- **Avance extra:** la sesión siguiente cargó **6/20** con `osito_cacao`, **53.371973 monedas**, +10/min y stats 6/0, ya guardados al salir de la sesión 2.
+
+### Antitrampa y regresión en la sesión 2
+
+- `ReclamarReto:FireServer({completado=true, premio=999999})` estando ya reclamado no pagó de nuevo.
+- `Comprar:FireServer("producto_falso", -999999, 1)` no activó producto ni descontó monedas.
+- `Comprar:FireServer("acceso_zona_alta", 0, 0)` estando ya poseído no alteró upgrades ni saldo.
+- Las monedas solo subieron por el devengo normal; el servidor mantuvo 5/20 y los valores del perfil.
+- La aparición rotativa siguió activa (12/12 en HUD, 35 puntos), la tienda y el reto funcionaron con servidor autoritativo y no se añadieron Robux ni intercambio.
+
+### Comprobación extra y avance no controlado
+
+La tercera apertura de Play se hizo solo para comprobar el guardado de salida de la sesión 2 y ya cargó **6/20 y 53.371973 monedas**. Durante esa estancia el personaje local continuó moviéndose, rebotando en cojines y recolectando sin que este agente enviara teclado, mouse ni `character_navigation` en esa tanda. El servidor listaba **un solo jugador local**. No se determinó si fue interacción humana en el escritorio remoto o algún control residual.
+
+El perfil llegó a **13/20**, ingreso **+181/min**, stats **19/6**, incluyendo los 6 comunes, 3 raros, 3 épicos y el legendario **Rey Mantequilla**. El último sondeo en sesión fue **386.232089 monedas**, **16 guardados** y `ultimoError=nil`; al detener el Play, la lectura directa de DataStore devolvió **408.072000 monedas**, **13 IDs**, ambos upgrades y el reto reclamado. Se documenta como evidencia adicional del guardado real y de la jugabilidad, no como parte del conteo controlado de dos sesiones.
+
+## 5. Consola
+
+| Sesión | Resultado |
+|---|---|
+| Sesión 1 | **0 errores y 0 avisos de scripts del juego**. `get_console_output` mostró solo las dos líneas heredadas `[BattleMon] connector listo`. El sondeo final de `LogService` registró además **1 error `AssistantCommand`** causado por un comando de diagnóstico mío y **1 aviso del servicio** por cola de solicitudes de DataStore durante el sondeo. Se documentan aquí sin ocultarlos; no son fallos del prototipo. |
+| Sesión 2 | `LogService` en **Server** y **Client**: historial=1, **errores=0, avisos=0**; la única línea es `[BattleMon] connector listo`. `get_console_output` mostró solo BattleMon. |
+
+BattleMon es un plugin preexistente de Studio y no forma parte del prototipo. No se registraron errores de los scripts `Guardado`, `Coleccion`, `HUD` ni de los sistemas de la prueba 3.
 
 ## 6. Evidencia
 
 | Archivo | Contenido |
 |---|---|
-| [prueba3_rotacion_recoger_y_reaparecer.mp4](evidencia/prueba3/prueba3_rotacion_recoger_y_reaparecer.mp4) | 11.2 s: caminar, recoger Ranita Cielo (1/20), popup, cuenta atrás 11/12 → 7 s y regreso a 12/12. |
-| [prueba3_rotacion_recoger_y_reaparecer.gif](evidencia/prueba3/prueba3_rotacion_recoger_y_reaparecer.gif) | Mismo clip en GIF. |
-| [prueba3_tienda_comprar_trampolin.mp4](evidencia/prueba3/prueba3_tienda_comprar_trampolin.mp4) | Clip de compra: antes/después del botón y mensaje de activación. |
-| [prueba3_trampolin_en_uso.mp4](evidencia/prueba3/prueba3_trampolin_en_uso.mp4) | Clip de uso: el personaje pisa el cojín y sale despedido. |
-| [01_rotacion_popup_y_cuenta_atras.jpg](evidencia/prueba3/01_rotacion_popup_y_cuenta_atras.jpg) | Cuadro del video con popup y `Rotación: 11/12 ... nueva aparición en 7s`. |
-| [02_reto_completado_5_de_5.jpg](evidencia/prueba3/02_reto_completado_5_de_5.jpg) | HUD real del reto completado, botón RECLAMAR activo, 5/20 y +5/min. |
-| [03_pista_activa_y_trampolin.jpg](evidencia/prueba3/03_pista_activa_y_trampolin.jpg) | Pista de Sandía Mágica con flecha, cuenta atrás y Trampolín ACTIVO. |
-| [04_inicio_rotativo_12_de_35.jpg](evidencia/prueba3/04_inicio_rotativo_12_de_35.jpg) | Inicio limpio con 12/12 activas, 35 puntos, tienda y reto. |
-| [prueba3_rotacion_secuencia.png](evidencia/prueba3/prueba3_rotacion_secuencia.png) · [prueba3_trampolin_secuencia.png](evidencia/prueba3/prueba3_trampolin_secuencia.png) | Hojas de secuencia. |
-| [verificacion_prueba3.json](evidencia/prueba3/verificacion_prueba3.json) | Todos los números, pruebas y límites en JSON. |
+| [01_experiencia_privada_publicada.png](evidencia/prueba4/01_experiencia_privada_publicada.png) | Diálogo de Studio: «SquishyMiniatura Dev está listo… Solo disponible para ti y tus colaboradores». Recorte sin overlays personales. |
+| [02_configuracion_api_studio.png](evidencia/prueba4/02_configuracion_api_studio.png) | Configuración de experiencia → Seguridad con «Activar el acceso de Studio a los servicios API» activado, antes de Guardar. |
+| [03_sesion1_reto_completado_data_store.jpg](evidencia/prueba4/03_sesion1_reto_completado_data_store.jpg) | Sesión 1: **5/20**, +9/min, **Caza dulce 5/5** con botón RECLAMAR, DataStore activo. |
+| [04_sesion1_progreso_mejoras_entregado.jpg](evidencia/prueba4/04_sesion1_progreso_mejoras_entregado.jpg) | Sesión 1: botón **ENTREGADO**, **Trampolín ACTIVO**, **Acceso zona alta ACTIVO**, **Pista activa 12 s** hacia Rey Mantequilla, 5/20, DataStore activo. |
+| [05_sesion2_progreso_restaurado.jpg](evidencia/prueba4/05_sesion2_progreso_restaurado.jpg) | Sesión 2 nueva: **5/20**, **37 monedas**, +9/min, ambos upgrades ACTIVO, reto **5/5 ENTREGADO**, DataStore activo y sin pista temporal. |
+| [06_sesion_extra_13_de_20.jpg](evidencia/prueba4/06_sesion_extra_13_de_20.jpg) | Avance adicional real: **13/20**, 317 monedas, +181/min, DataStore activo, upgrades activos, rarezas épica y legendaria completas. |
+| [07_modo_degradado_jugable_sin_guardado.jpg](evidencia/prueba4/07_modo_degradado_jugable_sin_guardado.jpg) | Prueba de candado ajeno: HUD **«! Guardado temporal: DataStore no disponible»** con sesión temporal jugable y colección temporal. |
+| [verificacion_prueba4.json](evidencia/prueba4/verificacion_prueba4.json) | Números antes/después, IDs, visibilidad, motivo de cada prueba, consola, límites y lecturas directas de DataStore. |
 
-Videos MP4 sin audio (el lugar no usa audio); el primer clip de tienda se descartó porque los 30 s de grabación se consumieron en espera. Los clips finales se recortaron con `ffmpeg` de capturas de Studio.
+Las capturas de escritorio se recortaron para excluir la barra de tareas y el overlay personal de soporte remoto. No se incluyen correos, cookies ni tokens.
 
-## 7. Herramientas e incidencias
+## 7. Archivos modificados y límites
 
-- **MCP:** `list_roblox_studios`, `get_best_practices`, `get_console_output`, `execute_luau` (Edit/Server/Client), `multi_edit`, `save_place`, `start_stop_play`, `screen_capture`, `video_capture`, `user_keyboard_input`, `character_navigation`, `user_mouse_input`, `script_read`, `search_asset`.
-- Se leyó el concepto completo y las 10 reglas aportados por Dani; el archivo no estaba en el workspace pese a la ruta indicada, así que se tomó el texto pegado por Dani como fuente.
-- `HttpService:GetAsync` a `127.0.0.1` es rechazado por Studio (`private/reserved IP addresses are not allowed`); se descartó la recarga local por HTTP y se subieron los fuentes exactos por el MCP oficial usando stdio JSON-RPC (`tools/mcp_stdio_push.py`).
-- **Bug corregido:** el primer HUD de prueba 3 no declaraba `pistaKicker`; al comprar la primera pista lanzó `attempt to index nil with 'Text'`. Se declaró la variable, se recargó el LocalScript y el playtest final de server/client terminó con 0 errores/avisos. El clip de tienda se grabó después de esta corrección.
-- `user_mouse_input` con clic sobre el botón del trampolín no activó el botón; la compra se realizó mediante `Comprar:FireServer("trampolin_mejor")`, el mismo remoto que dispara el botón. El comportamiento de la tienda es el mismo.
-- `video_capture` limita a ~30 s: la primera toma de tienda solo mostró reposo; se regrabó una segunda con la compra y el salto dentro de la ventana. El clip de rotación muestra nueva aparición en `mesa_izquierda` fuera de cámara; se confirma por historial del servidor y HUD.
-- El generador de builders `build_prueba2_*` se actualizó para cookies bloqueadas/eventos nuevos. La escena se extendió sin rehacer mesa/taza/libros/cojines.
+- **Nuevos en la prueba:** `tools/mcp_stdio_set.py` (reemplazo de `Source` por MCP oficial para los tres scripts), `evidencia/prueba4/` y este reporte. El reporte de la prueba 3 se conserva como [REPORTE_prueba3.md](REPORTE_prueba3.md).
+- **Modificados:** `src/Guardado.luau` (candad, lectura segura, diagnóstico), `src/Coleccion.server.luau` (sesión degradada, guardado condicionado, renovación), `src/HUD.client.luau` (mensajes de estado y marca neutra), `tools/build_prueba2_entorno.luau` (letrero de documentación) y `SquishyMiniatura.rbxl` (copia local descargada de la place en la nube con el código endurecido).
+- **No se tocaron** los datos de catálogo, puntos de aparición, precios ni reglas de rarezas de la prueba 3. La regresión es la misma economía más el guardado nuevo.
 
-## 8. Tiempo
+### Límites a tener presentes
 
-- **Inicio de la prueba 3:** 13:44:32 (hora local), incluyendo lectura del concepto.
-- **Diseño de datos, motor, tienda, reto, HUD y carga en Studio:** ~13:45–14:04.
-- **Sesión real de reto, compras, antitrampa y guardado:** ~14:04–14:18.
-- **Grabación de rotación, tienda y trampolín; documentación y commit:** hasta ~14:31.
-- **Total aproximado:** **46 minutos**.
+1. **No se confirmó una partida separada desde el celular.** Se entregaron los enlaces, pero la evidencia de persistencia controlada es Studio Play contra la experiencia privada real. El avance adicional observado no permite saber quién o qué lo produjo; solo que ese mismo perfil real se guardó.
+2. **El modo degradado** se validó con un propietario de candado ajeno real y el HUD correspondiente; no con un fallo de red espontáneo. El fallo de `SetAsync` con reintento y su aviso están implementados, no se forzó un error de escritura real.
+3. **Un jugador por servidor:** la vitrina física, las galletas y la pista mantienen ese supuesto de diseño. El candado es por `UserId` y el `Guardado` usa un estado de bloqueo global por instancia de servidor, suficiente para el alcance actual de un jugador.
+4. **Protección por TTL:** si un servidor muere de forma abrupta, el perfil queda protegido hasta que caduque el candado (60 s desde la última renovación). No hay reclamo administrativo fuera de banda.
+5. **Monedas y reloj:** el autosave congela el saldo al momento de guardar; el tiempo entre el último autosave y la salida lo persiste el guardado de `PlayerRemoving`. El reto usa la fecha UTC del servidor; no se probó cruzar medianoche en tiempo real.
+6. **Consola:** hubo 1 error de `AssistantCommand` y 1 aviso de cola de DataStore en la sesión 1 causados por mis propias consultas. Los scripts del juego no emitieron errores ni avisos en ninguna de las sesiones controladas.
 
-## 9. Límites y siguientes pasos
+## 8. Tiempo y estado final
 
-- **DataStore real no probado** por seguir el place privado; la simulación v3 se probó dentro de la misma sesión y no persiste entre reinicios. Para producción: publicar, habilitar API/DataStore, validar dos sesiones reales, session locking/migraciones/RTBF.
-- **Fecha del reto diario** es la del servidor local en Studio; no se probó el cruce de medianoche en tiempo real, solo la rotación por función y el reinicio diferido en Heartbeat.
-- **La indicación de dependencias entre jugadores:** la vitrina física, la puerta de galletas y la pista muestran estado del primer jugador activo; el prototipo sigue siendo de un jugador por servidor. Antes de multijugador habrá que instanciar vitrinas/plots y efectos por jugador.
-- **Parkour completo**: no se completó manualmente la escalada legendaria en esta pasada; las galletas se hicieron sólidas y el salto mejorado permite alturas mayores (17+ studs), pero falta QA de precisión del recorrido a la taza.
-- **Evidencia del reto:** se capturó el estado completado y el premio por servidor/HUD; no se grabó video dedicado de la secuencia de 5 recogidas. El video de rotación muestra el mecanismo de recogida; la nueva aparición ocurrió fuera de cámara y se prueba con historial del servidor.
-- No se implementó intercambio, mini casa, eventos por horas, Robux ni audio. No se publica nada hasta indicación de Dani.
+- Inicio de la rama y trabajo de la prueba 4: **15:06:03**.
+- Publicación privada verificada: **15:09:40** aproximadamente.
+- DataStore real activado y primera carga: antes de **15:26**.
+- Endurecimiento subido a la nube y guardado v5: **15:29**.
+- Sesión 1: **15:29–15:33**. Sesión 2: **15:33–15:35**. Comprobación extra: **15:36–15:39**. Prueba degradada: **15:40–15:42**. Documentación y commit: **15:42–cierre**.
+- **Tiempo total aproximado:** **40–42 minutos**.
+- La experiencia permanece **privada**. No se activó ningún intercambio ni compra con Robux. Se espera indicación de Dani antes de cualquier publicación pública o nueva fase.

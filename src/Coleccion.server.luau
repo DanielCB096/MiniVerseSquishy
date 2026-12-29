@@ -105,7 +105,20 @@ local function listarPendientes(perfil)
 	return pendientes
 end
 
-local function diagnosticoGuardado()
+local function diagnosticoGuardado(session)
+	if session and (session.degradado or session.ultimoErrorGuardado) then
+		local d = guardado:Diagnostico()
+		return {
+			modo = "DataStore",
+			estado = session.degradado and "temporal_sin_guardado" or "error_escritura_reintentando",
+			motivo = session.degradado and session.motivoGuardado or session.ultimoErrorGuardado,
+			persisteEntreReinicios = false,
+			guardados = d.guardados,
+			cargas = d.cargas,
+			version = 3,
+			temporal = true,
+		}
+	end
 	local d = guardado:Diagnostico()
 	return {
 		modo = d.modo,
@@ -228,7 +241,7 @@ local function enviarEstado(session)
 		monedas = math.floor(perfil.coins + 1e-9),
 		ingresoPorMinuto = session.income,
 		pendientes = listarPendientes(perfil),
-		guardado = diagnosticoGuardado(),
+		guardado = diagnosticoGuardado(session),
 		mejoras = {
 			trampolinMejor = perfil.upgrades.trampolinMejor == true,
 			accesoZonaAlta = perfil.upgrades.accesoZonaAlta == true,
@@ -256,6 +269,10 @@ local function enviarEstado(session)
 end
 
 local function programarGuardado(session)
+	if session.degradado then
+		session.needsSave = false
+		return
+	end
 	session.needsSave = true
 	if session.saving or not session.ready then
 		return
@@ -525,6 +542,9 @@ local function iniciarSesion(player)
 		lastAutoSave = os.clock(),
 		needsSave = false,
 		saving = false,
+		degradado = false,
+		motivoGuardado = nil,
+		lastLockRenew = os.clock(),
 		pista = nil,
 		reto = nil,
 		nextEstadoEn = os.clock(),
@@ -538,12 +558,25 @@ local function iniciarSesion(player)
 		end
 		if not ok or not perfil then
 			session.errorCarga = tostring(info)
-			warn("[Squishy][Guardado] No se pudo cargar el perfil: " .. tostring(info))
-			estadoHUD:FireClient(player, {
-				perfilListo = false,
-				error = "No se pudo cargar el perfil. Intenta de nuevo.",
-				guardado = diagnosticoGuardado(),
-			})
+			session.degradado = true
+			session.motivoGuardado = tostring(info)
+			-- DataStore falló o la sesión está bloqueada en otro servidor.
+			-- El juego sigue jugable con un perfil temporal y NUNCA escribe encima.
+			warn("[Squishy][Guardado] Sesión temporal sin guardado: " .. tostring(info))
+			session.profile = Guardado.nuevoPerfil()
+			prepararRetoDiario(session)
+			session.income = 0
+			session.ready = true
+			session.lastAccrual = os.clock()
+			session.lastAutoSave = os.clock()
+			session.infoCarga = { modo = "DataStore", origen = "temporal_sin_guardado", motivo = tostring(info) }
+			player:SetAttribute("TrampolinMejor", false)
+			player:SetAttribute("ZonaAltaDesbloqueada", false)
+			player:SetAttribute("RetoDiarioId", session.reto.id)
+			player:SetAttribute("GuardadoTemporal", true)
+			aplicarZonaAlta(false)
+			publicarPerfil(session)
+			enviarEstado(session)
 			return
 		end
 		session.profile = perfil
@@ -553,6 +586,7 @@ local function iniciarSesion(player)
 		session.lastAccrual = os.clock()
 		session.lastAutoSave = os.clock()
 		session.infoCarga = info
+		player:SetAttribute("GuardadoTemporal", false)
 		player:SetAttribute("TrampolinMejor", perfil.upgrades.trampolinMejor == true)
 		player:SetAttribute("ZonaAltaDesbloqueada", perfil.upgrades.accesoZonaAlta == true)
 		player:SetAttribute("RetoDiarioId", session.reto.id)
@@ -575,20 +609,22 @@ Players.PlayerRemoving:Connect(function(player)
 	if not session then
 		return
 	end
-	if session.ready then
+	if session.ready and not session.degradado then
 		local ok, info = guardado:Guardar(session.userId, session.profile)
 		if not ok then
 			warn("[Squishy][Guardado] No se pudo guardar al salir: " .. tostring(info))
 		end
 	end
+	guardado:LiberarBloqueo(player.UserId)
 	sesiones[player.UserId] = nil
 end)
 
 game:BindToClose(function()
 	for _, session in pairs(sesiones) do
-		if session.ready then
+		if session.ready and not session.degradado then
 			guardado:Guardar(session.userId, session.profile)
 		end
+		guardado:LiberarBloqueo(session.userId)
 	end
 end)
 
@@ -726,6 +762,16 @@ RunService.Heartbeat:Connect(function()
 					session.lastCoinSent = -1
 					enviarEstado(session)
 					programarGuardado(session)
+				end
+			end
+			if not session.degradado and ahora - session.lastLockRenew >= guardado.lockRenovacion then
+				session.lastLockRenew = ahora
+				local renovado, errRenov = guardado:RenovarBloqueo(session.userId)
+				if not renovado then
+					session.degradado = true
+					session.motivoGuardado = tostring(errRenov)
+					session.player:SetAttribute("GuardadoTemporal", true)
+					enviarEstado(session)
 				end
 			end
 			if ahora - session.lastAutoSave >= 60 then

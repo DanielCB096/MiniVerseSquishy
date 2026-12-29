@@ -1,0 +1,385 @@
+{
+  "prueba": 4,
+  "proyecto": "MiniVerseSquishy",
+  "fecha_local": "2026-12-29",
+  "zona_horaria": "America/Mexico_City",
+  "base_commit_prueba3": "46b6136",
+  "inicio_rama_local": "15:06:03",
+  "publicado": true,
+  "publico": false,
+  "experiencia": {
+    "display_name": "SquishyMiniatura Dev",
+    "universe_id": 10797046397,
+    "root_place_id": 134002430007901,
+    "lugar_studio": "Lugar de Daniel_CB096: 12292026_1",
+    "visibilidad_open_cloud": "PRIVATE",
+    "creada": "2026-12-29T21:09:33.277Z",
+    "actualizada": "2026-12-29T21:09:36.640Z",
+    "creador": "cuenta de Dani",
+    "mobile_enabled": true,
+    "desktop_enabled": true,
+    "consulta_open_cloud": "GET /cloud/v2/universes/10797046397 -> 200",
+    "consulta_publica": "games.roblox.com devolvio id 0, [TITLE UNAVAILABLE] e isContentRestricted=true; no expone datos del juego privado",
+    "dialogo_studio": "SquishyMiniatura Dev esta listo para que lo prueben. Solo disponible para ti y tus colaboradores.",
+    "enlaces_entregados": [
+      "https://www.roblox.com/games/start?placeId=134002430007901",
+      "https://www.roblox.com/games/134002430007901",
+      "roblox://experiences/start?placeId=134002430007901"
+    ]
+  },
+  "marca_neutral": {
+    "hud": "SQUISHY MINIATURA",
+    "letrero_vitrina": "VITRINA · SQUISHYMINIATURA",
+    "nota": "MiniVerseSquishy queda solo como nombre interno del repositorio; no se muestra en la experiencia."
+  },
+  "publicacion": {
+    "hecho_por_el_agente": [
+      "Cambiar las dos cadenas visibles MiniVerse por la marca neutra.",
+      "Abrir Archivo > Publicar como en Studio y crear una experiencia nueva.",
+      "Escribir el nombre provisional autorizado SquishyMiniatura Dev.",
+      "Aceptar los valores por defecto de Roblox y esperar la subida.",
+      "Cerrar el dialogo de audiencia sin tocar Invitar ni Lanzamiento publico.",
+      "Verificar IDs y visibilidad con Open Cloud y la API publica.",
+      "Activar Archivo > Configuracion de experiencia > Seguridad > Activar el acceso de Studio a los servicios API y Guardar.",
+      "Subir el endurecimiento de guardado por MCP y guardar la place en la nube."
+    ],
+    "requirio_decision_de_Dani": [],
+    "nota": "La sesion de Studio ya estaba iniciada en la cuenta correcta. No aparecio captcha, 2FA, solicitud de nombre adicional ni permisos; no se invito a nadie ni se pulso Lanzamiento publico.",
+    "guardado_en_nube": {
+      "resultado": "Saved to Roblox",
+      "version": 5,
+      "nota": "La copia local SquishyMiniatura.rbxl se actualizo con Descargar una copia desde esa place ya guardada."
+    }
+  },
+  "datastore": {
+    "servicio": "DataStoreService",
+    "almacen": "SquishyMiniatura_Perfiles_v3",
+    "clave_perfil": "User_<UserId>",
+    "clave_bloqueo": "User_<UserId>:lock",
+    "version_esquema": 3,
+    "campos": [
+      "owned",
+      "coins",
+      "upgrades.trampolinMejor",
+      "upgrades.accesoZonaAlta",
+      "stats.recogidas",
+      "stats.repeticiones",
+      "daily.dia",
+      "daily.retoId",
+      "daily.progreso",
+      "daily.meta",
+      "daily.completado",
+      "daily.premioReclamado",
+      "daily.pisados",
+      "updatedAt"
+    ],
+    "activacion_api_studio": {
+      "hecho_por": "agente, en Configuracion de experiencia > Seguridad",
+      "captura": "02_configuracion_api_studio.png",
+      "prueba_antes": "502 API Services rejected request; Studio access to APIs is not allowed",
+      "prueba_despues": "modo=DataStore, estado=listo, persistencia confirmada"
+    }
+  },
+  "seguridad_guardado": {
+    "bloqueo": {
+      "mecanismo": "UpdateAsync atomico sobre User_<UserId>:lock",
+      "propietario": "game.JobId + reloj de alta resolucion, unico por Guardado",
+      "ttl_segundos": 60,
+      "renovacion_heartbeat_segundos": 20,
+      "compras_y_reto_guardan_al_momento": true,
+      "autosave_segundos": 60,
+      "guardar_al_salir": "Players.PlayerRemoving",
+      "guardar_al_cerrar_servidor": "game:BindToClose",
+      "prueba_bloqueo_activo": {
+        "segunda_instancia_Cargar": "exito=false, motivo=sesion_abierta_en_otro_servidor, perfil=nil",
+        "segunda_instancia_Guardar": "exito=false, motivo=sin_bloqueo_de_sesion",
+        "sesion_original": "siguio con 5/20, DataStore/listo y guardados posteriores normales"
+      },
+      "prueba_liberacion": "Las sesiones posteriores cargaron el perfil real; la lectura directa final del candado dio owner vacio y expiresAt=0."
+    },
+    "modo_degradado": {
+      "disparador": "bloqueo de otro propietario o fallo de lectura tras 3 intentos",
+      "comportamiento": [
+        "La sesion queda lista con perfil temporal nuevo, ingreso 0 y sin mejoras.",
+        "El HUD muestra exactamente: ! Guardado temporal: DataStore no disponible",
+        "programarGuardado no guarda si session.degradado es verdadero.",
+        "Cargar no crea ni escribe un perfil vacio cuando falla la lectura.",
+        "Al salir y en BindToClose no se guarda una sesion degradada.",
+        "Si falla la renovacion del bloqueo, el Heartbeat degrada la sesion y avisa en el HUD."
+      ],
+      "prueba_controlada": {
+        "metodo": "Se coloco temporalmente un candado ajeno en User_<UserId>:lock y se abrio Play en Studio.",
+        "infoCarga": "origen=temporal_sin_guardado, motivo=sesion_abierta_en_otro_servidor",
+        "hud": "! Guardado temporal: DataStore no disponible",
+        "jugabilidad": "Se envio W por MCP; el personaje recolecto squishys y el HUD temporal llego a 3/20 con reto 3/5.",
+        "guardados_temporales": 0,
+        "perfil_real_tras_detener_la_prueba": {
+          "owned": 13,
+          "coins": 408.072,
+          "stats_recogidas": 19,
+          "stats_repeticiones": 6,
+          "upgrades": {
+            "trampolinMejor": true,
+            "accesoZonaAlta": true
+          },
+          "daily": {
+            "dia": "2026-12-29",
+            "retoId": "caza_dulce",
+            "progreso": 5,
+            "completado": true,
+            "premioReclamado": true
+          },
+          "updatedAt_reloj_servidor": 1798580348
+        },
+        "veredicto": "El perfil real no cambio durante la sesion degradada; el juego siguio jugable y el HUD aviso.",
+        "limpieza": "Candado de prueba retirado solo si owner=mcp-prueba-degradada; lectura final owner vacio y expiresAt=0."
+      },
+      "fallo_de_escritura": "Implementado: HUD muestra ! Sin guardar: reintentando DataStore y el autosave o la siguiente mutacion vuelven a intentar. No se provoco un fallo de SetAsync real en esta pasada."
+    }
+  },
+  "sesiones_reales": {
+    "sesion_1": {
+      "herramienta": "Studio Play sobre la experiencia privada publicada, cuenta de Dani",
+      "inicio_consulta": "15:29:14",
+      "estado_inicial": {
+        "perfilListo": true,
+        "modo": "DataStore",
+        "estado": "listo",
+        "persiste": true,
+        "owned": 0,
+        "coins": 0.0,
+        "upgrades": {
+          "trampolinMejor": false,
+          "accesoZonaAlta": false
+        },
+        "reto": "caza_dulce",
+        "reto_progreso": 0,
+        "reto_meta": 5
+      },
+      "acciones": [
+        "Movimiento W y character_navigation por MCP: 5 squishys unicos.",
+        "ReclamarReto:FireServer(): +150 monedas, boton ENTREGADO.",
+        "Comprar:FireServer(trampolin_mejor): -40 monedas, permanente ACTIVO.",
+        "Comprar:FireServer(acceso_zona_alta): -80 monedas, permanente ACTIVO.",
+        "Comprar:FireServer(pista_raro): -20 monedas, temporal 20 s, boton RENOVAR."
+      ],
+      "owned_ids": [
+        "cerdito_vainilla",
+        "dino_menta",
+        "gatito_limon",
+        "pulpito_uva",
+        "ranita_cielo"
+      ],
+      "owned": 5,
+      "ingreso_por_minuto": 9,
+      "stats": {
+        "recogidas": 5,
+        "repeticiones": 0
+      },
+      "reto": {
+        "dia": "2026-12-29",
+        "id": "caza_dulce",
+        "progreso": 5,
+        "meta": 5,
+        "completado": true,
+        "premioReclamado": true,
+        "premio": 150
+      },
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true,
+        "pista_temporal_activa_en_captura": true,
+        "pista_temporal_al_final": false,
+        "pista_objetivo": "Rey Mantequilla · Legendario",
+        "pista_no_persiste": true
+      },
+      "coins_exactas_en_sondeo": 32.089397,
+      "coins_exactas_guardadas_y_leidas_en_sesion_2": 37.338335,
+      "diferencia_monedas_por_devengo_entre_sondeo_y_salida": 5.248938,
+      "guardados_contados": 14,
+      "cargas_contadas": 1,
+      "bloqueos_activos": 1,
+      "recursos": {
+        "captura_reto_5_de_5": "03_sesion1_reto_completado_data_store.jpg",
+        "captura_progreso_mejoras": "04_sesion1_progreso_mejoras_entregado.jpg"
+      }
+    },
+    "sesion_2": {
+      "herramienta": "Nuevo Play en Studio sobre la misma experiencia y cuenta",
+      "carga_verificada": "15:33:35",
+      "estado_restaurado": {
+        "perfilListo": true,
+        "modo": "DataStore",
+        "estado": "listo",
+        "persiste": true,
+        "owned": 5,
+        "owned_ids": [
+          "cerdito_vainilla",
+          "dino_menta",
+          "gatito_limon",
+          "pulpito_uva",
+          "ranita_cielo"
+        ],
+        "coins": 37.338335,
+        "ingreso_por_minuto": 9,
+        "stats": {
+          "recogidas": 5,
+          "repeticiones": 0
+        },
+        "upgrades": {
+          "trampolinMejor": true,
+          "accesoZonaAlta": true
+        },
+        "reto": {
+          "dia": "2026-12-29",
+          "id": "caza_dulce",
+          "progreso": 5,
+          "meta": 5,
+          "completado": true,
+          "premioReclamado": true
+        },
+        "pista_temporal": false,
+        "guardados_al_cargar": 0,
+        "cargas": 1,
+        "bloqueos_activos": 1
+      },
+      "autosave_periodico_observado": {
+        "guardados_antes": 0,
+        "guardados_despues": 1,
+        "coins_en_sondeo": 46.560466,
+        "nota": "El contador global paso de 0 a 1 sin salir del juego, por el autosave de 60 s."
+      },
+      "antitrampa_regresion": {
+        "ReclamarReto_con_payload_falso_estando_ya_reclamado": "No pago de nuevo; owned=5, reto reclamado=true.",
+        "Comprar_producto_falso_con_precio_negativo": "Rechazado; no activo producto ni descontó monedas.",
+        "Comprar_acceso_zona_alta_ya_poseido_con_precio_0": "No cambio upgrades ni monedas.",
+        "monedas": "Solo crecieron por el devengo normal de 9/min."
+      },
+      "progreso_extra_no_solicitado": "Durante el tiempo en que la sesion 2 siguio abierta despues de las comprobaciones, el perfil acumulo tambien Osito Cacao. Al salir se guardo y la siguiente carga lo confirmo.",
+      "guardado_al_salir_confirmado_por_lectura_posterior": {
+        "owned": 6,
+        "owned_ids": [
+          "cerdito_vainilla",
+          "dino_menta",
+          "gatito_limon",
+          "osito_cacao",
+          "pulpito_uva",
+          "ranita_cielo"
+        ],
+        "coins": 53.371973,
+        "ingreso_por_minuto": 10,
+        "stats": {
+          "recogidas": 6,
+          "repeticiones": 0
+        }
+      },
+      "recursos": {
+        "captura": "05_sesion2_progreso_restaurado.jpg"
+      }
+    },
+    "comprobacion_extra_y_avance_adicional": {
+      "inicio": "15:36:52",
+      "situacion": "Tercer Play abierto solo para comprobar persistencia. La primera lectura ya cargo 6/20 y 53.371973 monedas guardadas al salir de la sesion 2.",
+      "hallazgo": "Sin que este agente enviara teclado, mouse ni character_navigation en esa tanda, el personaje local siguio jugando: se movio, reboto en cojines y recolecto squishys. El servidor solo listaba a Daniel_CB096 como jugador. No se determino si fue interaccion humana en el escritorio remoto o algun control residual.",
+      "owned_al_cierre": 13,
+      "owned_ids_al_cierre": [
+        "cerdito_vainilla",
+        "dino_menta",
+        "dragon_turquesa",
+        "estrellita_fugaz",
+        "gatito_limon",
+        "osito_cacao",
+        "pinguino_arandano",
+        "pollito_durazno",
+        "pulpito_uva",
+        "ranita_cielo",
+        "rey_mantequilla",
+        "unicornio_pastel",
+        "zorrito_nube"
+      ],
+      "ingreso_por_minuto": 181,
+      "coins_en_ultimo_sondeo": 386.232089,
+      "coins_en_lectura_directa_final": 408.072,
+      "stats_al_cierre": {
+        "recogidas": 19,
+        "repeticiones": 6
+      },
+      "reto": {
+        "progreso": 5,
+        "meta": 5,
+        "completado": true,
+        "premioReclamado": true
+      },
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true
+      },
+      "guardados": 16,
+      "cargas": 1,
+      "ultimo_error_escritura": null,
+      "captura": "06_sesion_extra_13_de_20.jpg",
+      "nota": "Se documenta como avance adicional del mismo perfil real, no como parte del conteo controlado de las dos sesiones."
+    }
+  },
+  "consola": {
+    "sesion_1": {
+      "get_console_output_al_inicio": [
+        "[BattleMon] connector listo",
+        "[BattleMon] connector listo"
+      ],
+      "LogService_ultimo_sondeo": {
+        "historial": 6,
+        "errores_scripts_juego": 0,
+        "errores_AssistantCommand_diagnostico": 1,
+        "avisos": 1,
+        "detalle_error": "AssistantCommand: invalid argument #1 to insert: error de nuestro comando de sondeo, no de un script del juego.",
+        "detalle_aviso": "DataStore request was added to queue... Key = User_<UserId>:lock; aviso del servicio durante el sondeo, las escrituras terminaron bien."
+      },
+      "aclaracion": "El requisito de consola se cumple para errores y avisos de los scripts del prototipo (0). Los errores de AssistantCommand fueron causados por las consultas de diagnostico del agente y se documentan sin ocultarlos."
+    },
+    "sesion_2": {
+      "LogService_servidor": {
+        "historial": 1,
+        "errores": 0,
+        "avisos": 0
+      },
+      "LogService_cliente": {
+        "historial": 1,
+        "errores": 0,
+        "avisos": 0
+      },
+      "get_console_output": [
+        "[BattleMon] connector listo",
+        "[BattleMon] connector listo"
+      ],
+      "unica_linea_de_juego": "[BattleMon] connector listo"
+    }
+  },
+  "regresion_prueba3": {
+    "aparicion_rotativa": "Activa: 12/12 en HUD y 35 puntos en las sesiones reales; los squishys reaparecen y se recolectan.",
+    "tienda": "Las tres compras reales de la sesion 1 descontaron 140 monedas y mostraron estado ACTIVO o RENOVAR; upgrades permanentes persistieron.",
+    "reto_diario": "Caza dulce 5/5, pago unico de 150 y estado reclamado persistido.",
+    "antitrampa": "Rechazo de segundo reclamo, producto inexistente y compra repetida con argumentos falsos sin efecto en el perfil.",
+    "trampolin_en_uso": "En la comprobacion adicional se observo al personaje rebotar sobre cojin con el upgrade activo.",
+    "rarezas_y_coleccion": "El avance adicional incluyo 6 comunes, 3 raros, 3 epicos y el legendario Rey Mantequilla; la coleccion se conservo en 13/20 al cierre.",
+    "sin_robux_sin_intercambio": true
+  },
+  "evidencia": [
+    "01_experiencia_privada_publicada.png",
+    "02_configuracion_api_studio.png",
+    "03_sesion1_reto_completado_data_store.jpg",
+    "04_sesion1_progreso_mejoras_entregado.jpg",
+    "05_sesion2_progreso_restaurado.jpg",
+    "06_sesion_extra_13_de_20.jpg",
+    "07_modo_degradado_jugable_sin_guardado.jpg",
+    "verificacion_prueba4.json"
+  ],
+  "limites_y_notas": [
+    "La prueba de persistencia controlada fue en Studio Play sobre la experiencia privada publicada; no se pudo confirmar una partida separada iniciada desde el celular.",
+    "El modo degradado se probo con un candado ajeno real en DataStore, no con un fallo de red espontaneo.",
+    "El rechazo de escritura tras un SetAsync fallido y el reintento de autosave estan implementados, pero no se provoco un fallo de escritura real.",
+    "El proyecto mantiene un jugador por servidor para la vitrina fisica, la puerta de galletas y la pista; el candado es por UserId.",
+    "La proteccion del candado es por TTL: si un servidor muere sin liberar, el siguiente propietario puede entrar cuando expire; se renueva cada 20 s y se libera al salir.",
+    "En la comprobacion extra el personaje siguio jugando sin ordenes de movimiento del agente; se registro tal cual y no invalida las dos sesiones controladas."
+  ]
+}
