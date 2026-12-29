@@ -190,10 +190,10 @@ Las capturas de escritorio se recortaron para excluir la barra de tareas y el ov
 
 ## 8. Tiempo y estado final
 
-- Inicio de la rama y trabajo de la prueba 4: **15:06:03**.
+- Inicio de la rama y trabajo de la prueba 4: **15:06:03**; cierre verificado en el remoto: **15:45:33**.
 - Publicación privada verificada: **15:09:40** aproximadamente.
 - DataStore real activado y primera carga: antes de **15:26**.
 - Endurecimiento subido a la nube y guardado v5: **15:29**.
 - Sesión 1: **15:29–15:33**. Sesión 2: **15:33–15:35**. Comprobación extra: **15:36–15:39**. Prueba degradada: **15:40–15:42**. Documentación y commit: **15:42–cierre**.
-- **Tiempo total aproximado:** **40–42 minutos**.
+- **Tiempo total:** **39.5 minutos** (unos **40 minutos** redondeados).
 - La experiencia permanece **privada**. No se activó ningún intercambio ni compra con Robux. Se espera indicación de Dani antes de cualquier publicación pública o nueva fase.
