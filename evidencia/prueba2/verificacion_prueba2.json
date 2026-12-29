@@ -1,0 +1,215 @@
+{
+  "prueba": 2,
+  "proyecto": "MiniVerseSquishy",
+  "fecha_local": "2026-12-29",
+  "zona_horaria": "America/Mexico_City",
+  "base_commit_prueba1": "99a604e",
+  "studio": {
+    "version": "0.751.0.7511605",
+    "place": "SquishyMiniatura.rbxl",
+    "persistedToCloud": false,
+    "publicado": false,
+    "modo_final": "Edit",
+    "sha256_rbxl": "39B71A816321D98255698ADEE27266C9B327039E6BC01CDAD8C295E2AF2CB2AA"
+  },
+  "catalogo": {
+    "total": 20,
+    "por_rareza": {
+      "Comun": 10,
+      "Raro": 6,
+      "Epico": 3,
+      "Legendario": 1
+    },
+    "ingreso_por_minuto_por_rareza": {
+      "Comun": 1,
+      "Raro": 5,
+      "Epico": 20,
+      "Legendario": 100
+    },
+    "ingreso_total_con_20": 200,
+    "modelos_activos": 20,
+    "plantillas_vitrina": 20,
+    "ubicaciones": {
+      "cojines": 5,
+      "libros": 4,
+      "galletas": 5,
+      "taza": 1,
+      "mesa": 3,
+      "escondidos": 2
+    },
+    "assets_externos": 0,
+    "audio_insertado": false,
+    "motivo_sin_audio": "Sin licencia libre/CC0 verificable en los resultados gratuitos de Creator Store; se aplica el fallback visual.",
+    "geometria_propia": true,
+    "primitivas": ["Ball", "Cylinder", "Block", "SpawnLocation"],
+    "vitrina_estantes": 3,
+    "vitrina_plazas": 20
+  },
+  "regresion_squishy": {
+    "script_SquishyPlatform_modificado": false,
+    "cojines": {
+      "SquishyRosa": {"escalaY": 1.0, "altura": 1.1, "pulsos_presion": 1, "pulsos_liberacion": 1},
+      "SquishyMenta": {"escalaY": 1.0, "altura": 1.1, "pulsos_presion": 1, "pulsos_liberacion": 1},
+      "SquishyLavanda": {"escalaY": 1.0, "altura": 1.1, "pulsos_presion": 1, "pulsos_liberacion": 1},
+      "SquishyLimon": {"escalaY": 0.38, "altura": 0.418, "pulsos_presion": 1, "pulsos_liberacion": 0, "estado": "pisado al cerrar la regresion"},
+      "SquishyDurazno": {"escalaY": 1.0, "altura": 1.1, "pulsos_presion": 0, "pulsos_liberacion": 0, "nota": "no pulsado en la regresion de prueba 2; validado en prueba 1"}
+    }
+  },
+  "playtest_real": {
+    "input": "mcp__roblox__user_keyboard_input",
+    "tecla": "W durante 1780 ms desde el spawn",
+    "coleccion_inicial": 0,
+    "coleccion_final": 4,
+    "ids_recogidos": ["osito_cacao", "conejita_menta", "dulce_fresa", "unicornio_pastel"],
+    "rarezas_recogidas": {"Comun": 2, "Raro": 1, "Epico": 1},
+    "ingreso_observado_por_minuto": 27,
+    "ingreso_esperado_por_minuto": 27,
+    "monedas_mostradas_en_video": [0, 1, 2],
+    "activos_restantes": 16,
+    "vitrina_exhibidos": 4,
+    "vitrina_nombres": ["Conejita Menta", "Dulce Fresa", "Osito Cacao", "Unicornio Pastel"],
+    "posicion_hrp_aprox": [3.26, 3.74, 0.82],
+    "consumo_cojines": "P1-P3 liberados 1/1; P4 pisado y luego liberado en el clip",
+    "captura_original_segundos": 30.018,
+    "captura_original_frames_perdidos": 1,
+    "clip_final_segundos": 7.733,
+    "clip_final_ancho": 1168,
+    "clip_final_alto": 800,
+    "clip_final_fps": 30,
+    "clip_final_audio": false
+  },
+  "vitrina_capacidad_fixture_servidor": {
+    "accion": "ServerStorage.SquishyDebug:Invoke('LlenarColeccion')",
+    "accesible_por_cliente": false,
+    "coleccion": 20,
+    "activos_en_mundo": 0,
+    "vitrina_exhibidos": 20,
+    "capacidad": 20,
+    "por_rareza_exhibida": {"Comun": 10, "Raro": 6, "Epico": 3, "Legendario": 1},
+    "ingreso_por_minuto": 200,
+    "hud_coleccion": "20 / 20",
+    "hud_tasa": "+200/min",
+    "hud_pendientes": ["Común completo", "Raro completo", "Épico completo", "Legendario completo"]
+  },
+  "economia": {
+    "prueba": "20/20 con fixture de servidor, ventana de 6 s",
+    "duracion_segs": 6.017,
+    "ingreso_por_minuto": 200,
+    "monedas_antes": 1.9813,
+    "monedas_despues": 22.0361,
+    "delta_observado": 20.0548,
+    "delta_esperado": 20.0568,
+    "error": -0.0020,
+    "resultado": "pass"
+  },
+  "guardado": {
+    "dataStore_real": {
+      "probado_en_servidor_studio": true,
+      "resultado": "no_disponible",
+      "error_exacto": "You must publish this place to the web to access DataStore.",
+      "modo_activo": "Memoria",
+      "persiste_entre_reinicios": false
+    },
+    "simulacion_en_memoria": {
+      "almacen_logico": "SquishyMiniatura_Perfiles_v2",
+      "patron_clave": "User_<UserId>",
+      "version_esquema": 2,
+      "persistencia": "solo durante la vida del servidor de playtest",
+      "prueba_integrada": {
+        "resultado": "pass",
+        "owned_esperados": 4,
+        "owned_restaurados": 4,
+        "todos_coinciden": true,
+        "ingreso_restaurado_por_minuto": 27,
+        "monedas_antes": 14.00753342600458,
+        "monedas_despues": 14.008,
+        "diferencia_por_redondeo": 0.00046657399541949474,
+        "vitrina_restaurada": 4
+      },
+      "sesiones_nuevas_observadas": [
+        {"coleccion": 0, "monedas": 0, "vitrina": 0},
+        {"coleccion": 0, "monedas": 0, "vitrina": 0}
+      ]
+    },
+    "produccion_pendiente": [
+      "Publicar en una experiencia con DataStore habilitado y API Access para Studio",
+      "Probar persistencia real entre dos sesiones/servidores",
+      "Session locking o UpdateAsync para concurrencia",
+      "Migraciones de esquema y versionado de datos",
+      "Politica de retencion/RTBF y monitoreo de errores"
+    ]
+  },
+  "anti_trampa_cliente": {
+    "fecha": "2026-12-29",
+    "intentos": [
+      "FireServer en EstadoHUD con monedas=999999, coleccion=20, owned.rey_mantequilla=true",
+      "FireServer en AvisoRecogida con el mismo payload",
+      "Player:SetAttribute('Monedas', 999999) en cliente",
+      "Player:SetAttribute('Coleccion', 20) en cliente",
+      "Sobrescribir a mano las etiquetas del HUD a 20/20 y 999,999 monedas",
+      "Intentar require(ServerScriptService.Guardado)",
+      "Buscar _G.SquishyMiniaturaDebug y hijos de ServerStorage en cliente"
+    ],
+    "cliente_inmediato": {
+      "remotos_disparados": ["EstadoHUD", "AvisoRecogida"],
+      "hud_manipulado": "20 / 20 | 999,999 monedas",
+      "Player.Monedas_local": 999999,
+      "Player.Coleccion_local": 20,
+      "ServerStorage_hijos_visibles": 0,
+      "Guardado_require_ok": false,
+      "_G_debug_visible": false
+    },
+    "servidor_antes": {
+      "t": 3316.58,
+      "coleccion": 4,
+      "activos": 16,
+      "ingreso_por_minuto": 27,
+      "monedas_exactas": 25.835085,
+      "vitrina": 4,
+      "posee_legendario": false
+    },
+    "servidor_despues": {
+      "t": 3341.945,
+      "coleccion": 4,
+      "activos": 16,
+      "ingreso_por_minuto": 27,
+      "monedas_exactas": 37.249534,
+      "vitrina": 4,
+      "posee_legendario": false
+    },
+    "delta_tiempo_s": 25.365,
+    "delta_monedas_observado": 11.414449,
+    "delta_monedas_esperado_por_tarifa": 11.41425,
+    "conclusion": "El ataque solo altero la copia local del HUD/atributos; el siguiente estado del servidor restauro el HUD a 4 / 20 y las monedas siguieron el devengo normal. No se concedio Rey Mantequilla.",
+    "hud_restaurado_por_servidor": "4 / 20 | 42 monedas",
+    "atributo_local_falso_permanecio": "999999 (sin efecto servidor)"
+  },
+  "consola": {
+    "errores_prototipo": 0,
+    "avisos_prototipo": 0,
+    "salida_literal_get_console_output": ["[BattleMon] connector listo", "[BattleMon] connector listo"],
+    "origen_lineas": "plugin de usuario preexistente user_BattleMonConnector.rbxmx; no es del prototipo",
+    "loadstring_todos_los_scripts": "ok"
+  },
+  "mcp": {
+    "usados": [
+      "list_roblox_studios", "get_best_practices", "get_studio_state", "get_console_output",
+      "execute_luau", "multi_edit", "save_place", "start_stop_play", "screen_capture",
+      "video_capture", "user_keyboard_input", "script_read", "search_asset"
+    ],
+    "incidencias": [
+      "get_best_practices/get_roblox_skill requieren el UUID real del studio",
+      "get_permissions del place privado responde PLACE_NOT_PUBLISHED; no se publico",
+      "screen_capture devolvio solo HUD sin mundo 3D cuando la vista de Studio no estaba al frente; no se forzo la ventana",
+      "timeout personalizado en execute_luau dio un error de validacion una vez; sin el campo funciono",
+      "La entrada global de teclado perdio foco ante otra ventana; se cambio a user_keyboard_input de Roblox"
+    ]
+  },
+  "tiempos": {
+    "inicio": "13:00:24",
+    "grabacion_final_inicio": "13:28:50",
+    "grabacion_final_fin": "13:29:20",
+    "validacion_tecnica_cierre_aprox_min": 36,
+    "total_con_documentacion_y_push_aprox_min": 43
+  }
+}
