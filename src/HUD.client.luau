@@ -21,6 +21,7 @@ local reclamarRetoRemoto = dataFolder:WaitForChild("ReclamarReto") :: RemoteEven
 local avisoReto = dataFolder:WaitForChild("AvisoReto") :: RemoteEvent
 local comprarMuebleRemoto = dataFolder:WaitForChild("ComprarMueble") :: RemoteEvent
 local resultadoMueble = dataFolder:WaitForChild("ResultadoMueble") :: RemoteEvent
+local resultadoCampo = dataFolder:WaitForChild("ResultadoCampo") :: RemoteEvent
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local screenGui = Instance.new("ScreenGui")
@@ -135,9 +136,9 @@ label(main, {
 local collectionTag = label(main, {
 	Name = "EtiquetaColeccion",
 	Position = UDim2.fromOffset(90, 40),
-	Size = UDim2.new(1, -180, 0, 16),
-	Text = "COLECCIÓN TOTAL · ZOO 0/12",
-	TextSize = 11.5,
+	Size = UDim2.new(1, -108, 0, 16),
+	Text = "COLECCIÓN TOTAL · ZOO 0/12 · GRANJA 0/12",
+	TextSize = 10.2,
 	TextColor3 = INK_SOFT,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 3,
@@ -198,7 +199,7 @@ local rotationLabel = label(main, {
 	Size = UDim2.new(1, -48, 0, 14),
 	Font = Enum.Font.GothamMedium,
 	Text = "Apariciones rotativas: cargando…",
-	TextSize = 11,
+	TextSize = 10,
 	TextColor3 = INK_SOFT,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 3,
@@ -273,6 +274,70 @@ for index, rarezaKey in ipairs(Catalogo.OrdenRarezas) do
 	})
 	missingRows[rarezaKey] = { header = header, names = names, meta = meta }
 end
+
+--------------------------------------------------------------------------------
+-- PANEL DE GRANJA: inventario, progreso de minijuegos y último resultado.
+--------------------------------------------------------------------------------
+local farmShadow = frame(screenGui, "SombraGranja", UDim2.fromOffset(22, 520), UDim2.fromOffset(362, 98), rgb(111, 81, 139), 0.9, 0)
+addCorner(farmShadow, 25)
+local farmPanel = frame(screenGui, "PanelGranja", UDim2.fromOffset(18, 516), UDim2.fromOffset(362, 98), rgb(247, 255, 249), 0.05, 2)
+addCorner(farmPanel, 25)
+addStroke(farmPanel, rgb(160, 220, 188), 2, 0.08)
+
+label(farmPanel, {
+	Name = "TituloGranja",
+	Position = UDim2.fromOffset(16, 7),
+	Size = UDim2.new(1, -32, 0, 16),
+	Font = Enum.Font.GothamBold,
+	Text = "GRANJA · TRABAJO DEL CAMPO",
+	TextSize = 12,
+	TextColor3 = rgb(58, 117, 96),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+
+local farmInventoryLabel = label(farmPanel, {
+	Name = "InventarioCampo",
+	Position = UDim2.fromOffset(16, 24),
+	Size = UDim2.new(1, -32, 0, 28),
+	Font = Enum.Font.GothamMedium,
+	Text = "Semillas: trigo 3 · maíz 3  |  Trigo 0 · Maíz 0\nHuevo 0 · Leche 0  |  Pan 0 · Tarta 0",
+	TextSize = 10.2,
+	TextColor3 = INK,
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	ZIndex = 3,
+})
+
+local farmProgressLabel = label(farmPanel, {
+	Name = "ProgresoCampo",
+	Position = UDim2.fromOffset(16, 54),
+	Size = UDim2.new(1, -32, 0, 14),
+	Font = Enum.Font.GothamBold,
+	Text = "Cosechas 0 · Corral 0 · Recetas 0 · Agua 0/3",
+	TextSize = 10.2,
+	TextColor3 = rgb(71, 137, 113),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+
+local FARM_MESSAGE_DEFAULT = "Trabaja en el huerto, el corral, el granero o el estanque."
+local farmMessageLabel = label(farmPanel, {
+	Name = "MensajeCampo",
+	Position = UDim2.fromOffset(16, 70),
+	Size = UDim2.new(1, -32, 0, 25),
+	Font = Enum.Font.GothamMedium,
+	Text = FARM_MESSAGE_DEFAULT,
+	TextSize = 10,
+	TextColor3 = INK_SOFT,
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	ZIndex = 3,
+})
+
+local farmMessageUntil = 0
 
 --------------------------------------------------------------------------------
 -- RETO DIARIO, PISTA Y TIENDA (columna derecha)
@@ -809,22 +874,25 @@ end
 --------------------------------------------------------------------------------
 -- ESTADO AUTORITATIVO RECIBIDO DEL SERVIDOR
 --------------------------------------------------------------------------------
-local function actualizarRotacion(apariciones, aparicionesZoo)
+local function actualizarRotacion(apariciones, aparicionesZoo, aparicionesGranja)
 	local cocina = type(apariciones) == "table" and apariciones or {}
 	local zoo = type(aparicionesZoo) == "table" and aparicionesZoo or {}
+	local granja = type(aparicionesGranja) == "table" and aparicionesGranja or {}
 	local activosCocina = cocina.activos or 0
 	local celdasCocina = cocina.celdas or 0
 	local activosZoo = zoo.activos or 0
 	local celdasZoo = zoo.celdas or 0
-	local puntos = (cocina.puntos or 0) + (zoo.puntos or 0)
+	local activosGranja = granja.activos or 0
+	local celdasGranja = granja.celdas or 0
+	local puntos = (cocina.puntos or 0) + (zoo.puntos or 0) + (granja.puntos or 0)
 	local siguiente = 0
-	for _, valor in ipairs({ cocina.siguienteEn or 0, zoo.siguienteEn or 0 }) do
+	for _, valor in ipairs({ cocina.siguienteEn or 0, zoo.siguienteEn or 0, granja.siguienteEn or 0 }) do
 		if valor > 0 and (siguiente == 0 or valor < siguiente) then
 			siguiente = valor
 		end
 	end
-	local sufijo = siguiente > 0 and string.format("próxima en %ds", siguiente) or "mapas completos"
-	rotationLabel.Text = string.format("Cocina %d/%d · Zoo %d/%d · %d pts · %s", activosCocina, celdasCocina, activosZoo, celdasZoo, puntos, sufijo)
+	local sufijo = siguiente > 0 and string.format("%ds", siguiente) or "ok"
+	rotationLabel.Text = string.format("Cocina %d/%d · Zoo %d/%d · Granja %d/%d · %d pts · %s", activosCocina, celdasCocina, activosZoo, celdasZoo, activosGranja, celdasGranja, puntos, sufijo)
 end
 
 local function actualizarTienda(estado)
@@ -966,6 +1034,42 @@ local function actualizarCasa(estado)
 	actualizarBotonCasa()
 end
 
+local function actualizarCampo(campo)
+	local data = type(campo) == "table" and campo or {}
+	local inv = type(data.inventario) == "table" and data.inventario or {}
+	local progreso = type(data.progreso) == "table" and data.progreso or {}
+	local function n(id)
+		return tonumber(inv[id]) or 0
+	end
+	farmInventoryLabel.Text = string.format(
+		"Semillas: trigo %d · maíz %d  |  Trigo %d · Maíz %d\nHuevo %d · Leche %d  |  Pan %d · Tarta %d",
+		n("semilla_trigo"), n("semilla_maiz"), n("trigo"), n("maiz"),
+		n("huevo"), n("leche"), n("pan"), n("tarta")
+	)
+	farmProgressLabel.Text = string.format(
+		"Cosechas %d · Corral %d · Recetas %d · Agua reparada %d/3",
+		progreso.cosechas or 0, progreso.alimentaciones or 0, progreso.preparaciones or 0, progreso.reparadas or 0
+	)
+	if os.clock() >= farmMessageUntil then
+		farmMessageLabel.Text = FARM_MESSAGE_DEFAULT
+		farmMessageLabel.TextColor3 = INK_SOFT
+	end
+end
+
+local function mostrarResultadoCampo(payload)
+	if type(payload) ~= "table" then
+		return
+	end
+	farmMessageUntil = os.clock() + 6
+	if payload.ok == true then
+		farmMessageLabel.Text = "✓ " .. tostring(payload.mensaje or "Trabajo de granja completado.")
+		farmMessageLabel.TextColor3 = rgb(43, 125, 98)
+	else
+		farmMessageLabel.Text = "✗ " .. tostring(payload.mensaje or "Solicitud rechazada por el servidor.")
+		farmMessageLabel.TextColor3 = rgb(190, 72, 95)
+	end
+end
+
 local lastCoins = nil
 local coinTween = nil
 
@@ -985,13 +1089,15 @@ local function aplicarEstado(estado)
 
 	collectionLabel.Text = tostring(estado.coleccion or 0) .. " / " .. tostring(estado.total or Catalogo.TotalGlobal)
 	collectionTag.Text = "COLECCIÓN TOTAL · ZOO " .. tostring(estado.coleccionZoo or 0) .. "/" .. tostring(estado.totalZoo or Catalogo.TotalZoo)
+		.. " · GRANJA " .. tostring(estado.coleccionGranja or 0) .. "/" .. tostring(estado.totalGranja or Catalogo.TotalGranja)
 	coinsLabel.Text = formatNumber(estado.monedas) .. " monedas"
 	rateLabel.Text = "+" .. tostring(estado.ingresoPorMinuto or 0) .. "/min"
-	actualizarRotacion(estado.apariciones, estado.aparicionesZoo)
+	actualizarRotacion(estado.apariciones, estado.aparicionesZoo, estado.aparicionesGranja)
 	actualizarTienda(estado)
 	actualizarDiario(estado.daily)
 	actualizarPista(estado.pista)
 	actualizarCasa(estado)
+	actualizarCampo(estado.campo)
 
 	local pendientes = estado.pendientes or {}
 	for _, rarezaKey in ipairs(Catalogo.OrdenRarezas) do
@@ -1120,6 +1226,7 @@ end)
 
 resultadoCompra.OnClientEvent:Connect(mostrarResultadoCompra)
 resultadoMueble.OnClientEvent:Connect(mostrarResultadoMueble)
+resultadoCampo.OnClientEvent:Connect(mostrarResultadoCampo)
 avisoReto.OnClientEvent:Connect(mostrarAvisoReto)
 
 RunService.RenderStepped:Connect(function()

@@ -32,15 +32,18 @@ Catalogo.Rarezas = {
 Catalogo.OrdenRarezas = { "Comun", "Raro", "Epico", "Legendario" }
 Catalogo.Total = 20 -- compatibilidad: total de la cocina
 Catalogo.TotalZoo = 12
-Catalogo.TotalGlobal = 32
+Catalogo.TotalGranja = 12
+Catalogo.TotalGlobal = 44
 Catalogo.Lista = {} -- cocina (compatibilidad con sistemas existentes)
 Catalogo.PorId = {}
 Catalogo.Todas = {}
-Catalogo.PorZona = { cocina = Catalogo.Lista, zoo = {} }
+Catalogo.PorZona = { cocina = Catalogo.Lista, zoo = {}, granja = {} }
 Catalogo.ZooLista = Catalogo.PorZona.zoo
+Catalogo.GranjaLista = Catalogo.PorZona.granja
 Catalogo.TotalesRarezaPorZona = {
 	cocina = { Comun = 10, Raro = 6, Epico = 3, Legendario = 1 },
 	zoo = { Comun = 6, Raro = 4, Epico = 1, Legendario = 1 },
+	granja = { Comun = 6, Raro = 4, Epico = 1, Legendario = 1 },
 }
 
 local function agregar(
@@ -133,6 +136,30 @@ agregar("tigre_mantequilla", "Tigre Mantequilla", "Epico", "Tigre", "selva", rgb
 agregar("foca_azucar", "Foca Azúcar", "Comun", "Foca", "nieve", rgb(228, 241, 255), rgb(194, 224, 246), rgb(125, 172, 210), Vector3.new(-5, 3.4, 76), "zoo")
 agregar("zorro_artico", "Zorro Ártico", "Raro", "Zorro", "nieve", rgb(234, 244, 255), rgb(197, 223, 246), rgb(154, 193, 236), Vector3.new(9, 3.4, 88), "zoo")
 agregar("oso_polar_malvavisco", "Oso Polar Malvavisco", "Legendario", "OsoPolar", "cumbre", rgb(245, 250, 255), rgb(203, 229, 250), rgb(255, 207, 128), Vector3.new(2, 8.0, 89.5), "zoo")
+
+--------------------------------------------------------------------------------
+-- GRANJA SQUISHY (12): registros nuevos de la prueba 8. La lista de cocina y
+-- la del zoo no cambian; la granja vive en Catalogo.GranjaLista.
+--------------------------------------------------------------------------------
+-- Comunes (6): 2 huerto, 2 corral, 1 granero, 1 huerto/calabaza
+agregar("corderito_algodon", "Corderito Algodón", "Comun", "Corderito", "huerto", rgb(255, 247, 250), rgb(229, 214, 248), rgb(255, 167, 205), Vector3.new(42, 2.8, 84), "granja")
+agregar("cochinita_fresa", "Cochinita Fresa", "Comun", "Cochinita", "corral", rgb(255, 190, 211), rgb(255, 225, 236), rgb(225, 140, 178), Vector3.new(78, 2.8, 84), "granja")
+agregar("pollito_miel", "Pollito Miel", "Comun", "PollitoMiel", "granero", rgb(255, 227, 147), rgb(255, 246, 203), rgb(255, 161, 99), Vector3.new(74, 2.8, 45), "granja")
+agregar("conejito_avena", "Conejito Avena", "Comun", "ConejitoAvena", "huerto", rgb(236, 213, 187), rgb(255, 242, 224), rgb(255, 157, 184), Vector3.new(39, 2.8, 98), "granja")
+agregar("vaquita_leche", "Vaquita Leche", "Comun", "VaquitaLeche", "corral", rgb(255, 239, 246), rgb(214, 233, 250), rgb(174, 159, 229), Vector3.new(90, 2.8, 84), "granja")
+agregar("calabacita_pastel", "Calabacita Pastel", "Comun", "Calabacita", "huerto", rgb(255, 165, 131), rgb(172, 226, 190), rgb(255, 206, 116), Vector3.new(57, 2.8, 96), "granja")
+
+-- Raros (4): uno por área de trabajo
+agregar("pato_turquesa", "Pato Turquesa", "Raro", "Pato", "estanque", rgb(137, 207, 232), rgb(221, 245, 250), rgb(255, 201, 132), Vector3.new(40, 2.8, 42), "granja")
+agregar("burrito_caramelo", "Burrito Caramelo", "Raro", "Burrito", "corral", rgb(233, 189, 148), rgb(255, 236, 207), rgb(193, 159, 234), Vector3.new(84, 2.8, 96), "granja")
+agregar("espantapajaros_durazno", "Espantapájaros Durazno", "Raro", "Espantapajaros", "huerto", rgb(255, 195, 148), rgb(255, 231, 180), rgb(185, 158, 232), Vector3.new(60, 2.8, 84), "granja")
+agregar("tractorcito_menta", "Tractorcito Menta", "Raro", "Tractor", "granero", rgb(154, 225, 195), rgb(255, 239, 158), rgb(233, 145, 172), Vector3.new(86, 2.8, 43), "granja")
+
+-- Épico (1): solo en el punto de la base del molino
+agregar("gallina_arcoiris", "Gallina Arcoíris", "Epico", "GallinaArcoiris", "molino", rgb(255, 213, 234), rgb(185, 227, 255), rgb(255, 231, 147), Vector3.new(98, 2.8, 78.9), "granja")
+
+-- Legendario (1): únicamente en la cima del molino (punto cumbre)
+agregar("girasol_guardian", "Girasol Guardián", "Legendario", "GirasolGuardian", "cumbre", rgb(255, 222, 125), rgb(172, 230, 187), rgb(255, 170, 204), Vector3.new(101, 21.8, 92), "granja")
 
 function Catalogo.Obtener(id: string): ItemCatalogo?
 	return Catalogo.PorId[id]

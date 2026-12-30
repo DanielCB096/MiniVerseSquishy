@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local CasaCatalogo = require(ReplicatedStorage:WaitForChild("CasaCatalogo"))
+local MinijuegosCatalogo = require(ReplicatedStorage:WaitForChild("MinijuegosCatalogo"))
 
 local Guardado = {}
 Guardado.__index = Guardado
@@ -41,6 +42,7 @@ function Guardado.nuevoPerfil()
 		casa = {
 			muebles = {},
 		},
+		campo = MinijuegosCatalogo.NuevoCampo(),
 		stats = {
 			recogidas = 0,
 			repeticiones = 0,
@@ -228,6 +230,10 @@ function Guardado:sanitizar(raw)
 			end
 		end
 	end
+	-- La granja es un campo aditivo del mismo perfil v4: inventario, estados de
+	-- estaciones y logros se validan contra MinijuegosCatalogo. Los perfiles
+	-- anteriores que no tienen "campo" reciben una vez el inventario inicial.
+	perfil.campo = MinijuegosCatalogo.SanitizarCampo(raw.campo)
 	if type(raw.daily) == "table" and type(raw.daily.dia) == "string" and type(raw.daily.retoId) == "string" then
 		local progreso = type(raw.daily.progreso) == "number" and raw.daily.progreso or 0
 		local meta = type(raw.daily.meta) == "number" and raw.daily.meta or 0

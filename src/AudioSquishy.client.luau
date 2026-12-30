@@ -18,6 +18,7 @@ local avisoRecogida = dataFolder:WaitForChild("AvisoRecogida") :: RemoteEvent
 local sonidoCojin = dataFolder:WaitForChild("SonidoCojin") :: RemoteEvent
 local resultadoMueble = dataFolder:WaitForChild("ResultadoMueble") :: RemoteEvent
 local sonidoZoo = dataFolder:WaitForChild("SonidoZoo") :: RemoteEvent
+local sonidoCampo = dataFolder:WaitForChild("SonidoCampo") :: RemoteEvent
 
 local GRUPO_POR_RAREZA = {
 	Comun = "collect_comun",
@@ -208,5 +209,19 @@ sonidoZoo.OnClientEvent:Connect(function(accion)
 		evento("zoo_alimentar", "squash")
 	elseif accion == "soltar" then
 		evento("zoo_soltar", "pop")
+	end
+end)
+
+-- Granja: reutiliza el set ASMR existente para el trabajo del campo. El
+-- servidor decide la acción; aquí solo se elige un grupo ya cargado.
+sonidoCampo.OnClientEvent:Connect(function(accion)
+	if accion == "iniciar" then
+		evento("campo_iniciar", "squash")
+	elseif accion == "regar" then
+		evento("campo_regar", "pop")
+	elseif accion == "completar" then
+		evento("campo_completar", "buy")
+	elseif accion == "rechazar" then
+		evento("campo_rechazo", "reject")
 	end
 end)

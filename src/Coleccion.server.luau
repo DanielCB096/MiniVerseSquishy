@@ -14,12 +14,15 @@ local TweenService = game:GetService("TweenService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local ZonasCocina = require(ReplicatedStorage:WaitForChild("ZonasCocina"))
 local ZonasZoo = require(ReplicatedStorage:WaitForChild("ZonasZoo"))
+local ZonasGranja = require(ReplicatedStorage:WaitForChild("ZonasGranja"))
+local MinijuegosCatalogo = require(ReplicatedStorage:WaitForChild("MinijuegosCatalogo"))
 local TiendaCatalogo = require(ReplicatedStorage:WaitForChild("TiendaCatalogo"))
 local RetosDiarios = require(ReplicatedStorage:WaitForChild("RetosDiarios"))
 local CasaCatalogo = require(ReplicatedStorage:WaitForChild("CasaCatalogo"))
 local Guardado = require(ServerScriptService:WaitForChild("Guardado"))
 local Apariciones = require(ServerScriptService:WaitForChild("Apariciones"))
 local CasaMuebles = require(ServerScriptService:WaitForChild("CasaMuebles"))
+local MinijuegosCampo = require(ServerScriptService:WaitForChild("MinijuegosCampo"))
 
 -- En Studio se puede aislar una sesión de QA en un almacén propio mediante el
 -- atributo temporal Workspace.AlmacenPrueba (o el histórico AlmacenPruebaAudio).
@@ -35,6 +38,7 @@ local guardado = Guardado.nuevo(opcionesGuardado)
 local root = workspace:WaitForChild("SquishyMiniatura")
 local collectibleFolder = root:WaitForChild("Coleccionables")
 local zooFolder = root:WaitForChild("Zoo"):WaitForChild("Coleccionables")
+local granjaFolder = root:WaitForChild("Granja"):WaitForChild("Coleccionables")
 local casaFolder = root:WaitForChild("MiniCasa"):WaitForChild("Colocados")
 local dataFolder = ReplicatedStorage:WaitForChild("SquishyMiniatura")
 
@@ -61,6 +65,9 @@ local avisoReto = obtenerRemote("AvisoReto")
 local comprarMuebleRemoto = obtenerRemote("ComprarMueble")
 local resultadoMueble = obtenerRemote("ResultadoMueble")
 local sonidoZoo = obtenerRemote("SonidoZoo")
+local accionCampo = obtenerRemote("AccionCampo")
+local resultadoCampo = obtenerRemote("ResultadoCampo")
+local sonidoCampo = obtenerRemote("SonidoCampo")
 
 local eventos = ServerStorage:WaitForChild("SquishyEventos")
 local perfilEvent = eventos:WaitForChild("PerfilActualizado") :: BindableEvent
@@ -74,9 +81,21 @@ local motorZoo = Apariciones.nuevo({
 	folder = zooFolder,
 	plantillas = ServerStorage:WaitForChild("ZooPlantillas"),
 })
-local motores = { motor, motorZoo }
+local zonaGranja = ZonasGranja.ZonaActiva()
+local motorGranja = Apariciones.nuevo({
+	zonaId = "granja",
+	zona = zonaGranja,
+	folder = granjaFolder,
+	plantillas = ServerStorage:WaitForChild("GranjaPlantillas"),
+})
+local motores = { motor, motorZoo, motorGranja }
 local creadosIniciales = motor:iniciar()
 local creadosZoo = motorZoo:iniciar()
+local creadosGranja = motorGranja:iniciar()
+local motorCampo = MinijuegosCampo.nuevo({
+	catalogo = MinijuegosCatalogo,
+	carpeta = root:WaitForChild("Granja"):WaitForChild("Minijuegos"),
+})
 local sesiones = {}
 local zona = ZonasCocina.ZonaActiva()
 
@@ -293,8 +312,11 @@ local function enviarEstado(session)
 	local activosCount = motor:conteoActivo()
 	local siguienteZoo = motorZoo:proximoRespawn(ahora)
 	local activosZoo = motorZoo:conteoActivo()
+	local siguienteGranja = motorGranja:proximoRespawn(ahora)
+	local activosGranja = motorGranja:conteoActivo()
 	local coleccionCocina = contarColeccionZona(perfil, "cocina")
 	local coleccionZoo = contarColeccionZona(perfil, "zoo")
+	local coleccionGranja = contarColeccionZona(perfil, "granja")
 	estadoHUD:FireClient(session.player, {
 		perfilListo = true,
 		coleccion = contarColeccion(perfil),
@@ -303,6 +325,8 @@ local function enviarEstado(session)
 		totalCocina = Catalogo.Total,
 		coleccionZoo = coleccionZoo,
 		totalZoo = Catalogo.TotalZoo,
+		coleccionGranja = coleccionGranja,
+		totalGranja = Catalogo.TotalGranja,
 		monedas = math.floor(perfil.coins + 1e-9),
 		ingresoPorMinuto = session.income,
 		pendientes = listarPendientes(perfil, "cocina"),
@@ -336,6 +360,13 @@ local function enviarEstado(session)
 			puntos = #zonaZoo.puntos,
 			siguienteEn = siguienteZoo and math.ceil(siguienteZoo) or 0,
 		},
+		aparicionesGranja = {
+			activos = activosGranja,
+			celdas = #motorGranja.celdas,
+			puntos = #zonaGranja.puntos,
+			siguienteEn = siguienteGranja and math.ceil(siguienteGranja) or 0,
+		},
+		campo = motorCampo:Instantanea(perfil, os.time()),
 		daily = {
 			dia = daily.dia,
 			retoId = session.reto.id,
@@ -623,6 +654,87 @@ local function procesarCompraMueble(session, muebleId)
 	return true, "compra_ok"
 end
 
+local function responderCampo(player, resultado)
+	if not player.Parent then
+		return
+	end
+	resultadoCampo:FireClient(player, resultado)
+	local sonido = "rechazar"
+	if resultado.ok then
+		if resultado.codigo == "iniciado" then
+			sonido = "iniciar"
+		elseif resultado.codigo == "regado" then
+			sonido = "regar"
+		else
+			sonido = "completar"
+		end
+	end
+	sonidoCampo:FireClient(player, sonido)
+end
+
+local function procesarAccionCampo(player, estacionId, accion)
+	local session = sesiones[player.UserId]
+	if not session or not session.ready then
+		local resultado = { ok = false, codigo = "sesion_no_lista", mensaje = "El perfil aún no está listo." }
+		responderCampo(player, resultado)
+		return resultado
+	end
+	local ahoraClock = os.clock()
+	if ahoraClock < (session.campoCooldown or 0) then
+		local resultado = { ok = false, codigo = "cooldown_rapido", mensaje = "Espera un instante antes de volver a interactuar." }
+		responderCampo(player, resultado)
+		return resultado
+	end
+	-- El único contrato del remoto es (estación, acción). Cualquier recompensa,
+	-- moneda, cantidad o tiempo extra que mande el cliente se ignora aquí.
+	if type(estacionId) ~= "string" or type(accion) ~= "string" then
+		session.campoCooldown = ahoraClock + 0.35
+		local resultado = { ok = false, codigo = "solicitud_invalida", mensaje = "Solicitud de granja inválida." }
+		responderCampo(player, resultado)
+		return resultado
+	end
+	session.campoCooldown = ahoraClock + 0.35
+	local def = MinijuegosCatalogo.ObtenerEstacion(estacionId)
+	if not def then
+		local resultado = { ok = false, codigo = "estacion_desconocida", mensaje = "Esa estación de granja no existe." }
+		responderCampo(player, resultado)
+		return resultado
+	end
+	local character = player.Character
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	if not hrp or not hrp:IsA("BasePart") then
+		local resultado = { ok = false, codigo = "sin_personaje", mensaje = "No se encontró tu personaje." }
+		responderCampo(player, resultado)
+		return resultado
+	end
+	if (hrp.Position - def.posicion).Magnitude > 12 then
+		local resultado = { ok = false, codigo = "lejos", mensaje = "Acércate a la estación de granja para trabajar." }
+		responderCampo(player, resultado)
+		return resultado
+	end
+	local resultado = motorCampo:Procesar(session.profile, player.UserId, estacionId, accion, os.time())
+	if resultado.ok then
+		motorCampo:Refrescar(session.profile, estacionId, os.time())
+		enviarEstado(session)
+		programarGuardado(session)
+	end
+	responderCampo(player, resultado)
+	return resultado
+end
+
+for estacionId, prompt in pairs(motorCampo.prompts) do
+	prompt.Triggered:Connect(function(player)
+		local session = sesiones[player.UserId]
+		if not session or not session.ready then
+			return
+		end
+		local accion = motorCampo:AccionSugerida(session.profile, estacionId, os.time())
+		if accion then
+			procesarAccionCampo(player, estacionId, accion)
+		end
+	end)
+end
+
 local function cajaPersonaje(character)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not character or not humanoid or humanoid.Health <= 0 then
@@ -670,6 +782,7 @@ local function iniciarSesion(player)
 		reto = nil,
 		nextEstadoEn = os.clock(),
 		lastDiaCheck = os.clock(),
+		campoCooldown = 0,
 	}
 	sesiones[userId] = session
 	task.spawn(function()
@@ -697,6 +810,7 @@ local function iniciarSesion(player)
 			player:SetAttribute("GuardadoTemporal", true)
 			aplicarZonaAlta(false)
 			CasaMuebles.sincronizar({}, casaFolder)
+			motorCampo:Refrescar(session.profile)
 			publicarPerfil(session)
 			enviarEstado(session)
 			return
@@ -714,6 +828,7 @@ local function iniciarSesion(player)
 		player:SetAttribute("RetoDiarioId", session.reto.id)
 		aplicarZonaAlta(perfil.upgrades.accesoZonaAlta == true)
 		CasaMuebles.sincronizar(perfil.casa.muebles, casaFolder)
+		motorCampo:Refrescar(perfil)
 		publicarPerfil(session)
 		enviarEstado(session)
 		if resetDiario or (session.reto and session.profile.updatedAt == nil) then
@@ -781,6 +896,12 @@ comprarMuebleRemoto.OnServerEvent:Connect(function(player, muebleId)
 		nombre = mueble and mueble.nombre or nil,
 		motivo = motivo,
 	})
+end)
+
+accionCampo.OnServerEvent:Connect(function(player, estacionId, accion)
+	-- Solo se leen estación y acción. No se aceptan monedas, recompensas,
+	-- cantidades ni tiempos del cliente: todo sale de MinijuegosCatalogo.
+	procesarAccionCampo(player, estacionId, accion)
 end)
 
 reclamarRetoRemoto.OnServerEvent:Connect(function(player)
@@ -976,6 +1097,8 @@ if RunService:IsStudio() then
 				totalCocina = Catalogo.Total,
 				coleccionZoo = session.ready and contarColeccionZona(session.profile, "zoo") or 0,
 				totalZoo = Catalogo.TotalZoo,
+				coleccionGranja = session.ready and contarColeccionZona(session.profile, "granja") or 0,
+				totalGranja = Catalogo.TotalGranja,
 				totalGlobal = Catalogo.TotalGlobal,
 				owned = session.ready and session.profile.owned or {},
 				upgrades = session.ready and session.profile.upgrades or {},
@@ -989,10 +1112,14 @@ if RunService:IsStudio() then
 				impulsos = session.player:GetAttribute("ImpulsosTrampolin") or 0,
 				apariciones = motor:instantanea(ahora),
 				aparicionesZoo = motorZoo:instantanea(ahora),
+				aparicionesGranja = motorGranja:instantanea(ahora),
 				creadosIniciales = creadosIniciales,
 				creadosZoo = creadosZoo,
+				creadosGranja = creadosGranja,
+				campo = session.ready and motorCampo:Instantanea(session.profile, os.time()) or nil,
 				zonas = { puntos = #zona.puntos, celdas = ZonasCocina.CeldasActivas },
 				zonasZoo = { puntos = #zonaZoo.puntos, celdas = #motorZoo.celdas, habitats = { "pradera", "estanque", "selva", "nieve", "cumbre" } },
+				zonasGranja = { puntos = #zonaGranja.puntos, celdas = #motorGranja.celdas, areas = { "huerto", "corral", "granero", "estanque", "molino", "cumbre" } },
 				-- Datos de diseño para que el playtest pueda contrastarlos con el runtime.
 				pesosRareza = (function()
 					local t = {}
@@ -1043,6 +1170,26 @@ if RunService:IsStudio() then
 			return {
 				ok = true,
 				coleccionZoo = contarColeccionZona(session.profile, "zoo"),
+				ingresoPorMinuto = session.income,
+			}
+		end,
+		LlenarGranja = function(userId)
+			local session = sesionDe(userId)
+			if not session or not session.ready then
+				return { ok = false, error = "sesion_no_lista" }
+			end
+			for _, item in ipairs(Catalogo.GranjaLista) do
+				session.profile.owned[item.id] = true
+			end
+			session.income = calcularIngreso(session.profile)
+			session.lastAccrual = os.clock()
+			session.lastCoinSent = -1
+			publicarPerfil(session)
+			enviarEstado(session)
+			programarGuardado(session)
+			return {
+				ok = true,
+				coleccionGranja = contarColeccionZona(session.profile, "granja"),
 				ingresoPorMinuto = session.income,
 			}
 		end,
@@ -1176,6 +1323,8 @@ if RunService:IsStudio() then
 			return debugApi.LlenarColeccion(userId)
 		elseif accion == "LlenarZoo" then
 			return debugApi.LlenarZoo(userId)
+		elseif accion == "LlenarGranja" then
+			return debugApi.LlenarGranja(userId)
 		elseif accion == "ProbarGuardadoIntegrado" then
 			return debugApi.ProbarGuardadoIntegrado(userId)
 		elseif accion == "DiagnosticoGuardado" then

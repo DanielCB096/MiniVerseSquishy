@@ -1,8 +1,8 @@
 -- Vitrina
--- Exhibe automáticamente la colección del propietario en dos configuraciones de
--- datos: la vitrina de la cocina (20 plazas) y la vitrina del zoo (12 plazas).
--- El mismo constructor/posicionador sirve para ambas; solo cambian catálogo de
--- zona, límites por rareza y distribución de estantes.
+-- Exhibe automáticamente la colección del propietario en tres configuraciones
+-- de datos: cocina (20 plazas), zoo (12) y granja (12). El mismo constructor y
+-- posicionador sirve para todas; solo cambian catálogo de zona, límites por
+-- rareza y distribución de estantes.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -11,8 +11,10 @@ local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local root = workspace:WaitForChild("SquishyMiniatura")
 local vitrina = root:WaitForChild("VitrinaPersonal")
 local vitrinaZoo = root:WaitForChild("Zoo"):WaitForChild("VitrinaZoo")
+local vitrinaGranja = root:WaitForChild("Granja"):WaitForChild("VitrinaGranja")
 local plantillas = ServerStorage:WaitForChild("SquishyMiniaturaPlantillas")
 local plantillasZoo = ServerStorage:WaitForChild("ZooPlantillas")
+local plantillasGranja = ServerStorage:WaitForChild("GranjaPlantillas")
 local perfilEvent = ServerStorage:WaitForChild("SquishyEventos"):WaitForChild("PerfilActualizado") :: BindableEvent
 
 local SHELF_TOPS = {
@@ -55,6 +57,20 @@ local function posicionXZoo(rareza, indice)
 	return 0
 end
 
+-- Granja: misma distribución 6/4/1/1 que el zoo en 12 plazas.
+local function posicionXGranja(rareza, indice)
+	if rareza == "Comun" then
+		return -5.5 + indice * 2.2
+	elseif rareza == "Raro" then
+		return -4.5 + indice * 3.0
+	elseif rareza == "Epico" then
+		return -2.6
+	elseif rareza == "Legendario" then
+		return 2.6
+	end
+	return 0
+end
+
 local VITRINAS = {
 	{
 		nombre = "cocina",
@@ -79,6 +95,18 @@ local VITRINAS = {
 		generacion = 0,
 		exhibidos = vitrinaZoo:WaitForChild("Exhibidos"),
 		caseCF = vitrinaZoo.WorldPivot,
+	},
+	{
+		nombre = "granja",
+		zona = "granja",
+		model = vitrinaGranja,
+		plantillas = plantillasGranja,
+		total = Catalogo.TotalGranja,
+		limites = Catalogo.TotalesRarezaPorZona.granja,
+		posicionX = posicionXGranja,
+		generacion = 0,
+		exhibidos = vitrinaGranja:WaitForChild("Exhibidos"),
+		caseCF = vitrinaGranja.WorldPivot,
 	},
 }
 for _, config in ipairs(VITRINAS) do

@@ -1,126 +1,173 @@
 # MiniVerseSquishy
 
-Prototipo **Squishy + Miniatura** en Roblox Studio. La prueba 7 abre la **segunda zona del miniverso: Zoo Squishy**, conectada a la cocina por un puente pastel. Añade 4 hábitats, 4 atracciones funcionales, 12 animales coleccionables exclusivos, aparición rotativa con datos propios, vitrina zoo y una economía que suma los ingresos de ambas zonas.
+Prototipo **Squishy + Miniatura** en Roblox Studio. La prueba 8 abre la tercera zona: **Granja Squishy**, unida al Zoo por un puente pastel. Añade cinco áreas de campo, cuatro minijuegos reutilizables con recompensas y esperas validadas por servidor, 12 squishys exclusivos, aparición rotativa propia y vitrina de granja.
 
-![Vista general del Zoo Squishy desde la entrada](evidencia/prueba7/01_zoo_entrada_vista_general.jpg)
+![Entrada a la Granja Squishy desde el puente](evidencia/prueba8/01_entrada_granja.jpg)
 
-## Estado actual: prueba 7 cerrada
+## Estado actual: prueba 8 cerrada
 
 **Experiencia publicada en PRIVADO, sin cambios de visibilidad.**
-**SquishyMiniatura Dev** · universo **10797046397** · root place **134002430007901** · nube **versión 21** · copia local [SquishyMiniatura.rbxl](SquishyMiniatura.rbxl) descargada de esa versión.
+**SquishyMiniatura Dev** · universo **10797046397** · root place **134002430007901** · nube **versión 27** · copia local [SquishyMiniatura.rbxl](SquishyMiniatura.rbxl) descargada de esa versión.
 
-Concepto y 10 reglas leídos completos en [`roblox-squishy-miniatura-concepto.md`](roblox-squishy-miniatura-concepto.md), `main` commit `90f156a`.
+Concepto y 10 reglas leídos completos en [`roblox-squishy-miniatura-concepto.md`](roblox-squishy-miniatura-concepto.md), commit `90f156a`. Base de la prueba: `main` en `33186fa` (prueba 7).
 
-| Sistema | Resultado de la prueba 7 |
+| Sistema | Resultado de la prueba 8 |
 |---|---|
-| Zona Zoo | Plataforma 80×68, puente de 10 studs desde la cocina, arco **ZOO SQUISHY**, 407 partes en Edit, camino central y señalización de los 4 hábitats |
-| Hábitats | **Pradera**, **Estanque**, **Selva Suave** y **Nieve**, cada uno con suelo, decoración y cartel propios; cumbre de hielo con rampa para el legendario |
-| Animales | **12 nuevos exclusivos**: 6 comunes, 4 raros, 1 épico y 1 legendario; plantillas propias en `ServerStorage.ZooPlantillas` |
-| Catálogo | 12 registros de datos; la cocina conserva sus 20 registros en `Catalogo.Lista`; total global **32** |
-| Ingresos | Cocina **200/min** + zoo **146/min** = **+346/min** máximo total (+73%) |
-| Aparición zoo | 20 puntos, 10 celdas activas, mismos pesos 60/27/10/3 y demoras 8/15/25/45 s; épico solo en selva y legendario **solo en `nieve_cumbre`** |
-| Atracciones | **Carrusel** (24°/s), **Rueda de la fortuna** (15°/s), **Tortuga Tarta montable** con `Seat` y paseo, **Vaca Pastel** para alimentar aplastando suave; 4/4 funcionales |
-| Vitrina | Zoo de **12 plazas** con estantes por rareza, vidrio, luces y letrero VITRINA ZOO; cocina sigue 20/20 sin cambios de lógica |
-| Guardado | Mismo esquema **v4** y misma clave `User_<UserId>`; los IDs del zoo entran solos en la lista blanca. **Guardado.luau: 0 líneas cambiadas** |
-| Persistencia | QA sesión 1: 20 cocina + 12 zoo, +346/min; **sesión 2 restauró 32/32**, ambas vitrinas y las atracciones |
-| Regresión | Cocina, casa (8 muebles), tienda, reto, DataStore, antitrampa y sonido siguen funcionando; **consola 0 errores / 0 avisos** |
-| Límites respetados | Privada, sin Robux, sin intercambio, sin canción ni audios nuevos; todo primitivas pastel propias |
+| Zona Granja | Puente pastel desde el borde este del Zoo (aprox. 10.4 studs), arco **GRANJA SQUISHY**, plataforma 84×72, 599 descendientes en Edición |
+| Áreas | **Huerto, Corral, Granero, Estanque y Molino**, cada una con cartel y decoración pastel distinta |
+| Minijuegos | **4 actividades / 14 estaciones**: huerto (6 parcelas), corral (3 comederos), granero (2 mesas), sistema de agua (3 fugas) |
+| Motor | `MinijuegosCampo` + `MinijuegosCatalogo`: datos de requisitos, recompensas, demoras, riego, enfriamiento y reparaciones únicas; sin lógica específica de granja |
+| Animales | **12 nuevos exclusivos**: 6 comunes, 4 raros, 1 épico y 1 legendario, con plantillas propias en `ServerStorage.GranjaPlantillas` |
+| Colección | 44 registros totales: cocina 20 + zoo 12 + granja 12. `Catalogo.Lista` (cocina) y `ZooLista` intactas; la granja está en `GranjaLista` |
+| Ingresos pasivos | Cocina **200/min** + zoo **146/min** + granja **146/min** = **+492/min** pasivo en el HUD |
+| Minijuegos | Techo activo teórico sostenido **928.886/min**; techo conjunto pasivo + activo **1,420.886/min**. Requiere juego continuo; el HUD solo muestra el pasivo |
+| Aparición granja | 20 puntos, 10 celdas activas, pesos 60/27/10/3, reaparición 8/15/25/45 s; épico solo en `molino_base`, legendario **solo en `molino_cumbre`** |
+| Vitrina | **VITRINA GRANJA** de 12 plazas con estantes, vidrio, luces y plantillas propias; cocina 20 y zoo 12 siguen con el mismo constructor |
+| Guardado | Sigue **v4** con mismo almacén `SquishyMiniatura_Perfiles_v3` y clave `User_<UserId>`; campo aditivo `campo` validado contra catálogo. Perfiles viejos sin `campo` reciben semillas iniciales una sola vez |
+| Persistencia | QA de **3 sesiones**: restauró monedas, inventario, cosechas, corral, recetas, agua, 44/44, vitrinas y trabajos pendientes; consola 0 errores |
+| Regresión | Producción: cocina 20/20, zoo 0/12, granja 0/12, casa 0/8, reto 5/5 sin reclamar, tienda rechazando compra poseída, DataStore y sonido. QA de casa: 8/8 muebles, 11/11 audios |
+| Límites | Privada, sin Robux, sin intercambio, sin canción ni audios nuevos; todo primitivas pastel propias |
 
-### Evidencia de la prueba 7
+### Evidencia de la prueba 8
 
-- [Vista general de entrada y hábitats, sesión 2 restaurada](evidencia/prueba7/01_zoo_entrada_vista_general.jpg)
-- [Hábitats y atracciones desde el arco](evidencia/prueba7/02_habitats_y_atracciones.jpg)
-- [Nieve, selva, rueda y vitrina zoo](evidencia/prueba7/03_habitats_nieve_selva_y_rueda.jpg)
-- [Panorama de atracciones y hábitats](evidencia/prueba7/04_atracciones_panorama.jpg)
-- [Tortuga Tarta montada dando su paseo](evidencia/prueba7/05_tortuga_tarta_montada.jpg)
-- [Vaca Pastel en la Pradera para alimentar](evidencia/prueba7/06_vaca_pastel_alimentar.jpg)
-- [Vitrina ZOO con los 12 animales](evidencia/prueba7/07_vitrina_zoo_12_de_12.jpg)
-- [Cumbre de hielo con colección 32/32 y +346/min](evidencia/prueba7/08_cumbre_legendario_zoo_32_de_32.jpg)
-- [Verificación estructurada](evidencia/prueba7/verificacion_prueba7.json) · [Reporte técnico completo](REPORTE.md)
+- [Entrada, puente, arco, vitrina y áreas al fondo](evidencia/prueba8/01_entrada_granja.jpg)
+- [Huerto con cartel, 6 parcelas y vitrina](evidencia/prueba8/02_huerto_parcelas.jpg)
+- [Corral con animales y 3 comederos](evidencia/prueba8/03_corral_animales.jpg)
+- [Granero y sus 2 mesas de preparación](evidencia/prueba8/04_granero_preparar.jpg)
+- [Estanque, fugas y rueda de agua](evidencia/prueba8/05_estanque_reparar_agua.jpg)
+- [Molino, rotor y escalera a la cumbre](evidencia/prueba8/06_molino_cumbre.jpg)
+- [Panorama de la granja junto al zoo](evidencia/prueba8/07_panorama_granja.jpg)
+- [Preview de la vitrina de granja con las 12 plantillas](evidencia/prueba8/08_vitrina_granja_12_preview.jpg) — montaje de Studio, no captura de runtime; se retiró antes de guardar
+- [Cosecha de trigo con recompensa en HUD real](evidencia/prueba8/09_huerto_cosecha_recompensa_hud.jpg)
+- [Siembra de trigo con HUD real](evidencia/prueba8/10_huerto_sembrado_hud.jpg)
+- [HUD de alimentación del corral](evidencia/prueba8/11_corral_alimentar_hud.jpg) — solo HUD; el visor 3D del capturador salió blanco en esa sesión
+- [HUD final 44/44 y +492/min](evidencia/prueba8/12_hud_final_44_492.jpg) — solo HUD por la misma limitación
+- [Verificación estructurada](evidencia/prueba8/verificacion_prueba8.json) · [Reporte técnico](REPORTE.md)
 
-## Regla 1: qué se reutilizó y qué se tocó
+## Regla 1: reutilización y auditoría
 
-La prueba de fuego pasó sin reescribir los sistemas centrales:
-
-| Archivo | Cambio | Resultado |
+| Archivo | Cambio (+/−) | Resultado |
 |---|---:|---|
-| `Guardado.luau` | **0** | Mismo v4, misma clave y candado; solo se amplió la lista blanca vía catálogo |
+| `Apariciones.luau` | **0** | Ya era genérico desde la prueba 7; se instancian tres motores con datos de zona |
 | `TiendaCatalogo.luau`, `RetosDiarios.luau`, `CasaCatalogo.luau`, `CasaMuebles.luau`, `SonidosCatalogo.luau`, `SquishyPlatform.server.luau` | **0** | Reutilizados tal cual |
-| [Apariciones.luau](src/Apariciones.luau) | **+9/−6** | Acepta zona, catálogo, carpeta, plantillas y celdas inyectadas; mismo sorteo/respawn/animación |
-| [CatalogoSquishys.luau](src/CatalogoSquishys.luau) | **+42/−9** | 12 registros nuevos y vistas `PorZona`/`ZooLista`; la lista de cocina de 20 sigue intacta |
-| [Coleccion.server.luau](src/Coleccion.server.luau) | **+118/−20** | Un segundo `motorZoo` del mismo `Apariciones`; bucles sobre motores y estado zoo. Compra, casa y retos no se reescribieron |
-| [Vitrina.server.luau](src/Vitrina.server.luau) | **+102/−60** | Dos configuraciones de datos con el mismo `crearExhibido`: cocina 20 y zoo 12 |
-| [HUD.client.luau](src/HUD.client.luau) | **+23/−19** | Contador global /32, etiqueta Zoo x/12 y rotación combinada; tienda y casa intactas |
-| [AudioSquishy.client.luau](src/AudioSquishy.client.luau) | **+10/−0** | Escucha `SonidoZoo` y reutiliza `squash`/`pop` para alimentar |
+| [Guardado.luau](src/Guardado.luau) | **+6/−0** | Añade `campo` al perfil y lo sanea con `MinijuegosCatalogo`; v4, almacén y clave intactos |
+| [CatalogoSquishys.luau](src/CatalogoSquishys.luau) | **+29/−2** | 12 registros de granja, `GranjaLista`, totales por zona y global 44 |
+| [Coleccion.server.luau](src/Coleccion.server.luau) | **+150/−1** | Tercer motor de apariciones, adaptador de remotos/prompts de campo, estado y debug de granja |
+| [Vitrina.server.luau](src/Vitrina.server.luau) | **+32/−4** | Tercera configuración de datos con el mismo `crearExhibido` |
+| [HUD.client.luau](src/HUD.client.luau) | **+117/−10** | Contador global `/44`, rotación de tres zonas y panel de granja |
+| [AudioSquishy.client.luau](src/AudioSquishy.client.luau) | **+15/−0** | Escucha `SonidoCampo` y reutiliza el set ASMR existente |
 
-**Nuevos como datos/comportamiento de zona:** [ZonasZoo.luau](src/ZonasZoo.luau) (20 puntos, pesos y reglas), [ZooAtracciones.server.luau](src/ZooAtracciones.server.luau) (giro de carrusel/rueda, paseo y prompts), [build_prueba7_zoo.luau](tools/build_prueba7_zoo.luau) y [build_prueba7_animales.luau](tools/build_prueba7_animales.luau).
+**Sistemas nuevos reutilizables:** [ZonasGranja.luau](src/ZonasGranja.luau), [MinijuegosCatalogo.luau](src/MinijuegosCatalogo.luau), [MinijuegosCampo.luau](src/MinijuegosCampo.luau) y [GranjaVisuales.server.luau](src/GranjaVisuales.server.luau). La zona y las 12 plantillas se generan con [build_prueba8_granja.luau](tools/build_prueba8_granja.luau) y [build_prueba8_animales.luau](tools/build_prueba8_animales.luau).
 
-## Catálogo exclusivo del zoo
+## Minijuegos de campo
 
-| ID | Animal | Rareza | Ingreso/min | Hábitat |
+| Minijuego | Estaciones | Qué pide | Qué da | Tiempo / espera |
+|---|---:|---|---|---|
+| **Huerto** | 6 parcelas: 3 trigo, 3 maíz | 1 semilla de trigo o maíz | Trigo: 6 monedas + trigo + semilla; maíz: 8 monedas + maíz + semilla | Trigo 10 s, maíz 12 s; regar acelera 4 s una vez; pausa de 1 s |
+| **Corral** | 3 comederos | Trigo: +8 y huevo; maíz: +10 y leche; mixto: +16, huevo y leche | Alimentos y monedas | Enfriamiento 4 / 6 / 8 s |
+| **Granero** | 2 mesas | Pan: 2 trigo + 1 huevo; tarta: 2 maíz + 2 leche | Pan: 30 monedas + pan; tarta: 45 monedas + tarta | Horno 8 / 10 s + pausa de 2 s |
+| **Sistema de agua** | 3 fugas | Ninguno | 8 monedas por fuga; +24 al completar las 3 | Una sola vez; logro persistente |
+
+- **Todo lo valida el servidor.** `AccionCampo.OnServerEvent(player, estacionId, accion)` solo lee esos campos. Ignora monedas, recompensas, cantidades o tiempos extra.
+- Se comprueban perfil listo, cooldown de 0.35 s, estación existente, acción permitida, distancia (12 studs en remoto; prompts a 5), estado, inventario real y `os.time` del servidor.
+- La semilla vuelve al cosechar, así que el ciclo es sostenible. El inventario inicial es 3 semillas de trigo y 3 de maíz.
+
+### Antitrampa probado
+
+| Intento | Respuesta del servidor | Efecto |
+|---|---|---|
+| Cosechar `parcela_02` sin plantar, con `{monedas=999999}` | `sin_trabajo` | Rechazado; sin monedas ni items |
+| `parcela_03`: iniciar y reclamar de inmediato con `monedas`, `tiempo=0`, `listoEn=0`, recompensa falsa | `aun_no_listo`, restante 9 s | Rechazado; HUD 506 → 506 |
+| Alimentar `comedero_01` con 999999 en el payload | `ok=true`, recompensa real **8** | HUD 632 → 640; extras ignorados |
+| Iniciar `mesa_tarta` con payload falso y sin ingredientes | `faltan_ingredientes` (maíz 1/2, leche 0/2) | Rechazado sin consumir ni acreditar |
+
+## Catálogo exclusivo de la granja
+
+| ID | Squishy | Rareza | Ingreso/min | Plantilla |
 |---|---|---|---:|---|
-| `vaca_pastel` | Vaca Pastel | Común | 1 | pradera |
-| `ovejita_nube` | Ovejita Nube | Común | 1 | pradera |
-| `poni_caramelo` | Poni Caramelo | Raro | 5 | pradera |
-| `patito_limon` | Patito Limón | Común | 1 | estanque |
-| `tortuguita_matcha` | Tortuguita Matcha | Común | 1 | estanque |
-| `pez_arcoiris` | Pez Arcoíris | Raro | 5 | estanque |
-| `monito_durazno` | Monito Durazno | Común | 1 | selva |
-| `tucan_fresa` | Tucán Fresa | Raro | 5 | selva |
-| `tigre_mantequilla` | Tigre Mantequilla | **Épico** | 20 | selva |
-| `foca_azucar` | Foca Azúcar | Común | 1 | nieve |
-| `zorro_artico` | Zorro Ártico | Raro | 5 | nieve |
-| `oso_polar_malvavisco` | Oso Polar Malvavisco | **Legendario** | 100 | **cumbre** |
+| `corderito_algodon` | Corderito Algodón | Común | 1 | corderito con lana de nube |
+| `cochinita_fresa` | Cochinita Fresa | Común | 1 | cochinito rosa pastel |
+| `pollito_miel` | Pollito Miel | Común | 1 | pollito amarillo miel |
+| `conejito_avena` | Conejito Avena | Común | 1 | conejito con orejas largas |
+| `vaquita_leche` | Vaquita Leche | Común | 1 | vaquita celeste y rosa |
+| `calabacita_pastel` | Calabacita Pastel | Común | 1 | calabaza con carita |
+| `pato_turquesa` | Pato Turquesa | Raro | 5 | pato celeste con copete |
+| `burrito_caramelo` | Burrito Caramelo | Raro | 5 | burrito de orejas largas |
+| `espantapajaros_durazno` | Espantapájaros Durazno | Raro | 5 | espantapájaros con sombrero |
+| `tractorcito_menta` | Tractorcito Menta | Raro | 5 | tractor de juguete con ruedas |
+| `gallina_arcoiris` | Gallina Arcoíris | **Épico** | 20 | gallina con plumas multicolor y aura |
+| `girasol_guardian` | Girasol Guardián | **Legendario** | 100 | girasol sonriente con corona, luz y partículas |
 
-**Ingreso máximo:** 200 cocina + 146 zoo = **346 monedas/min**. La colección global es **32/32**. En la prueba real se recogieron las 12 especies del zoo; el legendario apareció y se recogió en `nieve_cumbre`, el único punto de categoría cumbre.
+- **Ingreso máximo de la granja:** 6×1 + 4×5 + 20 + 100 = **146/min**.
+- **Total global:** 32 anteriores + 12 = **44**. Pasivo máximo: **200 + 146 + 146 = 492/min**.
+- Raros con brillo, épico con luz/partículas, legendario con aura, luz dorada y corona; el legendario solo puede aparecer en la cumbre del molino.
 
-### Aparición rotativa del zoo
+### Aparición rotativa
 
-- **20 puntos:** 5 pradera, 5 estanque, 5 selva, 4 nieve y 1 cumbre; **10 celdas activas**.
-- Pesos por rareza **60/27/10/3**; reaparición **8/15/25/45 s**; bonus por repetido **2/8/30/150** monedas.
-- Épico (Tigre Mantequilla) solo en hábitat selva; legendario (Oso Polar) **solo `nieve_cumbre`**.
-- Simulación de **10,000 sorteos** con el motor real: común **59.64%**, raro **27.36%**, épico **9.96%**, legendario **3.04%**; **304/304 legendarios en `nieve_cumbre`**.
+- **20 puntos:** huerto 5, corral 5, granero 4, estanque 4, molino 1, cumbre 1; **10 celdas activas**.
+- Pesos **60/27/10/3**; reaparición **8/15/25/45 s**; bonus por repetido **2/8/30/150**.
+- Épico (Gallina Arcoíris) con peso 100 solo en `molino_base`; legendario (Girasol Guardián) con peso 100 solo en `molino_cumbre`.
+- Simulación real de **10,000 sorteos** con `Apariciones.elegirSiguiente`, semilla 20261230: común **59.64%**, raro **27.36%**, épico **9.96%**, legendario **3.04%**; **996/996 épicos en `molino_base`** y **304/304 legendarios en `molino_cumbre`**.
 
-## Atracciones funcionales
+## Economía nueva
 
-- **Carrusel Squishy:** plataforma giratoria con seis monturas pastel, toldo rosa, columna lavanda y focos; **24°/s** en servidor, atributos `Angulo` y `Vueltas`.
-- **Rueda de la Fortuna:** aro de 12 segmentos, 8 rayos y 8 cabinas pastel; **15°/s**, mismo control por servidor.
-- **Tortuga Tarta:** animal grande montable con `Seat` y `ProximityPrompt` E. El jinete se sienta, la tortuga patrulla una órbita elíptica a **0.30 rad/s** y el salto lo desmonta. Se validó con E real: `Humanoid.Sit=true`, `SeatPart=Asiento`, jinete `Daniel_CB096`, dos vueltas completadas.
-- **Vaca Pastel Grande:** en la Pradera, prompt **E · Alimentar**. El servidor aplica `ScaleTo(0.88)` y rebote, corazones pastel, contador `Alimentaciones` y reutiliza los sonidos ASMR `squash` + `pop`; cooldown 1.5 s.
+### Ingreso por minuto
 
-## Economía con +346/min
+| Fuente | Monedas/min | Condición |
+|---|---:|---|
+| Cocina (20 squishys) | 200 | Pasivo, con colección completa |
+| Zoo (12 squishys) | 146 | Pasivo, con colección completa |
+| Granja (12 squishys) | 146 | Pasivo, con colección completa |
+| **Pasivo total (HUD)** | **492** | Sin jugar minijuegos |
+| Huerto en flujo continuo | 314.286 | 3 trigo + 3 maíz con riego y ciclos completos |
+| Corral en óptimo conjunto | 209.60 | 13.7 usos/min de gallinas y 10 de vacas; mixto 0 |
+| Granero en óptimo conjunto | 405.00 | 6 panes/min y 5 tartas/min |
+| **Techo activo sostenible** | **928.886** | Modelo de flujo estacionario continuo |
+| **Techo conjunto** | **1,420.886** | 492 pasivo + 928.886 activo teórico |
 
-La tienda y la casa no cambiaron de precio. Con la colección completa:
+El corral y el granero tienen capacidades brutas mayores si se les diera insumo gratis (340 y 405/min), pero comparten el trigo, maíz, huevos y leche del huerto y del corral. El óptimo anterior cuenta cada insumo una sola vez. Los 928.886/min son un **techo teórico** de juego continuo; en partidas reales el desplazamiento y la interfaz reducen el ritmo. El sistema de agua da 48 monedas una sola vez (3×8 + bonificación de 24) y no genera ingreso recurrente.
 
-| Compra | Precio | Antes 200/min | Ahora 346/min |
+### Tiempos de tienda y casa
+
+| Compra | Precio | Solo pasivo 492/min | Techo conjunto 1,420.886/min |
 |---|---:|---:|---:|
-| Pista de raro | 20 | 6.00 s | **3.47 s** |
-| Trampolín mejor | 40 | 12.00 s | **6.94 s** |
-| Acceso zona alta | 80 | 24.00 s | **13.87 s** |
-| Paquete de tienda | 140 | 42.00 s | **24.28 s** |
-| Alfombra Nube | 50 | 15 s | **8.67 s** |
-| Cuadro Squishy | 120 | 36 s | **20.81 s** |
-| Planta Suculenta | 260 | 1 min 18 s | **45.09 s** |
-| Lámpara Nube | 520 | 2 min 36 s | **1 min 30.17 s** |
-| Mesita de Té | 900 | 4 min 30 s | **2 min 36.07 s** |
-| Cama Squishy | 1,500 | 7 min 30 s | **4 min 20.12 s** |
-| Estante de Tesoros | 2,400 | 12 min | **6 min 56.18 s** |
-| Butaca Fresa | 4,200 | 21 min | **12 min 8.32 s** |
-| **Casa completa** | **9,950** | **49 min 45 s** | **28 min 45.43 s** |
+| Pista de raro | 20 | 2.44 s | 0.84 s |
+| Trampolín mejor | 40 | 4.88 s | 1.69 s |
+| Acceso zona alta | 80 | 9.76 s | 3.38 s |
+| Paquete de los tres | 140 | 17.07 s | 5.91 s |
+| Alfombra Nube | 50 | 6.10 s | 2.11 s |
+| Cuadro Squishy Sonriente | 120 | 14.63 s | 5.07 s |
+| Planta Suculenta | 260 | 31.71 s | 10.98 s |
+| Lámpara Nube | 520 | 1 min 3.41 s | 21.96 s |
+| Mesita de Té | 900 | 1 min 49.76 s | 38.01 s |
+| Cama Squishy | 1,500 | 3 min 2.93 s | 1 min 3.34 s |
+| Estante de Tesoros | 2,400 | 4 min 52.68 s | 1 min 41.35 s |
+| Butaca Fresa | 4,200 | 8 min 32.20 s | 2 min 57.35 s |
+| **Casa completa** | **9,950** | **20 min 13.41 s** | **7 min 0.16 s** |
 
-A tasas tempranas 5/27/60/min los tiempos base siguen en [REPORTE_prueba6.md](REPORTE_prueba6.md); el detalle por mueble a 346/min está en [REPORTE.md](REPORTE.md).
+Los precios no cambiaron. Los tiempos por pasivo son los que se sostienen sin interactuar; los del techo conjunto exigen jugar los minijuegos de forma continua. El detalle por mueble y por estación está en [verificacion_prueba8.json](evidencia/prueba8/verificacion_prueba8.json).
 
 ## Pruebas y regresión
 
-- **QA aislado `SquishyMiniatura_QA_Zoo_20261230`:** inicio cocina 20/20, zoo 0/12, +200/min, 10/10 activos del zoo. Se recogieron **12/12** (incluidos Tigre Mantequilla épico y Oso Polar legendario) en 41.4 s con la lógica real del servidor. Rate final **+346/min**. Vitrinas: cocina **20/20 (200/min)** y zoo **12/12 (146/min)**.
-- **Segunda sesión:** nuevo Play restauró **32/32**, zoo 12/12, rate +346/min, ambas vitrinas llenas, HUD correcto; carrusel y rueda siguieron girando y Vaca Pastel volvió a responder al prompt. `LogService` 0 errores / 0 avisos.
-- **Producción sin atributo QA:** cargó 20/20 cocina, zoo 0/12, +200/min, casa vacía, vitrina zoo 0/12. Se probó rechazo de compra de tienda y sonido; no se modificó el perfil. El aumento de monedas fue solo devengo normal. Datos v4, colección y mejoras intactos.
-- **Regresión de casa:** el QA de la casa cargó **8 muebles colocados**, botón `CASA · 8/8`, cocina 20/20 y zoo 0/12; 0 errores.
-- **Consola final de producción:** Server y Client `history=1`, **0 errores, 0 avisos**; `get_console_output` solo mostraba `[BattleMon] connector listo`.
+### QA aislado de granja: tres sesiones
+
+- **Perfil QA limpio v4** sin `campo`, 500 monedas, 0/44 y tasa 0. Al cargar recibió 3 semillas de trigo y 3 de maíz; 10/10 apariciones de granja activas sobre 20 puntos, 0 errores.
+- **Sesión 1:** E real para sembrar/cosechar trigo y alimentar gallinas; se inició pan por remoto; se repararon las tres fugas con E real. HUD final: 554 monedas, Cosechas 6, Corral 2, Recetas 0, Agua 3/3; quedaron `parcela_05` y `mesa_pan` en `trabajando`. Lectura directa de DataStore: perfil v4, 554 monedas, campo y tiempos presentes, candado vacío.
+- **Sesión 2:** restauró exactamente 554 monedas, inventario, contadores, `parcela_05` y `mesa_pan` en curso. Reclamó el pan con E real (Recetas 1, Pan 1), completó las tres fugas (Agua 3/3, logro persistente) y luego ganó las **12/12 especies de granja** en 26.9 s / 26 intentos (incluidos `gallina_arcoiris@molino_base` y `girasol_guardian@molino_cumbre`).
+- **Cierre de colección QA:** solo en el almacén QA se usaron `SquishyDebug.LlenarColeccion` y `LlenarZoo` para sumar cocina 20 y zoo 12; la granja 12 fue real. Resultado: **44/44**, **+492/min**, vitrinas **20/20 (200/min)**, **12/12 (146/min)** y **12/12 (146/min)**.
+- **Sesión 3:** restauró 44/44, +492/min, 12/12 de granja en vitrina y trabajos pendientes; se cosechó `parcela_05` con E real (maíz +1, semilla +1, Cosechas 7). DataStore final QA: v4, 1580.493 monedas, 44 owned, candado vacío.
+
+### Regresión de producción
+
+- Cargó el perfil real v4 sin `campo`: **20/44**, cocina 20/20, zoo 0/12, granja 0/12, +200/min, stats 99/79, mejoras activas, casa 0/8, reto `rebote_total` 5/5 sin reclamar, vitrinas 20/20, 0/12 y 0/12. Recibió las semillas iniciales y quedó con campo listo.
+- Se intentó comprar `trampolin_mejor` ya poseído: HUD “Ya tienes esa mejora permanente.”, evento de audio `compra_rechazada` con `Cuenta_reject` 0→1; no se descontaron monedas.
+- El perfil quedó v4 con 20 owned de cocina, zoo/granja 0, casa 0, stats 99/79, mejoras y reto intactos, candado vacío. El cambio de monedas (+82.8015) equivale al devengo normal de 200/min.
+- **QA de casa separado:** cargó 20/44 con cocina 20/20, 8/8 muebles (`CASA · 8/8 · DECORAR`), granja 0/12, +200/min, semillas 3/3, audio 11/11 y consola 0 errores / 0 avisos.
 
 ## Pruebas anteriores
 
-- [Prueba 7 — Zoo Squishy](REPORTE.md) · actual
+- [Prueba 8 — Granja Squishy](REPORTE.md) · actual
+- [Prueba 7 — Zoo Squishy](REPORTE_prueba7.md)
 - [Prueba 6 — mini casa y decoración persistente](REPORTE_prueba6.md)
 - [Prueba 5 — set ASMR propio](REPORTE_prueba5.md)
 - [Prueba 4 — publicación privada y DataStore real](REPORTE_prueba4.md)
@@ -128,12 +175,14 @@ A tasas tempranas 5/27/60/min los tiempos base siguen en [REPORTE_prueba6.md](RE
 - [Prueba 2 — catálogo, vitrina, monedas y guardado](REPORTE_prueba2.md)
 - [Prueba 1 — prototipo y primera evidencia MCP](REPORTE_prueba1.md)
 
-### Límites que conviene conocer
+## Límites y transparencia
 
-- Las pruebas de colección/atracciones se hicieron en QA aislado; producción conserva zoo 0/12 y casa vacía.
-- Las recogidas usaron teletransporte de QA entre apariciones activas; el motor, contacto, entrega, guardado y vitrina fueron reales.
-- Carrusel y rueda giran automáticamente; no tienen cabinas niveladas por separado. Tortuga y vaca usan prompts E reales.
-- La evidencia son capturas y métricas de servidor/DataStore; no hay video dedicado.
-- Rachas/login, eventos por horas, intercambio, canción y multijugador competitivo siguen fuera de esta fase.
+- Las pruebas de granja se hicieron en el almacén QA aislado; producción conserva cocina 20/20 y zoo/granja en 0/12.
+- Las recogidas de granja usaron teletransporte del servidor entre apariciones activas; el motor de aparición, contacto, entrega, guardado y vitrina fueron los reales.
+- La evidencia 08 es un **preview de Studio** con las 12 plantillas reales colocadas temporalmente en la vitrina y retirado antes de guardar. El runtime QA confirmó por atributos y DataStore los 12/12 exhibidos.
+- A partir de la segunda sesión, el capturador MCP de Cliente devolvió el visor 3D en blanco y solo conservó el HUD; por eso las áreas son capturas de Edición y 11-12 son evidencia de interfaz. La consola no reportó errores.
+- El texto de los prompts (BillboardGui) no se incluye en las capturas del capturador MCP, pero los E reales, el estado `ActionText`/`Enabled` y el HUD confirmaron su funcionamiento.
+- La tarta está implementada y su rechazo por ingredientes se probó; no se completó una tarta exitosa en QA. Las cuatro mecánicas sí tuvieron al menos una recompensa real: huerto, corral, pan y agua.
+- Sin video dedicado. Rachas/login, eventos por hora, intercambio, canción y multijugador competitivo siguen fuera de esta prueba.
 
-La experiencia sigue **privada** hasta indicación de Dani. Sin Robux, intercambio, canción ni assets de audio de terceros; la zona y los 12 animales son primitivas pastel propias.
+La experiencia sigue **privada** hasta indicación de Dani. Sin Robux, intercambio, canción ni assets de audio de terceros.

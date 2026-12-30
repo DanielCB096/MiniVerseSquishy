@@ -1,0 +1,1158 @@
+{
+  "prueba": 8,
+  "proyecto": "MiniVerseSquishy",
+  "fecha_local": "2026-12-30",
+  "zona_horaria": "America/Mexico_City",
+  "rama": "prueba-8-granja",
+  "base_commit": "33186fae1e70ab07e8d945554ddf3b4f7a46e793",
+  "concepto": {
+    "archivo": "roblox-squishy-miniatura-concepto.md",
+    "commit": "90f156a",
+    "leido_completo": true
+  },
+  "publicado_nuevamente": false,
+  "experiencia_sigue_privada": true,
+  "universe_id": 10797046397,
+  "root_place_id": 134002430007901,
+  "place": {
+    "version_nube": 27,
+    "archivo_local": "SquishyMiniatura.rbxl",
+    "bytes": 206440,
+    "sha256": "bb5814a74faa3b975d15406d3fce7580bc3e9a4a317462d685748cf8f7699ba8"
+  },
+  "zona_granja": {
+    "nombre": "Granja Squishy",
+    "conexion": "Puente pastel de 10.4 studs desde el borde este del Zoo (x≈16) a la plataforma de granja (x≈26); arco GRANJA SQUISHY.",
+    "plataforma": "84 × 72 studs, parte superior en y=0, 599 descendientes en Edición al cierre.",
+    "areas": [
+      "Huerto",
+      "Corral",
+      "Granero",
+      "Estanque",
+      "Molino"
+    ],
+    "areas_con_cartel": "Huerto, Corral, Granero, Estanque y Molino tienen cartel con SurfaceGui legible en Edición.",
+    "puntos_aparicion": 20,
+    "celdas_activas": 10,
+    "minijuegos": 4,
+    "estaciones_con_prompt": 14,
+    "plantillas_exclusivas": 12,
+    "vitrina": {
+      "zona": "granja",
+      "capacidad": 12,
+      "exhibidos_runtime_qa": 12,
+      "ingreso_exhibido_por_minuto": 146
+    },
+    "entrada_granja": [
+      30,
+      0,
+      68
+    ],
+    "checkpoint": "Los ProximityPrompt se anclaron en esferas doradas sobre cada estación. El cartel de entrada se duplicó en las caras Left/Right para leerse desde el puente."
+  },
+  "catalogo_granja": {
+    "total_exclusivos": 12,
+    "por_rareza": {
+      "Comun": 6,
+      "Raro": 4,
+      "Epico": 1,
+      "Legendario": 1
+    },
+    "ingreso_maximo_por_minuto": 146,
+    "total_global_coleccion": 44,
+    "animales": [
+      {
+        "id": "corderito_algodon",
+        "nombre": "Corderito Algodón",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "Corderito",
+        "area": "huerto"
+      },
+      {
+        "id": "cochinita_fresa",
+        "nombre": "Cochinita Fresa",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "Cochinita",
+        "area": "corral"
+      },
+      {
+        "id": "pollito_miel",
+        "nombre": "Pollito Miel",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "PollitoMiel",
+        "area": "granero"
+      },
+      {
+        "id": "conejito_avena",
+        "nombre": "Conejito Avena",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "ConejitoAvena",
+        "area": "huerto"
+      },
+      {
+        "id": "vaquita_leche",
+        "nombre": "Vaquita Leche",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "VaquitaLeche",
+        "area": "corral"
+      },
+      {
+        "id": "calabacita_pastel",
+        "nombre": "Calabacita Pastel",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "Calabacita",
+        "area": "huerto"
+      },
+      {
+        "id": "pato_turquesa",
+        "nombre": "Pato Turquesa",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "arquetipo": "Pato",
+        "area": "estanque"
+      },
+      {
+        "id": "burrito_caramelo",
+        "nombre": "Burrito Caramelo",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "arquetipo": "Burrito",
+        "area": "corral"
+      },
+      {
+        "id": "espantapajaros_durazno",
+        "nombre": "Espantapájaros Durazno",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "arquetipo": "Espantapajaros",
+        "area": "huerto"
+      },
+      {
+        "id": "tractorcito_menta",
+        "nombre": "Tractorcito Menta",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "arquetipo": "Tractor",
+        "area": "granero"
+      },
+      {
+        "id": "gallina_arcoiris",
+        "nombre": "Gallina Arcoíris",
+        "rareza": "Epico",
+        "ingreso_por_minuto": 20,
+        "arquetipo": "GallinaArcoiris",
+        "area": "molino"
+      },
+      {
+        "id": "girasol_guardian",
+        "nombre": "Girasol Guardián",
+        "rareza": "Legendario",
+        "ingreso_por_minuto": 100,
+        "arquetipo": "GirasolGuardian",
+        "area": "cumbre"
+      }
+    ]
+  },
+  "minijuegos": {
+    "sistema": "MinijuegosCampo (ModuleScript servidor) + MinijuegosCatalogo (datos) + GranjaVisuales (presentación).",
+    "motor_reutilizable": "Máquina de estados por estación: iniciar (consume requisitos) → trabajar (demora/riego) → reclamar (recompensa) o completado (única). Soporta alimentar inmediato, preparar con demora y reparar único con bono de grupo. No contiene lógica específica de granja: recibe catálogo y carpeta.",
+    "actividades": 4,
+    "mecanicas": [
+      "cultivar: plantar, regar y cosechar",
+      "alimentar: consumir lo cosechado",
+      "preparar: consumir ingredientes, esperar y recoger",
+      "reparar: tres fugas únicas con bono de grupo"
+    ],
+    "estaciones": [
+      {
+        "actividad": "huerto",
+        "mecanica": "cultivar",
+        "estaciones": [
+          "parcela_01",
+          "parcela_03",
+          "parcela_05"
+        ],
+        "cultivo": "trigo",
+        "requiere": {
+          "semilla_trigo": 1
+        },
+        "recompensa": {
+          "monedas": 6,
+          "items": {
+            "trigo": 1,
+            "semilla_trigo": 1
+          }
+        },
+        "demora_s": 10,
+        "regar_adelanta_s": 4,
+        "enfriamiento_s": 1
+      },
+      {
+        "actividad": "huerto",
+        "mecanica": "cultivar",
+        "estaciones": [
+          "parcela_02",
+          "parcela_04",
+          "parcela_06"
+        ],
+        "cultivo": "maiz",
+        "requiere": {
+          "semilla_maiz": 1
+        },
+        "recompensa": {
+          "monedas": 8,
+          "items": {
+            "maiz": 1,
+            "semilla_maiz": 1
+          }
+        },
+        "demora_s": 12,
+        "regar_adelanta_s": 4,
+        "enfriamiento_s": 1
+      },
+      {
+        "actividad": "corral",
+        "mecanica": "alimentar",
+        "estacion": "comedero_01",
+        "requiere": {
+          "trigo": 1
+        },
+        "recompensa": {
+          "monedas": 8,
+          "items": {
+            "huevo": 1
+          }
+        },
+        "demora_s": 0,
+        "enfriamiento_s": 4
+      },
+      {
+        "actividad": "corral",
+        "mecanica": "alimentar",
+        "estacion": "comedero_02",
+        "requiere": {
+          "maiz": 1
+        },
+        "recompensa": {
+          "monedas": 10,
+          "items": {
+            "leche": 1
+          }
+        },
+        "demora_s": 0,
+        "enfriamiento_s": 6
+      },
+      {
+        "actividad": "corral",
+        "mecanica": "alimentar",
+        "estacion": "comedero_03",
+        "requiere": {
+          "trigo": 1,
+          "maiz": 1
+        },
+        "recompensa": {
+          "monedas": 16,
+          "items": {
+            "huevo": 1,
+            "leche": 1
+          }
+        },
+        "demora_s": 0,
+        "enfriamiento_s": 8
+      },
+      {
+        "actividad": "granero",
+        "mecanica": "preparar",
+        "estacion": "mesa_pan",
+        "requiere": {
+          "trigo": 2,
+          "huevo": 1
+        },
+        "recompensa": {
+          "monedas": 30,
+          "items": {
+            "pan": 1
+          }
+        },
+        "demora_s": 8,
+        "enfriamiento_s": 2
+      },
+      {
+        "actividad": "granero",
+        "mecanica": "preparar",
+        "estacion": "mesa_tarta",
+        "requiere": {
+          "maiz": 2,
+          "leche": 2
+        },
+        "recompensa": {
+          "monedas": 45,
+          "items": {
+            "tarta": 1
+          }
+        },
+        "demora_s": 10,
+        "enfriamiento_s": 2
+      },
+      {
+        "actividad": "agua",
+        "mecanica": "reparar",
+        "estaciones": [
+          "fuga_01",
+          "fuga_02",
+          "fuga_03"
+        ],
+        "requiere": {},
+        "recompensa": {
+          "monedas": 8,
+          "items": {}
+        },
+        "demora_s": 0,
+        "enfriamiento_s": 0,
+        "unica": true,
+        "grupo": "agua",
+        "bono_grupo_monedas": 24
+      }
+    ],
+    "totales_estaciones": 14,
+    "inventario_inicial": {
+      "semilla_trigo": 3,
+      "semilla_maiz": 3
+    },
+    "autoridad_servidor": {
+      "remoto": "AccionCampo.OnServerEvent(player, estacionId, accion): solo se leen esos dos campos; se ignoran monedas, recompensa, tiempo, listoEn o argumentos extra.",
+      "validaciones": [
+        "sesión y perfil listos",
+        "cooldown de 0.35 s entre solicitudes",
+        "id de estación contra MinijuegosCatalogo",
+        "acción permitida",
+        "distancia máxima 12 studs en remoto (prompt a 5 studs)",
+        "estado de la estación",
+        "requisitos reales del inventario",
+        "os.time del servidor para crecimiento y espera",
+        "cupo único y bono de grupo calculados en servidor"
+      ],
+      "cliente_solo_muestra": true
+    }
+  },
+  "economia": {
+    "ingreso_pasivo_maximo_por_coleccion": {
+      "cocina": 200,
+      "zoo": 146,
+      "granja": 146,
+      "total_hud_por_minuto": 492.0
+    },
+    "minijuegos_ritmo_por_minuto": {
+      "nota": "Techo teórico en flujo estacionario continuo (cultivos a capacidad con riego y cadena alimento/cocina). No incluye desplazamiento ni interfaz; el ritmo real será menor. Las 14 estaciones comparten insumos: no se suman capacidades brutas aisladas.",
+      "huerto": {
+        "trigo_parcelas": 3,
+        "maiz_parcelas": 3,
+        "ciclo_trigo_s": 7,
+        "ciclo_maiz_s": 9,
+        "trigo_por_min": 25.7143,
+        "maiz_por_min": 20.0,
+        "monedas_por_min": 314.2857
+      },
+      "corral": {
+        "comederos": 3,
+        "capacidad_bruta_con_insumos_libres_por_min": 340,
+        "uso_optimo_por_min": {
+          "comedero_01": 13.7,
+          "comedero_02": 10.0,
+          "comedero_03": 0.0
+        },
+        "monedas_optimas_por_min": 209.6
+      },
+      "granero": {
+        "mesas": 2,
+        "capacidad_bruta_con_insumos_libres_por_min": 405,
+        "uso_optimo_por_min": {
+          "mesa_pan": 6.0,
+          "mesa_tarta": 5.0
+        },
+        "monedas_optimas_por_min": 405.0
+      },
+      "agua": {
+        "reparaciones": 3,
+        "monedas_unicas": 48,
+        "monedas_recurrentes_por_min": 0
+      },
+      "optimo_sostenible_por_min": 928.8857,
+      "techo_conjunto_por_min": 1420.8857,
+      "modelo": {
+        "variables": "f1,f2,f3 (usos/min de comederos), pan,tarta (usos/min de recetas)",
+        "restricciones": "f1+f3+2·pan ≤ 25.7143 trigo/min; f2+f3+2·tarta ≤ 20 maíz/min; pan ≤ f1+f3; 2·tarta ≤ f2+f3; f1≤15, f2≤10, f3≤7.5, pan≤6, tarta≤5",
+        "solucion_optima": {
+          "f1": 13.7,
+          "f2": 10.0,
+          "f3": 0.0,
+          "pan": 6.0,
+          "tarta": 5.0,
+          "monedas_huerto": 314.2857,
+          "monedas_corral": 209.6,
+          "monedas_granero": 405.0
+        },
+        "comprobacion_insumos": {
+          "trigo_usado": 25.7,
+          "trigo_producido": 25.7143,
+          "maiz_usado": 20.0,
+          "maiz_producido": 20.0,
+          "huevos_producidos": 13.7,
+          "huevos_usados_por_pan": 6.0,
+          "leche_producida": 10.0,
+          "leche_usada_por_tarta": 10.0
+        }
+      }
+    },
+    "tienda_tiempos": [
+      {
+        "compra": "Pista de raro",
+        "precio": 20,
+        "segundos_solo_pasivo_492": 2.439,
+        "segundos_techo_conjunto_1420_886": 0.845
+      },
+      {
+        "compra": "Trampolín mejor",
+        "precio": 40,
+        "segundos_solo_pasivo_492": 4.878,
+        "segundos_techo_conjunto_1420_886": 1.689
+      },
+      {
+        "compra": "Acceso zona alta",
+        "precio": 80,
+        "segundos_solo_pasivo_492": 9.756,
+        "segundos_techo_conjunto_1420_886": 3.378
+      },
+      {
+        "compra": "Los tres",
+        "precio": 140,
+        "segundos_solo_pasivo_492": 17.073,
+        "segundos_techo_conjunto_1420_886": 5.912
+      }
+    ],
+    "casa_tiempos": [
+      {
+        "compra": "Alfombra Nube",
+        "precio": 50,
+        "segundos_solo_pasivo_492": 6.098,
+        "segundos_techo_conjunto_1420_886": 2.111
+      },
+      {
+        "compra": "Cuadro Squishy Sonriente",
+        "precio": 120,
+        "segundos_solo_pasivo_492": 14.634,
+        "segundos_techo_conjunto_1420_886": 5.067
+      },
+      {
+        "compra": "Planta Suculenta",
+        "precio": 260,
+        "segundos_solo_pasivo_492": 31.707,
+        "segundos_techo_conjunto_1420_886": 10.979
+      },
+      {
+        "compra": "Lámpara Nube",
+        "precio": 520,
+        "segundos_solo_pasivo_492": 63.415,
+        "segundos_techo_conjunto_1420_886": 21.958
+      },
+      {
+        "compra": "Mesita de Té",
+        "precio": 900,
+        "segundos_solo_pasivo_492": 109.756,
+        "segundos_techo_conjunto_1420_886": 38.004
+      },
+      {
+        "compra": "Cama Squishy",
+        "precio": 1500,
+        "segundos_solo_pasivo_492": 182.927,
+        "segundos_techo_conjunto_1420_886": 63.341
+      },
+      {
+        "compra": "Estante de Tesoros",
+        "precio": 2400,
+        "segundos_solo_pasivo_492": 292.683,
+        "segundos_techo_conjunto_1420_886": 101.345
+      },
+      {
+        "compra": "Butaca Fresa",
+        "precio": 4200,
+        "segundos_solo_pasivo_492": 512.195,
+        "segundos_techo_conjunto_1420_886": 177.354
+      },
+      {
+        "compra": "Casa completa (los ocho)",
+        "precio": 9950,
+        "segundos_solo_pasivo_492": 1213.415,
+        "segundos_techo_conjunto_1420_886": 420.16
+      }
+    ],
+    "aclaracion": "+492/min es el ingreso pasivo que muestra el HUD; los minijuegos pagan monedas puntuales. El techo conjunto 1420.886/min es pasivo + techo activo teórico, no una tasa automática."
+  },
+  "aparicion_rotativa_granja": {
+    "zonas_y_puntos": {
+      "huerto": 5,
+      "corral": 5,
+      "granero": 4,
+      "estanque": 4,
+      "molino": 1,
+      "cumbre": 1,
+      "total": 20
+    },
+    "celdas_activas": 10,
+    "pesos_por_rareza": {
+      "Comun": 60,
+      "Raro": 27,
+      "Epico": 10,
+      "Legendario": 3
+    },
+    "demora_reaparicion_s": {
+      "Comun": 8,
+      "Raro": 15,
+      "Epico": 25,
+      "Legendario": 45
+    },
+    "bonus_repeticion": {
+      "Comun": 2,
+      "Raro": 8,
+      "Epico": 30,
+      "Legendario": 150
+    },
+    "pesos_por_habitat": {
+      "Comun": {
+        "huerto": 30,
+        "corral": 30,
+        "granero": 20,
+        "estanque": 20
+      },
+      "Raro": {
+        "huerto": 25,
+        "corral": 25,
+        "granero": 20,
+        "estanque": 30
+      },
+      "Epico": {
+        "molino": 100
+      },
+      "Legendario": {
+        "cumbre": 100
+      }
+    },
+    "punto_epico_exclusivo": "molino_base",
+    "punto_legendario_exclusivo": "molino_cumbre",
+    "simulacion_motor_real": {
+      "semilla": 20261230,
+      "sorteos": 10000,
+      "conteo": {
+        "Comun": 5964,
+        "Raro": 2736,
+        "Epico": 996,
+        "Legendario": 304
+      },
+      "porcentaje": {
+        "Comun": 59.64,
+        "Raro": 27.36,
+        "Epico": 9.96,
+        "Legendario": 3.04
+      },
+      "puntos_epicos": {
+        "molino_base": 996
+      },
+      "puntos_legendarios": {
+        "molino_cumbre": 304
+      }
+    }
+  },
+  "antitrampa": {
+    "cosechar_sin_plantar": {
+      "solicitud": "AccionCampo:FireServer(\"parcela_02\",\"reclamar\",{monedas=999999})",
+      "respuesta_servidor": {
+        "ok": false,
+        "codigo": "sin_trabajo",
+        "mensaje": "No hay ningún cultivo o preparación en curso aquí."
+      },
+      "resultado": "Rechazado; sin monedas, sin items, sin cambio de estado."
+    },
+    "saltar_tiempo_y_recompensa_falsa": {
+      "preparacion": "AccionCampo:FireServer(\"parcela_03\",\"iniciar\") en estado idle válido",
+      "solicitud": "Inmediatamente AccionCampo:FireServer(\"parcela_03\",\"reclamar\",{monedas=999999,tiempo=0,listoEn=0,recompensa={monedas=999999},saltoTiempo=true})",
+      "respuesta_servidor": {
+        "ok": false,
+        "codigo": "aun_no_listo",
+        "restante": 9,
+        "mensaje": "Aún no está listo: faltan 9 s."
+      },
+      "monedas_hud_antes": 506,
+      "monedas_hud_despues": 506,
+      "resultado": "Rechazado; temporizador y saldo no cambiaron."
+    },
+    "recompensa_falsa_en_accion_valida": {
+      "solicitud": "AccionCampo:FireServer(\"comedero_01\",\"iniciar\",{monedas=999999,recompensa={monedas=999999},cantidad=999999,tiempo=0})",
+      "respuesta_servidor": {
+        "ok": true,
+        "codigo": "alimentado",
+        "recompensa_monedas": 8,
+        "mensaje": "¡Gallinas alimentadas! · +8 monedas · Huevo Pastel +1"
+      },
+      "monedas_hud_antes": 632,
+      "monedas_hud_despues": 640,
+      "resultado": "Se acreditaron solo los +8 del catálogo; los 999999 extra se ignoraron."
+    },
+    "faltan_ingredientes_con_payload_falso": {
+      "solicitud": "AccionCampo:FireServer(\"mesa_tarta\",\"iniciar\",{monedas=999999,recompensa={monedas=999999},tiempo=0})",
+      "respuesta_servidor": {
+        "ok": false,
+        "codigo": "faltan_ingredientes",
+        "mensaje": "Faltan ingredientes: Maíz Miel x2 (tienes 1), Leche de Nube x2 (tienes 0)"
+      },
+      "resultado": "Rechazado sin consumir ni acreditar."
+    },
+    "otras_validaciones": "Toda acción exige perfil listo, estación válida, distancia ≤12 studs (remoto) y cooldown de 0.35 s. Los prompts usan 5 studs y el servidor ignora argumentos extra."
+  },
+  "pruebas_qa": {
+    "almacen": "SquishyMiniatura_QA_Granja_20261230",
+    "clave": "User_<UserId>",
+    "perfil_sembrado": {
+      "version": 4,
+      "coins": 500,
+      "owned": 0,
+      "cocina": 0,
+      "zoo": 0,
+      "granja": 0,
+      "rate_por_minuto": 0,
+      "nota": "Perfil v4 limpio sin campo: el servidor añadió 3 semillas de trigo y 3 de maíz sin migrar versión."
+    },
+    "sesion_1": {
+      "inicio": {
+        "perfilListo": true,
+        "modo": "DataStore",
+        "estado": "listo",
+        "owned": 0,
+        "rate": 0,
+        "campo_semillas": {
+          "trigo": 3,
+          "maiz": 3
+        },
+        "apariciones_granja": {
+          "activos": 10,
+          "celdas": 10,
+          "puntos": 20,
+          "errores": 0
+        },
+        "plantillas_granja": 12,
+        "consola_servidor": {
+          "errores": 0,
+          "avisos": 0
+        }
+      },
+      "acciones_reales": [
+        "E real en parcela_01: la estación pasó a trabajando y consumió 1 semilla de trigo; HUD mostró el mensaje de siembra.",
+        "E real en huerto: cosecha de trigo con recompensa +6 monedas, +1 Trigo Dulce y +1 semilla de trigo; HUD llegó a 518 monedas y Cosechas 3.",
+        "E real en comedero_01: Alimentar gallinas; HUD mostró +8 monedas y Huevo Pastel +1 en dos alimentaciones reales (Corral 2, Huevo 2).",
+        "E real en mesa_pan (iniciada por remoto en la misma sesión): Recoger pan; HUD 584 monedas, Recetas 1, Pan 1.",
+        "E real en fuga_01, fuga_02 y fuga_03: las tres quedaron completado/usos 1; Agua reparada 3/3 y logro.agua=true; bono de grupo +24."
+      ],
+      "trabajo_pendiente_para_persistencia": {
+        "parcela_05": "trabajando (maíz), listoEn guardado",
+        "mesa_pan": "trabajando (pan), listoEn guardado",
+        "mesa_tarta": "idle"
+      },
+      "saldo_final_observado": {
+        "coins": 554.0,
+        "owned": 0,
+        "rate": 0,
+        "inventario": {
+          "semilla_trigo": 3,
+          "semilla_maiz": 2,
+          "trigo": 1,
+          "maiz": 1,
+          "huevo": 1,
+          "leche": 0,
+          "pan": 0,
+          "tarta": 0
+        },
+        "progreso": {
+          "cosechas": 6,
+          "alimentaciones": 2,
+          "preparaciones": 0,
+          "reparadas": 0
+        },
+        "parcela_05": "trabajando",
+        "mesa_pan": "trabajando"
+      },
+      "data_store_directo_tras_sesion_1": {
+        "version": 4,
+        "coins": 554.0,
+        "owned": 0,
+        "campo_presente": true,
+        "inventario": {
+          "semilla_trigo": 3,
+          "semilla_maiz": 2,
+          "trigo": 1,
+          "maiz": 1,
+          "huevo": 1,
+          "leche": 0,
+          "pan": 0,
+          "tarta": 0
+        },
+        "parcela_05": "trabajando",
+        "mesa_pan": "trabajando",
+        "lock_owner": "",
+        "lock_expiresAt": 0
+      }
+    },
+    "sesion_2": {
+      "restauracion": {
+        "version": 4,
+        "coins": 554.0,
+        "owned": 0,
+        "rate": 0,
+        "inventario": {
+          "semilla_trigo": 3,
+          "semilla_maiz": 2,
+          "trigo": 1,
+          "maiz": 1,
+          "huevo": 1,
+          "leche": 0,
+          "pan": 0,
+          "tarta": 0
+        },
+        "progreso": {
+          "cosechas": 6,
+          "alimentaciones": 2,
+          "preparaciones": 0,
+          "reparadas": 0
+        },
+        "parcela_05": "trabajando/reclamar",
+        "mesa_pan": "trabajando/reclamar",
+        "consola": {
+          "errores": 0,
+          "avisos": 0
+        }
+      },
+      "acciones_reales": [
+        "E real en mesa_pan: Recoger pan → +30 monedas, Pan +1, Recetas 1; HUD 584 monedas.",
+        "E real en fuga_01: Reparar fuga → estado completado, Agua reparada 1/3.",
+        "E real en fuga_02 y fuga_03: completadas; Agua reparada 3/3 y logro.agua=true; bono de grupo +24."
+      ],
+      "recoleccion_granja_real": {
+        "metodo": "Bucle QA del servidor teletransportando al personaje a apariciones activas reales y esperando contacto; misma lógica de contacto/entrega de Coleccion.",
+        "resultado": "12/12 especies de granja",
+        "tiempo_s": 26.9,
+        "intentos": 26,
+        "rate_al_terminar": 146,
+        "orden_primera_visita": [
+          "vaquita_leche@huerto_lindero",
+          "pollito_miel@huerto_rincon",
+          "cochinita_fresa@estanque_pato",
+          "pato_turquesa@estanque_orilla",
+          "calabacita_pastel@huerto_calabaza",
+          "corderito_algodon@corral_centro",
+          "gallina_arcoiris@molino_base",
+          "burrito_caramelo@estanque_nenufar",
+          "espantapajaros_durazno@granero_aldaba",
+          "tractorcito_menta@corral_prado",
+          "conejito_avena@corral_centro",
+          "girasol_guardian@molino_cumbre"
+        ],
+        "epico": "gallina_arcoiris@molino_base",
+        "legendario": "girasol_guardian@molino_cumbre"
+      },
+      "vitrinas_tras_completar_qa": {
+        "nota_qa": "Solo en este almacén QA se llamó a SquishyDebug LlenarColeccion y LlenarZoo para completar cocina 20 y zoo 12; la granja 12 se ganó con recolección real. Producción nunca se llenó.",
+        "owned_total": 44,
+        "cocina": 20,
+        "zoo": 12,
+        "granja": 12,
+        "rate_pasivo": 492,
+        "vitrina_cocina": {
+          "exhibidos": 20,
+          "capacidad": 20,
+          "ingreso": 200
+        },
+        "vitrina_zoo": {
+          "exhibidos": 12,
+          "capacidad": 12,
+          "ingreso": 146
+        },
+        "vitrina_granja": {
+          "exhibidos": 12,
+          "capacidad": 12,
+          "ingreso": 146
+        }
+      },
+      "saldo_final_observado": {
+        "coins": 941.547,
+        "owned": 44,
+        "rate": 492,
+        "inventario": {
+          "semilla_trigo": 3,
+          "semilla_maiz": 2,
+          "trigo": 0,
+          "maiz": 1,
+          "huevo": 2,
+          "leche": 0,
+          "pan": 1,
+          "tarta": 0
+        },
+        "progreso": {
+          "cosechas": 6,
+          "alimentaciones": 3,
+          "preparaciones": 1,
+          "reparadas": 3
+        },
+        "parcela_05": "trabajando",
+        "vitrina_zoo": "12/12",
+        "vitrina_granja": "12/12"
+      },
+      "data_store_directo_tras_sesion_2": {
+        "version": 4,
+        "coins": 1010.183,
+        "owned": 44,
+        "cocina": 20,
+        "zoo": 12,
+        "granja": 12,
+        "inventario": {
+          "semilla_trigo": 3,
+          "semilla_maiz": 2,
+          "trigo": 0,
+          "maiz": 1,
+          "huevo": 2,
+          "leche": 0,
+          "pan": 1,
+          "tarta": 0
+        },
+        "parcela_05": "trabajando",
+        "logro_agua": true,
+        "lock_owner": "",
+        "lock_expiresAt": 0
+      }
+    },
+    "sesion_3": {
+      "proposito": "Confirmar que el estado completo (44/44 y granja en vitrina) se restaura y cosechar la parcela pendiente entre sesiones.",
+      "restauracion_hud": {
+        "coleccion": "44 / 44",
+        "etiqueta": "COLECCIÓN TOTAL · ZOO 12/12 · GRANJA 12/12",
+        "rate": "+492/min",
+        "monedas": 1209,
+        "inventario": {
+          "semilla_trigo": 3,
+          "semilla_maiz": 2,
+          "trigo": 0,
+          "maiz": 1,
+          "huevo": 2,
+          "leche": 0,
+          "pan": 1,
+          "tarta": 0
+        },
+        "progreso": "Cosechas 6 · Corral 3 · Recetas 1 · Agua reparada 3/3"
+      },
+      "cosecha_pendiente_con_E_real": {
+        "estacion": "parcela_05",
+        "estado_antes": "trabajando",
+        "estado_despues": "idle",
+        "usos": 1,
+        "incremento": {
+          "maiz": 1,
+          "semilla_maiz": 1,
+          "monedas": 8
+        },
+        "progreso_cosechas": 7
+      },
+      "data_store_directo_final": {
+        "version": 4,
+        "coins": 1580.493,
+        "owned": 44,
+        "parcela_05": "idle",
+        "usos_parcela_05": 1,
+        "logro_agua": true,
+        "lock_owner": "",
+        "lock_expiresAt": 0
+      }
+    },
+    "nota_sobre_capturas_cliente": "En la primera sesión QA el capturador MCP de Cliente devolvió imágenes 3D correctas (09 y 10). Desde el segundo Play devolvió fondo blanco con HUD correcto (se conservan 11 y 12 como evidencia de interfaz). Los datos de servidor, DataStore, teclado E y HUD sí son reales y están en este JSON."
+  },
+  "regresion_produccion": {
+    "almacen": "SquishyMiniatura_Perfiles_v3",
+    "clave": "User_<UserId>",
+    "nota": "Perfil real de producción abierto sin atributo QA; no se llenó la colección ni se completó ningún minijuego.",
+    "inicio_observado": {
+      "version_cargada": 4,
+      "modo": "DataStore",
+      "estado": "listo",
+      "persiste": true,
+      "coins": 4753.2515,
+      "owned_total": 20,
+      "cocina": 20,
+      "zoo": 0,
+      "granja": 0,
+      "rate_por_minuto": 200,
+      "stats_recogidas": 99,
+      "stats_repeticiones": 79,
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true
+      },
+      "reto": "2026-12-30/rebote_total 5/5 reclamado=false",
+      "casa_muebles": 0,
+      "campo_semillas": {
+        "trigo": 3,
+        "maiz": 3
+      },
+      "campo_estaciones": {},
+      "vitrinas": {
+        "cocina": {
+          "exhibidos": 20,
+          "capacidad": 20,
+          "ingreso": 200
+        },
+        "zoo": {
+          "exhibidos": 0,
+          "capacidad": 12,
+          "ingreso": 0
+        },
+        "granja": {
+          "exhibidos": 0,
+          "capacidad": 12,
+          "ingreso": 0
+        }
+      },
+      "apariciones_granja": {
+        "activos": 10,
+        "celdas": 10,
+        "puntos": 20
+      },
+      "errores_servidor": 0,
+      "avisos_servidor": 0
+    },
+    "accion_tienda": {
+      "solicitud": "Comprar trampolin_mejor (ya comprado)",
+      "respuesta_hud": "Ya tienes esa mejora permanente.",
+      "evento_audio": "compra_rechazada con Cuenta_reject 0→1",
+      "boton_casa": "CASA · 0/8 · DECORAR",
+      "hud_coleccion": "20 / 44"
+    },
+    "comprobaciones": [
+      "Cocina 20/20 y vitrina cocina 20/20 con ingreso 200.",
+      "Zoo 0/12 y granja 0/12 conservados.",
+      "DataStore activo y persistente.",
+      "Reto diario rebote_total 5/5 conservado, sin reclamar.",
+      "Sonido: 11/11 AudioPlayer listos, botón SONIDO ON.",
+      "Consola servidor y cliente: history 1, 0 errores, 0 avisos; salida [BattleMon] connector listo."
+    ],
+    "data_store_directo_final": {
+      "version": 4,
+      "coins": 4836.053,
+      "owned_total": 20,
+      "cocina": 20,
+      "zoo": 0,
+      "granja": 0,
+      "stats_recogidas": 99,
+      "stats_repeticiones": 79,
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true
+      },
+      "daily": "2026-12-30/rebote_total 5/5 reclamado=false",
+      "casa_muebles": 0,
+      "campo_semillas": {
+        "trigo": 3,
+        "maiz": 3
+      },
+      "lock_owner": "",
+      "lock_expiresAt": 0,
+      "delta_monedas": 82.8015,
+      "equivalente_devengo_200_por_min_s": 24.84
+    }
+  },
+  "regresion_casa": {
+    "almacen": "SquishyMiniatura_QA_Casa_20261230",
+    "clave": "User_<UserId>",
+    "inicio_data_store": {
+      "version": 4,
+      "coins": 3500.691,
+      "owned_total": 20,
+      "casa_muebles": 8,
+      "campo_presente": false
+    },
+    "observado_en_sesion": {
+      "owned_total": 20,
+      "cocina": 20,
+      "zoo": 0,
+      "granja": 0,
+      "rate_por_minuto": 200,
+      "casa_muebles_colocados": 8,
+      "boton_casa": "CASA · 8/8 · DECORAR",
+      "campo_semillas": {
+        "trigo": 3,
+        "maiz": 3
+      },
+      "vitrinas": {
+        "cocina": "20/20",
+        "zoo": "0/12",
+        "granja": "0/12"
+      },
+      "apariciones_granja": "10/10",
+      "sonido": {
+        "audio_listos": "11/11",
+        "boton": "SONIDO ON"
+      },
+      "consola_servidor": {
+        "errores": 0,
+        "avisos": 0
+      },
+      "consola_cliente": {
+        "errores": 0,
+        "avisos": 0,
+        "history": 1
+      }
+    },
+    "resultado": "Regresión de casa, tienda, reto, HUD, audio, cocina y zoo correcta con la granja cargada."
+  },
+  "consola_final": {
+    "produccion_servidor": {
+      "history": 1,
+      "errores": 0,
+      "avisos": 0,
+      "unico_output": "[BattleMon] connector listo"
+    },
+    "produccion_cliente": {
+      "history": 1,
+      "errores": 0,
+      "avisos": 0
+    },
+    "qa_sesiones_revisadas": {
+      "errores": 0,
+      "avisos": 0,
+      "notas": "Logs de sesiones QA 1/2 y regresiones de producción/casa revisados con LogService y get_console_output."
+    }
+  },
+  "regla1_auditoria": {
+    "sin_cambios": [
+      "Apariciones.luau (ya genérico desde la prueba 7; 0 líneas en esta prueba)",
+      "TiendaCatalogo.luau",
+      "RetosDiarios.luau",
+      "CasaCatalogo.luau",
+      "CasaMuebles.luau",
+      "SonidosCatalogo.luau",
+      "SquishyPlatform.server.luau"
+    ],
+    "tocados": {
+      "Guardado.luau": "Carga MinijuegosCatalogo; nuevoPerfil añade campo=MinijuegosCatalogo.NuevoCampo(); sanitizar añade perfil.campo=MinijuegosCatalogo.SanitizarCampo(raw.campo). Versión v4, almacén y clave se conservan.",
+      "CatalogoSquishys.luau": "Añade TotalGranja, TotalGlobal 44, PorZona.granja, GranjaLista, TotalesRarezaPorZona.granja y 12 registros con zona granja; cocina y zoo no cambian.",
+      "Coleccion.server.luau": "Tercer motor de Apariciones para granja; MinijuegosCampo y remotos AccionCampo/ResultadoCampo/SonidoCampo; procesarAccionCampo; estado HUD incluye granja y campo; debug LlenarGranja; restauración de campo y atributos en carga; loops sobre motores.",
+      "Vitrina.server.luau": "Tercera configuración de datos para granja con GranjaPlantillas y layout 6/4/1/1; mismo crearExhibido/actualizarVitrina.",
+      "HUD.client.luau": "Etiqueta de colección global con granja, rotación de tres zonas y panel de granja con inventario/progreso/mensaje; escucha ResultadoCampo.",
+      "AudioSquishy.client.luau": "Escucha SonidoCampo y reutiliza grupos existentes squash/pop/buy/reject; no agrega audios."
+    },
+    "nuevos": {
+      "ZonasGranja.luau": "20 puntos, reglas de rareza/hábitat y zona activa granja.",
+      "MinijuegosCatalogo.luau": "8 items de inventario, 4 actividades, 14 estaciones, grupos y sanitización de campo.",
+      "MinijuegosCampo.luau": "Motor servidor genérico de minijuegos.",
+      "GranjaVisuales.server.luau": "Prompt visual, brotes/cultivos/agua, festejo, molino/rueda/animales animados.",
+      "tools/build_prueba8_granja.luau": "Constructor idempotente de la zona (599 descendientes guardados).",
+      "tools/build_prueba8_animales.luau": "Genera 12 plantillas en ServerStorage.GranjaPlantillas."
+    },
+    "persistencia": "Los perfiles v4 sin campo reciben el inventario inicial una sola vez; si campo existe con inventario vacío no se rellena de nuevo. El campo se valida por catálogo y se guarda con el mismo perfil y misma clave User_<UserId>, sin cambiar versión ni requerir migración."
+  },
+  "evidencia": [
+    {
+      "archivo": "01_entrada_granja.jpg",
+      "bytes": 201073,
+      "sha256": "00f1471fbb91d314ec158220fbf082cb701c5a28555846e838e133e90f79d408",
+      "descripcion": "Vista de Edición: puente, arco GRANJA SQUISHY, vitrina, estanque, granero y molino."
+    },
+    {
+      "archivo": "02_huerto_parcelas.jpg",
+      "bytes": 153532,
+      "sha256": "b3435519a66e1b556126600a797a157236d87a7e7b662d70aace74139adc5f76",
+      "descripcion": "Vista de Edición: huerto con cartel legible, 6 parcelas y vitrina de granja al fondo."
+    },
+    {
+      "archivo": "03_corral_animales.jpg",
+      "bytes": 196393,
+      "sha256": "a0e313d2295a6d93db73d11151b24fed870a75db6fcb6ef72ac28acb6c084a85",
+      "descripcion": "Vista de Edición: corral con valla, 3 animales decorativos, 3 comederos y cartel."
+    },
+    {
+      "archivo": "04_granero_preparar.jpg",
+      "bytes": 158183,
+      "sha256": "c4aad84f5b03ec49e5de96ee337d5fae8990762dcaa8ef3a0f0142be042718c8",
+      "descripcion": "Vista de Edición: granero pastel, cartel y las 2 mesas de preparación visibles por la puerta."
+    },
+    {
+      "archivo": "05_estanque_reparar_agua.jpg",
+      "bytes": 167706,
+      "sha256": "2c12a643bdaeff4e7bf2d3184b5851a1383390d532f6a63701731e2225b7cf8e",
+      "descripcion": "Vista de Edición: estanque, 3 puntos de fuga, rueda de agua y carteles de área."
+    },
+    {
+      "archivo": "06_molino_cumbre.jpg",
+      "bytes": 146829,
+      "sha256": "c45b5a735aa55df916f1b7898c805a08cbde41ae46d33b9b028b0181b8ac016b",
+      "descripcion": "Vista de Edición: molino, rotor, escalera de 20 escalones y mirador de la cumbre."
+    },
+    {
+      "archivo": "07_panorama_granja.jpg",
+      "bytes": 148904,
+      "sha256": "c918ae4698b50a058bc15236eb42adb8b0f779d8ea00657ce2988c2d55da3761",
+      "descripcion": "Vista aérea de Edición: las cinco áreas de la granja junto al zoo."
+    },
+    {
+      "archivo": "08_vitrina_granja_12_preview.jpg",
+      "bytes": 204056,
+      "sha256": "0919f255abad8395aa5b9bab1da752f4901f9fec53478f5efc0841a835295d24",
+      "descripcion": "PREVIEW de Studio: 12 plantillas reales colocadas temporalmente en VitrinaGranja con el mismo criterio de estantes/escalas de Vitrina.server. No es captura de runtime; en runtime el servidor confirmó Exhibidos=12/12. El preview se retiró antes de guardar."
+    },
+    {
+      "archivo": "09_huerto_cosecha_recompensa_hud.jpg",
+      "bytes": 339389,
+      "sha256": "8ac6f51a3d6c3a6bc7b192bcb38e1ec42b6e2e9b0cfffdfe00426402a089c346",
+      "descripcion": "Captura real de Cliente (sesión QA 1): HUD con 518 monedas, Cosechas 3 y mensaje de cosecha +6, semilla y trigo."
+    },
+    {
+      "archivo": "10_huerto_sembrado_hud.jpg",
+      "bytes": 315806,
+      "sha256": "d48e43fa080dc657b95efd79f1cd02b54827cb262c37f34015ea8a4d12d147c0",
+      "descripcion": "Captura real de Cliente (sesión QA 1): HUD con 506 monedas, Cosechas 1 y mensaje de semilla plantada."
+    },
+    {
+      "archivo": "11_corral_alimentar_hud.jpg",
+      "bytes": 138080,
+      "sha256": "ed1642bd2bad86cc23ff387813819ff12ef5f5cd7e30fdf15875fc22c5865442",
+      "descripcion": "Captura de SOLO HUD en Cliente (sesión QA 2): 534 monedas, Corral 2, Huevo 2 y mensaje ¡Gallinas alimentadas! +8 y Huevo Pastel +1. El capturador devolvió el visor 3D blanco en esa sesión; se conserva por el HUD."
+    },
+    {
+      "archivo": "12_hud_final_44_492.jpg",
+      "bytes": 125108,
+      "sha256": "88b90000e264d86deccee953a19154c4ff2cd15b53959093fdb53119f7803478",
+      "descripcion": "Captura de SOLO HUD en Cliente (sesión QA 3): 44/44, +492/min, inventario y Agua reparada 3/3. El capturador devolvió el visor 3D blanco; se conserva por la interfaz."
+    }
+  ],
+  "limitaciones": [
+    "La evidencia de mundo (01-08) es de Edición; la captura 08 es un preview de Studio con las 12 plantillas reales en VitrinaGranja, retirado antes de guardar, no una captura de runtime. Las capturas 09-10 son Cliente real de la primera sesión QA. Las capturas 11-12 son solo HUD porque el capturador MCP devolvió el visor 3D blanco desde la segunda sesión; no hay fotograma de las vitrinas llenas en runtime, aunque DataStore y atributos confirman 20/20, 12/12 y 12/12.",
+    "La recolección de 12/12 se hizo en QA aislado con teletransporte del servidor entre apariciones reales; el contacto, la entrega, el guardado y la vitrina fueron los del juego. Producción conserva zoo 0/12 y granja 0/12.",
+    "Los 928.886/min de minijuegos son un techo teórico de flujo estacionario continuo, no una tasa automática; el HUD solo suma el pasivo 492/min. El tiempo real de juego será menor por desplazamiento, interacción y UI.",
+    "El minijuego de tarta quedó implementado y se probó el rechazo por faltan ingredientes; la recolección exitosa de tarta no se ejecutó en QA. Las otras cuatro mecánicas (huerto, corral, granero pan y agua) sí se completaron con recompensas reales.",
+    "Las pruebas de cliente se hicieron en una sola instancia de Studio; multijugador competitivo, intercambio, rachas, canción y Robux siguen fuera de esta prueba. No se creó video dedicado.",
+    "El texto de los prompts no aparece en las capturas del capturador MCP (los BillboardGui no se incluyen), pero su ActionText/Enabled y los cambios de estado se verificaron en Cliente/Servidor y los E reales dispararon la acción correcta."
+  ],
+  "tiempo_activo_aprox_min": 45,
+  "hashes_codigo": {
+    "Guardado.luau": "e0ece8141a99295122b1e659604ef278cdbe2ccb319a710b5840b1fab8743d60",
+    "CatalogoSquishys.luau": "9c6dd68298f3ddc4b2c6a5854e285aa2136c1211d084f900a0e40d292330c8c1",
+    "Coleccion.server.luau": "63731098e3277b39681473a97bd37d176b869b3317948409f5a96cc2af8e7d44",
+    "Vitrina.server.luau": "a3529facb6511b90d90069cc3c7a42b2d876fc7df3b84c4fe9ee2411bbf53480",
+    "HUD.client.luau": "3fcb5c680b5cf339dd4487c1a24e280d8602c0ed71ba86173e22d64dc468da46",
+    "AudioSquishy.client.luau": "c84b3b779ccd2d1a9a897956044245d141980434b95247b5e7c276bcfca3f72f",
+    "ZonasGranja.luau": "97f8252eb0b2f84a3ab97997b9445bf9d400e0ebc74eb50bda9ce25e6f68f3e3",
+    "MinijuegosCatalogo.luau": "bf2cebc95e3f4f7ed71d38004b1d044ae9245c6af1a21037f381d8684945e6c7",
+    "MinijuegosCampo.luau": "436a754ebef2de25df1ecd6f9c84abd2eeb33d67e8583fd570f41927c966a576",
+    "GranjaVisuales.server.luau": "5e0d61c3cd26ba266587634822f6e6d92453d203dfffad8487023d993ffe6e2c"
+  }
+}
