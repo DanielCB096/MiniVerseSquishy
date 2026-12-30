@@ -1,208 +1,222 @@
-# SquishyMiniatura — prueba 6: mini casa y decoración persistente
+# SquishyMiniatura — prueba 7: zona Zoo Squishy
 
 **Proyecto:** MiniVerseSquishy · **Fecha local:** 30 de diciembre de 2026 (America/Mexico_City)
-**Base:** `main` en commit `90f156a`, que añadió [`roblox-squishy-miniatura-concepto.md`](roblox-squishy-miniatura-concepto.md).
-**Estado:** cerrada técnicamente; experiencia **PRIVATE**, place en nube **versión 16**. Sin Robux, intercambio, canción ni audios nuevos.
+**Base:** `main` en commit `ca7977d` (prueba 6); concepto leído completo en [`roblox-squishy-miniatura-concepto.md`](roblox-squishy-miniatura-concepto.md), commit `90f156a`.
+**Estado:** cerrada técnicamente; experiencia **PRIVATE**, nube **versión 21**, copia local **182,471 bytes**. Sin Robux, intercambio, canción ni audios nuevos.
 
 ## Resultado
 
-Se leyó el concepto completo y las 10 reglas antes de implementar. La prueba 6 añade una **Mini Casa pastel habitable** dentro de la cocina gigante, junto a la vitrina existente, y un catálogo de **8 muebles desbloqueables con monedas**. Cada mueble es un registro de datos con id, nombre, precio, descripción, posición fija, anclaje, color y nombre de constructor; la lógica de compra no tiene ramas por mueble.
+El **Zoo Squishy** quedó como segunda zona jugable del miniverso, conectada a la cocina por un puente pastel y un arco **ZOO SQUISHY**. Tiene **4 hábitats** distinguibles (Pradera, Estanque, Selva Suave y Nieve), **4 atracciones funcionales** (carrusel, rueda de la fortuna, Tortuga Tarta montable y Vaca Pastel para alimentar) y **12 squishys animales exclusivos** con tarifas por rareza, catálogo como datos, aparición rotativa propia y **vitrina del zoo de 12 plazas** junto a la vitrina de la cocina de 20.
 
-La casa tiene 71 primitivas propias en su estructura: piso, paredes suaves, ventana con cristal translúcido y jardinera, puerta abierta con marco y pomo, felpudo, letrero, techo a dos aguas con aleros/cumbrera y lámpara fija. La vitrina de la prueba 2 permanece intacta y contigua. La puerta permite **entrar y salir caminando**: se verificó con movimiento real W/S por MCP, pasando de HRP exterior `(10.50,3.20,10.80)` a interior `(10.50,3.60,21.65)` y saliendo a `(10.50,3.09,4.19)`.
+La prueba de fuego de la regla 1 pasó: **no se reescribieron colección, aparición, tienda ni guardado**. `Apariciones` ya filtraba por `item.zona`; se le inyectaron zona/catálogo/plantillas/carpeta y se instanció un segundo motor para el zoo. `Guardado.luau`, `TiendaCatalogo.luau`, `RetosDiarios.luau`, los módulos de casa y `SquishyPlatform.server.luau` no tuvieron **ninguna línea cambiada**. La colección del zoo se guarda en el mismo mapa `owned` con los mismos IDs y esquema v4.
 
-Las 8 compras reales se probaron en un DataStore QA aislado con copia del perfil: se descontaron **9,950 monedas** de catálogo, se colocaron **8 modelos / 80 partes** en posiciones fijas y el HUD pasó de `CASA · 0/8` a `CASA · 8/8 · DECORAR`, con los 8 botones en `COLOCADO ✓`. Una segunda sesión Play recargó el perfil y restauró los 8 muebles. En producción el perfil migró de esquema 3 a 4 conservando 20/20, 99/79 de stats, ambas mejoras y el reto; la casa de producción quedó vacía porque no se hicieron compras ahí. **LogService final: 0 errores y 0 avisos** en servidor y cliente.
+Se probó en un DataStore QA aislado: el perfil cargó con cocina 20/20 y zoo 0/12; se recogieron realmente las **12 especies** (comunes, raras, Tigre Mantequilla épico y Oso Polar Malvavisco legendario en `nieve_cumbre`). El ingreso pasó de **+200/min a +346/min**; las vitrinas mostraron **20/20 cocina (200/min)** y **12/12 zoo (146/min)**. Una segunda sesión Play restauró **32/32**, **+346/min**, ambas vitrinas y HUD `CASA · 8/8` cuando se probó el almacén de la casa. Producción cargó 20/20 cocina, 0/12 zoo, +200/min, casa vacía, tienda y sonido funcionando; **LogService final: 0 errores, 0 avisos** en servidor y cliente.
 
-## 1. Mini casa: ubicación y estructura
+## 1. Auditoría de reutilización (regla 1)
 
-La casa ocupa el rincón frontal-derecho de la mesa, delante de la vitrina y sin solaparla:
-
-| Dato | Valor |
-|---|---|
-| Modelo | `Workspace.SquishyMiniatura.MiniCasa` |
-| Centro de planta | `(10.5, 0, 18.0)` |
-| Ancho × fondo | **21.0 × 11.6 studs** |
-| Paredes | 10.0 studs de alto sobre piso; cumbrera 14.25 |
-| Piso | y = 0.5, pastel durazno |
-| Interior | X `[0.6,20.4]`, Z `[12.8,23.2]` |
-| Puerta | centro X 10.5, Z 12.2; hueco libre **4.1 × 7.2 studs**, hoja abierta hacia la cocina |
-| Ventana | frontal derecha, cristal translúcido, marco menta, rejilla y flores |
-| Techo | dos faldones lavanda, aleros rosa, cumbrera cilíndrica y gabletes escalonados |
-| Bounds finales del modelo vacío | X `[-0.50,21.50]`, Y `[0,14.70]`, Z `[8.14,24.33]` |
-| Vitrina existente | X `[22,28]`, Z `[-2.1,19.1]`; queda pegada a la casa sin superposición física |
-
-Los bounds incluyen la hoja de puerta abierta hacia z≈8.1 y el felpudo. La estructura está guardada en el place; `MiniCasa.Colocados` queda vacío en Edit y el servidor coloca ahí solo los muebles comprados. El constructor reproducible es [`tools/build_prueba6_casa.luau`](tools/build_prueba6_casa.luau), idempotente y limitado a reemplazar `MiniCasa`.
-
-### Componentes visuales
-
-- **Paredes y piso** en durazno/crema con zócalos rosa; esquinas rectas suavizadas por la paleta y el techo redondeado.
-- **Ventana real**: hueco en la pared, cristal `Glass` semitransparente, marco menta, rejilla crema y jardinera con tres flores pastel.
-- **Puerta**: marco lavanda, hoja rosa abierta con dos paneles y pomo dorado; el vano queda libre para el paso.
-- **Letrero `MI MINI CASA`** sobre la puerta y **felpudo `HOGAR`** en la entrada.
-- **Techo** a dos aguas con cumbrera redonda y gabletes laterales escalonados hechos con primitivas.
-- **Luz fija de techo** tenue para que la casa vacía ya sea visible; la lámpara comprada añade su propia luz cálida suave (Brightness 0.28, Range 10).
-- **Vitrina integrada**: se conserva su lógica de exhibición, placas y vidrio; la casa queda como su vecina inmediata.
-
-## 2. Catálogo de muebles y precios contra ingresos
-
-Datos en [`src/CasaCatalogo.luau`](src/CasaCatalogo.luau). Precios y posiciones viven en el servidor; el cliente solo recibe el estado y envía el ID.
-
-| Mueble | ID | Precio | 5/min | 27/min | 60/min | 200/min | Posición fija (x,y,z) | Constructor |
-|---|---|---:|---:|---:|---:|---:|---|---|
-| Alfombra Nube | `alfombra_nube` | **50** | 10 min | 1.85 min | 50 s | 15 s | (9.6, 0.57, 17.7) | `AlfombraNube` |
-| Cuadro Squishy Sonriente | `cuadro_squishy` | **120** | 24 min | 4.44 min | 2 min | 36 s | (10.5, 7.45, 23.09) | `CuadroSquishy` |
-| Planta Suculenta | `planta_suculenta` | **260** | 52 min | 9.63 min | 4 min 20 s | 1 min 18 s | (18.9, 0.5, 21.9) | `PlantaSuculenta` |
-| Lámpara Nube | `lampara_nube` | **520** | 1 h 44 min | 19.26 min | 8 min 40 s | 2 min 36 s | (7.0, 0.5, 22.0) | `LamparaNube` |
-| Mesita de Té | `mesita_te` | **900** | 3 h | 33.33 min | 15 min | 4 min 30 s | (15.2, 0.5, 17.5) | `MesitaTe` |
-| Cama Squishy | `cama_squishy` | **1,500** | 5 h | 55.56 min | 25 min | 7 min 30 s | (3.3, 0.5, 19.4) | `CamaSquishy` |
-| Estante de Tesoros | `estante_extra` | **2,400** | 8 h | 1 h 28 min 53 s | 40 min | 12 min | (19.72, 4.2, 15.2) | `EstanteExtra` |
-| Butaca Fresa | `butaca_fresa` | **4,200** | 14 h | 2 h 35 min 33 s | 1 h 10 min | 21 min | (15.0, 0.5, 21.3) | `ButacaFresa` |
-| **Total** | 8 muebles | **9,950** | **33 h 10 min** | **6 h 8 min 31 s** | **2 h 45 min 50 s** | **49 min 45 s** | — | — |
-
-- **Primer mueble:** 50 monedas se ganan en **10 minutos** a 5/min, alcanzable en una sesión temprana.
-- **Último mueble:** 4,200 monedas equivalen a **14 horas** de devengo a 5/min, pensado como meta de varios días para un jugador que empieza; a 27/min son 2 h 35 min y a 200/min, 21 min.
-- Los tiempos no incluyen bonus por repetidos ni premios de reto; son `precio / ingreso_por_minuto`.
-
-### Qué construye cada mueble
-
-- **Alfombra Nube (50):** base circular rosa, alfombra lavanda de fieltro y nubes/estrellas planas. No colisiona para caminar sobre ella.
-- **Cuadro Squishy Sonriente (120):** marco dorado pastel, lienzo rosa, carita menta con ojos, sonrisa y cachetes; va en la pared del fondo.
-- **Planta Suculenta (260):** maceta coral con borde, tierra, seis hojas de menta en roseta, tallo, flor de cinco pétalos y centro amarillo.
-- **Lámpara Nube (520):** base y poste dorados, pantalla de nube con cinco esferas pastel, bombilla neon y `PointLight` cálida.
-- **Mesita de Té (900):** base y pedestal lavanda, tablero redondo durazno, platillo, tacita rosa con asa, té y galletita.
-- **Cama Squishy (1,500):** base lavanda, colchón rosa de fieltro, cobija lavanda con dobladillo, cabecera redonda rosa, almohada crema y cojín rosa.
-- **Estante de Tesoros (2,400):** repisa de pared lavanda de cuatro niveles con laterales, tres libritos, dos frascos, estrellita, macetita y un squishy mini.
-- **Butaca Fresa (4,200):** base redonda, asiento y respaldo esponjosos de fieltro rosa, dos brazos, cojín crema y botón dorado.
-
-No hay editor libre: cada constructor recibe el registro con su `Posicion` y `Anclaje`; la colocación es fija y visible para el servidor.
-
-## 3. Sistema reutilizable y servidor autoritativo
-
-| Archivo | Papel |
-|---|---|
-| [CasaCatalogo.luau](src/CasaCatalogo.luau) | Datos de la casa, orden, 8 muebles, precios, posiciones, constructores, colores y helpers `Obtener`/`IdsValidos` |
-| [CasaMuebles.luau](src/CasaMuebles.luau) | Tabla de constructores por nombre, helpers de primitivas, `colocar`, `sincronizar` e `inspeccionar` |
-| [Coleccion.server.luau](src/Coleccion.server.luau) | `ComprarMueble`/`ResultadoMueble`, validación de saldo/posesión, descuento, colocación, estado HUD y sincronización al cargar |
-| [Guardado.luau](src/Guardado.luau) | Esquema **v4** con `casa.muebles`, lista blanca de IDs y migración compatible |
-| [HUD.client.luau](src/HUD.client.luau) | Botón `CASA · n/8 · DECORAR`, tecla C, panel modal con los 8 muebles y botones de compra |
-| [AudioSquishy.client.luau](src/AudioSquishy.client.luau) | Escucha `ResultadoMueble`: éxito ⇒ `buy`, rechazo ⇒ `reject`; reutiliza el set ASMR de la prueba 5 |
-
-### Flujo de compra
-
-1. El cliente envía **solo `muebleId`** por `ComprarMueble:FireServer(id)`. Cualquier argumento extra se ignora.
-2. El servidor busca el registro en `CasaCatalogo`; si no existe o no es string, rechaza.
-3. Rechaza si ya está comprado o si `coins < mueble.precio`. Nunca lee precio del cliente.
-4. Llama a `CasaMuebles.colocar(mueble, MiniCasa.Colocados)`. Si el constructor falla, no cobra.
-5. Descuenta el precio del catálogo, marca `profile.casa.muebles[id]=true`, envía el nuevo estado al HUD y programa guardado.
-6. Al iniciar sesión, `CasaMuebles.sincronizar(profile.casa.muebles, MiniCasa.Colocados)` limpia modelos runtime y recoloca solo los comprados. Una sesión degradada sin DataStore recibe casa vacía y nunca guarda.
-
-### Guardado y migración
-
-- `VERSION_PERFIL = 4`; se conserva el nombre histórico del almacén `SquishyMiniatura_Perfiles_v3` para no perder perfiles.
-- `nuevoPerfil()` incluye `casa = { muebles = {} }`.
-- `sanitizar()` acepta únicamente `valor == true` para IDs de `CasaCatalogo.IdsValidos()`. Los perfiles v3 sin campo `casa` se convierten a casa vacía sin tocar `owned`, `coins`, `upgrades`, `stats` ni `daily`.
-- La prueba integrada de guardado existente se amplió para comparar también `casa` antes/después.
-
-## 4. Pruebas reales de compra, antitrampa y dos sesiones
-
-Se usó el selector Studio-only `Workspace.AlmacenPrueba`, retirado antes de guardar. El almacén principal de QA fue **`SquishyMiniatura_QA_Casa_20261230`**, una copia del perfil de producción con 20/20, +200/min y monedas ajustadas a 12,000. El perfil de producción no se usó para comprar.
-
-### Sesión QA 1: casa vacía → 8/8 colocados
-
-Estado inicial verificado: `CASA · 0/8 · DECORAR`, `casa=[]`, `colocados=[]`, DataStore activo, 11/11 audios listos.
-
-| Compra | Precio real | Evidencia de salida |
+| Archivo | Cambio | Qué se reutilizó / qué se adaptó |
 |---|---:|---|
-| `alfombra_nube` con argumentos falsos `0, -999999, {precio=0}` | 50 | HUD «✓ Alfombra Nube colocado en tu mini casa.», botón `COLOCADO ✓`, evento `mueble_colocado`; antes/después del servidor `12581.710144 → 12617.374256`, que es devengo normal de 85.663912 en 25.699 s menos los 50 cobrados |
-| `cuadro_squishy` | 120 | HUD monedas `12,678 → 12,558`; botón `COLOCADO ✓` |
-| `planta_suculenta` | 260 | `12,561 → 12,301`; `COLOCADO ✓` |
-| `lampara_nube` | 520 | `12,304 → 11,784`; `COLOCADO ✓` |
-| `mesita_te` | 900 | `11,787 → 10,888`; `COLOCADO ✓` (diferencia visible 899 por redondeo/devengo de la etiqueta) |
-| `cama_squishy` | 1,500 | `10,890 → 9,391`; `COLOCADO ✓` |
-| `estante_extra` | 2,400 | `9,393 → 6,994`; `COLOCADO ✓` |
-| `butaca_fresa` | 4,200 | `6,996 → 2,797`; `COLOCADO ✓` |
+| `Guardado.luau` | **0 líneas** | Sigue esquema v4, almacén `SquishyMiniatura_Perfiles_v3` y clave `User_<UserId>`. Su lista blanca usa `Catalogo.IdsValidos()`, que ahora incluye los 32 IDs. No hubo migración destructiva ni campo nuevo. |
+| `TiendaCatalogo.luau` | **0 líneas** | Los precios de trampolín, pista y acceso no cambiaron; la economía del zoo se suma sola a `calcularIngreso`. |
+| `RetosDiarios.luau` | **0 líneas** | El reto diario reutiliza el mismo sistema; las recogidas del zoo pueden aportar a «recolectar» sin código nuevo. |
+| `CasaCatalogo.luau` / `CasaMuebles.luau` | **0 líneas** | Los 8 muebles y su persistencia no se tocaron; se revalidaron cargando el QA de casa. |
+| `SonidosCatalogo.luau` / `SquishyPlatform.server.luau` | **0 líneas** | Set ASMR de 11 audios y cojines de cocina intactos. |
+| `Apariciones.luau` | **+9 / −6** | Ya era casi genérico: filtraba por `item.zona` y leía puntos/reglas de la zona. Se añadieron `opciones.zona`, `opciones.catalogo`, `opciones.plantillas` y celdas por zona; los candidatos salen de `catalogo.PorZona[zonaId]`. Sorteo ponderado, respawn, animación, duplicados activos e historial son el mismo código. |
+| `CatalogoSquishys.luau` | **+42 / −9** | Se añadió `PorZona`, `Todas`, `ZooLista`, `TotalesRarezaPorZona` y el parámetro opcional `zona` en `agregar`. **12 registros nuevos**; `Lista` de cocina sigue teniendo 20 registros y su `Total` sigue siendo 20 para compatibilidad. |
+| `Coleccion.server.luau` | **+118 / −20** | Se creó un segundo `motorZoo = Apariciones.nuevo(...)` del mismo módulo; animación, contacto, `otorgar` y respawn recorren la lista `motores`. Se añadieron contadores/estado zoo y `LlenarZoo` solo Studio. `procesarCompra`, compra de muebles, retos y guardado no se reescribieron. |
+| `Vitrina.server.luau` | **+102 / −60** | Se generalizó a la tabla `VITRINAS` con dos configuraciones de datos: cocina (20 plazas, distribución original) y zoo (12 plazas). El mismo `crearExhibido` y la misma lógica de dueño/ingresos sirven a ambas. |
+| `HUD.client.luau` | **+23 / −19** | Contador global `x/32`, etiqueta `ZOO x/12`, panel de pendientes de cocina y rotación combinada Cocina+Zoo. Panel de tienda, casa y botones existentes se conservan. |
+| `AudioSquishy.client.luau` | **+10 / −0** | Escucha `SonidoZoo` y reutiliza `squash`/`pop` existentes para alimentar. Sin assets nuevos. |
+| `ZonasZoo.luau` | nuevo | Datos de la zona: 20 puntos, 4 hábitats + cumbre, 10 celdas activas, pesos por rareza/hábitat, demoras y bonus. |
+| `ZooAtracciones.server.luau` | nuevo | Comportamiento de las 4 atracciones y prompts; no contiene datos de catálogo de squishys. |
+| `build_prueba7_zoo.luau` / `build_prueba7_animales.luau` | nuevos | Geometría idempotente del mapa, vitrina y plantillas animales con primitivas propias. |
 
-Estado del servidor tras las 8 compras: `owned=20`, `casaCount=8`, `colocados=8`, **80 partes** de muebles, `guardados=27`, `modo=DataStore`, `estado=listo`, `persiste=true`. El contador de sonido `Cuenta_buy` llegó a 8 y el último evento fue `mueble_colocado`.
+**Conclusión de auditoría:** el zoo aportó mapa, puntos, catálogo y constructores visuales; no fue necesario reescribir los sistemas centrales. El único cambio de infraestructura fue inyectar datos al motor de apariciones y poder mantener dos instancias en el mismo servidor.
 
-### Sesión QA 2: persistencia real
+## 2. Zona Zoo: mapa y hábitats
 
-Antes de cerrar la sesión 1, la lectura directa de DataStore devolvió:
+- **Conexión:** puente pastel de 10 studs de largo y 8 de ancho desde el borde de la cocina en x=-24, z=24 hasta la plataforma del zoo en z=34; barandales lavanda y arco con letrero **ZOO SQUISHY**, remates dorados y focos.
+- **Plataforma:** centro `(-24,-0.5,68)`, tamaño **80 × 1 × 68**, superficie jugable y=0. Camino central crema de 28 studs que enlaza entrada, atracciones y vitrina.
+- **Total en Edit:** **407 partes** bajo `Workspace.SquishyMiniatura.Zoo`.
+- **Atributos del modelo:** `ZonaId=zoo`, `EntradaExterior=(-24,0,24.5)`, `EntradaZoo=(-24,0,35)`, `HabitatCount=4`, `AtraccionCount=4`, `PuntosAparicion=20`.
 
-- `version=4`, `coins=3054.8430`, `casa.muebles` con los **8 IDs**, `lock.owner=""`, `lock.expiresAt=0`.
+| Hábitat | Ubicación / tamaño | Elementos que lo distinguen |
+|---|---|---|
+| **PRADERA** | x `[-62,-38]`, z `[38,60]` | Pasto menta, cerca de madera pastel con entrada por el este, dos árboles frutales pastel, flores pastel, pacas de heno, cartel y Vaca Pastel Grande |
+| **ESTANQUE** | x `[-10,14]`, z `[38,60]` | Agua celeste semitransparente, borde arena, nenúfares con flores, juncos con espiga, muelle de madera, barca pastel con vela y cartel |
+| **SELVA SUAVE** | x `[-62,-38]`, z `[70,96]` | Suelo verde selva, cuatro palmeras pastel de hojas redondeadas, arbustos, flores, cartel y puntos entre vegetación |
+| **NIEVE** | x `[-10,14]`, z `[70,96]` | Nieve blanca-azulada, iglú con túnel y puerta, muñeco de nieve con sombrero rosa, montículos, cristales de hielo, rampa helada y cumbre con plataforma |
 
-Al abrir un **Play nuevo** sobre el mismo almacén:
+Los cuatro carteles tienen nombre legible en SurfaceGui y están orientados hacia la entrada/cocina. La cumbre de nieve es el punto más difícil: una rampa inclinada de 10 studs de recorrido y 4 de subida lleva a la plataforma `CumbreHielo`, donde solo puede aparecer el legendario del zoo.
 
-- Se cargaron `owned=20`, `rate=200`, `modo=DataStore`, `estado=listo`, `persiste=true`.
-- `casaCount=8` y `colocados=8`, **80 partes** recolocadas por `CasaMuebles.sincronizar`.
-- HUD: botón `CASA · 8/8 · DECORAR`, contador `8 / 8 colocados`, los 8 botones `COLOCADO ✓`.
-- La lámpara restaurada tenía `Brightness=0.28`, `Range=10` (versión final).
+## 3. Catálogo exclusivo del zoo (12 animales)
 
-La lectura final del almacén QA fue `version=4`, `coins=3315.9970`, `owned=20`, `casa=8`, candado liberado. Las monedas subieron solo por el devengo normal de +200/min durante el tiempo de pruebas.
+Los animales son primitivas propias en `ServerStorage.ZooPlantillas`. Cada uno tiene cuerpo, rostro, ojos, patas/aletas/cola según especie y colores pastel propios. **Común** es sólido; **raro** lleva `Highlight` y luz suave; **épico** tiene aura, luz y partículas; **legendario** tiene aura dorada, luz animada por el motor, dos emisores de partículas y corona. Las tarifas son exactamente las del catálogo existente.
 
-### Antitrampa del servidor
+| ID | Nombre | Rareza | Ingreso/min | Hábitat base | Visual / arquetipo |
+|---|---|---|---:|---|---|
+| `vaca_pastel` | Vaca Pastel | Común | 1 | pradera | Vaca rosa/crema con manchas lavanda y menta, cuernitos y cascabel |
+| `ovejita_nube` | Ovejita Nube | Común | 1 | pradera | Cuerpo de nubes de lana blanca-lavanda, carita y orejitas |
+| `poni_caramelo` | Poni Caramelo | Raro | 5 | pradera | Poni durazno con crin lavanda, cola y cuatro patas |
+| `patito_limon` | Patito Limón | Común | 1 | estanque | Cuerpo limón, pico y patas durazno, copete crema |
+| `tortuguita_matcha` | Tortuguita Matcha | Común | 1 | estanque | Caparazón menta con manchas, panza crema y patitas |
+| `pez_arcoiris` | Pez Arcoíris | Raro | 5 | estanque | Pez azul con aletas rosa/durazno y escamas pastel |
+| `monito_durazno` | Monito Durazno | Común | 1 | selva | Monito durazno, orejotas rosas, carita crema y cola rizada |
+| `tucan_fresa` | Tucán Fresa | Raro | 5 | selva | Tucán rosa con pico grande durazno, alas ciruela y cola pastel |
+| `tigre_mantequilla` | Tigre Mantequilla | **Épico** | 20 | selva | Tigre mantequilla con rayas ciruela, hocico crema, aura y partículas |
+| `foca_azucar` | Foca Azúcar | Común | 1 | nieve | Foca blanco-azulada con aletas, bigotes y copito |
+| `zorro_artico` | Zorro Ártico | Raro | 5 | nieve | Zorro blanco-hielo, hocico alargado, orejas altas y cola en capas |
+| `oso_polar_malvavisco` | Oso Polar Malvavisco | **Legendario** | 100 | **cumbre** | Oso blanco-azulado con corona dorada, aura legendaria y partículas |
 
-| Ataque / intento | Respuesta observada |
-|---|---|
-| `ComprarMueble:FireServer("mueble_inexistente", 0, {precio=0,monedas=999999})` | HUD **«Mueble desconocido: el servidor rechazó la compra.»**, evento `mueble_rechazado`, `rejectCount 0→1`, `casa=[]`, `colocados=[]`; solo devengo normal |
-| Precio falso en compra válida: `("alfombra_nube",0,-999999,{precio=0})` | Aceptada pero **cobró 50** del catálogo y colocó la alfombra; argumentos ignorados |
-| Compra duplicada de `alfombra_nube` ya poseída con precio 0 | HUD **«Ya tienes ese mueble colocado en tu mini casa.»**, `rejectCount 0→1`, sin descuento (monedas 3,271→3,272 solo por devengo), evento `mueble_rechazado` |
-| Almacén QA sin monedas: `owned=0`, `coins=0`, `rate=0`; intento de `alfombra_nube` con precio falso | HUD **«Monedas insuficientes. El servidor rechazó la compra.»**; servidor `coins=0.0000`, `owned=0`, `rate=0`, `casa=[]`, `colocados=[]`, botón sigue `COMPRAR · 50` activo, `rejectCount=1` |
+### Ingreso nuevo y totales
 
-Los rechazos reproducen el sonido ASMR `reject` existente; las compras y colocaciones válidas reproducen `buy`. No se añadieron audios nuevos.
+| Zona | Comunes | Raros | Épicos | Legendario | Ingreso máximo |
+|---|---:|---:|---:|---:|---:|
+| Cocina | 10 × 1 | 6 × 5 | 3 × 20 | 1 × 100 | **200/min** |
+| Zoo | 6 × 1 | 4 × 5 | 1 × 20 | 1 × 100 | **146/min** |
+| **Total** | **16** | **10** | **4** | **2** | **346/min** |
 
-### Entrar y salir caminando
+**Nuevo ingreso máximo total: +346/min**, un **73 % más** que los 200/min de la cocina. La colección global pasa de 20 a **32** squishys. El contador principal de la cocina sigue siendo 20/20 y los ingresos se suman automáticamente en `calcularIngreso`.
 
-- `character_navigation` por MCP llevó al personaje frente a la fachada: HRP `(9.93,3.25,10.77)`.
-- Para el tramo controlado se orientó la cámara hacia +Z y se colocó el personaje en el punto exterior `(10.50,3.20,10.80)`; con **W real 650 ms** caminó por el vano hasta `(10.50,3.60,21.65)`, ya dentro de X `[0.6,20.4]`, Z `[12.8,23.2]`, de pie sobre el piso y=0.5.
-- Desde el interior `(10.50,3.60,18.50)`, con **S real 900 ms**, salió por la misma puerta hasta `(10.50,3.09,4.19)`, fuera de la casa y en estado `Running`.
-- El teletransporte se usó solo como fixture de posicionamiento inicial; cruzar la puerta y el escalón de 0.5 studs fue movimiento físico con W/S.
+## 4. Aparición rotativa del zoo
 
-## 5. Regresión de producción y consola
+[`ZonasZoo.luau`](src/ZonasZoo.luau) aporta **20 puntos**: 5 pradera, 5 estanque, 5 selva, 4 nieve y **1 cumbre**. El motor usa **10 celdas activas**, nunca dos del mismo animal simultáneamente, y no repite el punto anterior del mismo ítem.
 
-La prueba final se hizo **sin** atributo QA, contra `SquishyMiniatura_Perfiles_v3`.
+| Rareza | Peso | Demora al reaparecer | Bonus por repetido | Hábitats permitidos |
+|---|---:|---:|---:|---|
+| Común | 60 | 8 s | 2 | pradera 30%, estanque 25%, selva 25%, nieve 20% |
+| Raro | 27 | 15 s | 8 | pradera 15%, estanque 25%, selva 30%, nieve 30% |
+| Épico | 10 | 25 s | 30 | **selva 100%** (solo Tigre Mantequilla) |
+| Legendario | 3 | 45 s | 150 | **cumbre 100%** (solo `nieve_cumbre`) |
 
-| Lectura directa | Antes (v3) | Después (v4) |
+**Simulación de 10,000 elecciones usando el mismo `Apariciones.elegirSiguiente` y semilla 20261230:**
+
+| Rareza | Sorteos | % observado | Puntos usados |
+|---|---:|---:|---|
+| Común | 5,964 | **59.64%** | 6 especies repartidas en los 4 hábitats comunes |
+| Raro | 2,736 | **27.36%** | 4 especies repartidas en pradera/estanque/selva/nieve |
+| Épico | 996 | **9.96%** | Tigre Mantequilla; 100% en puntos `selva_*` |
+| Legendario | 304 | **3.04%** | Oso Polar Malvavisco; **304/304 en `nieve_cumbre`** |
+
+En runtime real se observaron 10/10 activos al inicio, 20 puntos, 0 errores del motor y las recogidas reales incluyeron a `oso_polar_malvavisco@nieve_cumbre` y `tigre_mantequilla@selva_musgo`.
+
+## 5. Atracciones funcionales
+
+[`ZooAtracciones.server.luau`](src/ZooAtracciones.server.luau) corre en servidor y actualiza todo desde `Heartbeat`.
+
+| Atracción | Funcionamiento | Evidencia de runtime |
+|---|---|---|
+| **Carrusel Squishy** | Modelo `Giro` con toldo rosa, columnas, seis monturas pastel y focos. Rota sobre Y a **24°/s**; actualiza `Angulo` y `Vueltas` | Muestra temprana: **88.08°, 4 vueltas**. En sesión 2: **139.70°, 5 vueltas** |
+| **Rueda de la Fortuna** | Aro de 12 segmentos, 8 rayos, centro dorado y 8 cabinas pastel; soporte estático. Gira sobre Z a **15°/s**; actualiza `Angulo` y `Vueltas` | Muestra: **235.05°, 2 vueltas**. En sesión 2: **132.31°, 3 vueltas** |
+| **Tortuga Tarta montable** | Tortuga grande de 15 partes con `Seat` invisible y `ProximityPrompt` **E · Montar**. Al sentarse un Humanoid, patrulla una órbita elíptica de 6.8 × 4.4 studs a **0.30 rad/s**, orientada hacia la tangente; salto desmonta | **E real** mantenido: `ocupante=true`, `Jinete=Daniel_CB096`, `Humanoid.Sit=true`, `SeatPart=Asiento`. Pasó de `(-24,2.15,84)` a `(-25.91,2.15,80.94)` en ~1.2 s; a ~24 s llevaba **2 vueltas** con HRP `(-24.03,5.64,83.54)`. Space dejó `ocupante=false`, `SeatPart=nil`, `Sit=false` |
+| **Vaca Pastel Grande: alimentar aplastando** | 20 partes; `ProximityPrompt` **E · Alimentar** en la boca. Por servidor: cooldown 1.5 s, contador `Alimentaciones`, `ScaleTo(0.88)` durante 0.16 s y regreso a 1.0, corazones pastel y sonidos ASMR existentes `squash` + `pop` | **E real** mantenido 350 ms: `Alimentaciones 0→1`, `UltimoAlimentador=Daniel_CB096`, escala volvió a 1.0, corazones se activaron durante la animación; cliente `Cuenta_squash=1`, `Cuenta_pop=1`, último evento `zoo_soltar` |
+
+**Control:** el cliente no mueve atracciones ni acredita recompensas. `ProximityPrompt.Triggered` y `Seat:Sit()` se ejecutan en el servidor; la rotación y el paseo son estado de servidor replicado. Los atributos `Funcional=true` están en las cuatro atracciones.
+
+## 6. Vitrina del zoo sin romper la cocina
+
+[`Vitrina.server.luau`](src/Vitrina.server.luau) conserva la vitrina de la cocina tal cual (20 plazas: 10 comunes, 6 raros, 3 épicos, 1 legendario) y añade una segunda configuración para `Zoo.VitrinaZoo`.
+
+- **VitrinaZoo:** modelo pastel de 3 estantes, vidrio translúcido, luces y letrero **VITRINA ZOO** al fondo de la plaza; `WorldPivot=(-24,0,98.5)`, capacidad **12**.
+- **Distribución zoo:** 6 comunes en el estante inferior, 4 raros en el medio, 1 épico + 1 legendario arriba.
+- **Pruebas reales:** tras recoger los 12 animales, `VitrinaPersonal` mantuvo **20/20 exhibidos e ingreso 200/min**; `VitrinaZoo` mostró **12/12** con los 12 IDs y **146/min**. La captura de la vitrina zoo los muestra a los 12, incluido el oso con corona y el tigre.
+- En la sesión 2 y en el QA de la casa las vitrinas se reconstruyeron desde `owned`; la de cocina permaneció 20/20 y la del zoo 12/12 o 0/12 según el perfil.
+
+## 7. Pruebas: colección, dos sesiones, economía y regresión
+
+### QA aislado y sesión 1
+
+Almacén **`SquishyMiniatura_QA_Zoo_20261230`**: copia del perfil de producción con cocina 20/20, +200/min, coins ajustadas a 5,000 y zoo vacío. `Workspace.AlmacenPrueba` solo existe en Studio y se retiró antes de guardar.
+
+- Inicio: `owned=20` (cocina 20, zoo 0), `rate=200`, DataStore/listo, cocina 12/12 activos sobre 35 puntos, zoo **10/10 activos sobre 20 puntos**, `erroresZoo=0`.
+- **Recogidas reales:** teletransporte de QA del servidor a cada aparición activa; `tocaModelo`, `otorgar`, sonido, contadores y guardado reales. En **41.4 s y 37 intentos** se recogieron las **12 especies** del zoo. Orden registrado:
+  `ovejita_nube@pradera_flores`, `vaca_pastel@nieve_copo`, `patito_limon@nieve_ventisquero`, `foca_azucar@nieve_escultura`, `pez_arcoiris@estanque_nenufar`, `monito_durazno@pradera_pasto`, `tucan_fresa@estanque_orilla`, `tortuguita_matcha@pradera_cerca`, `poni_caramelo@selva_roca`, `zorro_artico@selva_musgo`, **`tigre_mantequilla@selva_musgo [Épico]`**, **`oso_polar_malvavisco@nieve_cumbre [Legendario]`**.
+- Resultado: **owned 32**, cocina 20, zoo 12, **rate 346/min**, stats 148 recogidas / 116 repeticiones (incluye repetidos reales durante la búsqueda). HUD `32 / 32`, etiqueta `COLECCIÓN TOTAL · ZOO 12/12`, rotación combinada.
+- Lectura directa al salir: **v4, coins 7966.8500, cocina 20, zoo 12, stats 148/116, lock vacío**.
+
+### Sesión 2
+
+Nuevo Play sobre el mismo almacén:
+
+- `DataStore/listo/persiste=true`, **owned 32**, cocina **20**, zoo **12**, **rate 346/min**, coins 8207.848 al inicio.
+- HUD: `32 / 32`, `COLECCIÓN TOTAL · ZOO 12/12`, `Cocina 12/12 · Zoo 10/10 · 55 pts · mapas completos`.
+- Vitrinas restauradas: cocina **20/20 (200/min)**, zoo **12/12 (146/min)**.
+- Atracciones operativas de nuevo: carrusel 139.70°/5 vueltas, rueda 132.31°/3 vueltas; Vaca Pastel volvió a responder a E con `Alimentaciones=1` y audio `squash`+`pop`.
+- Lectura final QA: **v4, coins 8875.0810, cocina 20, zoo 12, stats 148/116, lock vacío**.
+- `LogService` Server y Client: historial 1 (solo BattleMon), **0 errores, 0 avisos**.
+
+### Economía: tienda y casa con el nuevo +346/min
+
+La tienda y los precios de la casa no cambiaron. Con la colección completa, los tiempos bajan así:
+
+| Tienda | Precio | Antes a 200/min | **Ahora a 346/min** |
+|---|---:|---:|---:|
+| Pista de raro | 20 | 6.00 s | **3.47 s** |
+| Trampolín mejor | 40 | 12.00 s | **6.94 s** |
+| Acceso zona alta | 80 | 24.00 s | **13.87 s** |
+| **Los tres** | **140** | **42.00 s** | **24.28 s** |
+
+| Mueble de casa | Precio | Antes a 200/min | **Ahora a 346/min** |
+|---|---:|---:|---:|
+| Alfombra Nube | 50 | 15 s | **8.67 s** |
+| Cuadro Squishy Sonriente | 120 | 36 s | **20.81 s** |
+| Planta Suculenta | 260 | 1 min 18 s | **45.09 s** |
+| Lámpara Nube | 520 | 2 min 36 s | **1 min 30.17 s** |
+| Mesita de Té | 900 | 4 min 30 s | **2 min 36.07 s** |
+| Cama Squishy | 1,500 | 7 min 30 s | **4 min 20.12 s** |
+| Estante de Tesoros | 2,400 | 12 min | **6 min 56.18 s** |
+| Butaca Fresa | 4,200 | 21 min | **12 min 8.32 s** |
+| **Los ocho** | **9,950** | **49 min 45 s** | **28 min 45.43 s** |
+
+Los tiempos a tasas tempranas 5/27/60/min no cambian hasta completar el zoo; la tabla completa por mueble con esas tasas sigue en [REPORTE_prueba6.md](REPORTE_prueba6.md).
+
+### Regresión de producción
+
+Sin atributo QA, contra `SquishyMiniatura_Perfiles_v3`:
+
+| Dato | Antes | Después del Play |
 |---|---:|---:|
-| Versión de esquema | 3 | **4** |
-| Owned | 20/20 | **20/20** |
-| Monedas | 4082.5380 | 4344.1520 |
-| Stats recogidas / repeticiones | 99 / 79 | **99 / 79** |
-| Upgrades trampolín / acceso | ambos `true` | **ambos `true`** |
-| Reto | 2026-12-30 Rebote total 5/5, reclamado `false` | **igual** |
-| `casa.muebles` | ausente en v3 | `{}` (0 muebles) |
+| Versión | 4 | **4** |
+| Cocina / zoo | 20 / 0 | **20 / 0** |
+| Owned total | 20 | **20** |
+| Monedas | 4344.1520 | 4655.1990 |
+| Stats | 99/79 | **99/79** |
+| Upgrades | `true,true` | **`true,true`** |
+| Reto | Rebote total 5/5, reclamado `false` | **igual** |
+| Casa | 0 muebles | **0** |
 | Candado final | — | `owner=""`, `expiresAt=0` |
 
-La diferencia de monedas **+261.6140** corresponde exactamente al devengo normal de +200/min durante **78.4842 s** del Play de regresión. No se compró ningún mueble ni se alteró el reto o las mejoras en producción. La migración v3→v4 no perdió campos.
+La diferencia de monedas **+311.0470** es exactamente el devengo normal de +200/min durante **93.3141 s**. No hubo compras, recogidas ni cambios de reto en producción.
 
-- El Play final cargó `almacen=SquishyMiniatura_Perfiles_v3`, `modo=DataStore`, `estado=listo`, `persiste=true`, 20/20, +200/min, casa vacía, **11/11 audios listos**, HUD `CASA · 0/8 · DECORAR`, `SONIDO ON`, `● Guardado: DataStore activo`.
-- Se envió `mueble_fantasma` con precio falso: HUD de mueble desconocido, `rejectCount 0→1`, evento `mueble_rechazado`, sin cambio de perfil.
-- Se intentó comprar de nuevo `trampolin_mejor` ya poseído: HUD «Ya tienes esa mejora permanente.», `rejectCount →2`, evento `compra_rechazada`, sin compra.
-- **Consola final:** `LogService` Server `history=1, errores=0, avisos=0`; Client `history=1, errores=0, avisos=0`. `get_console_output` mostró solo las dos líneas heredadas de BattleMon.
-- El place se guardó en nube como **versión 16**; la copia local [`SquishyMiniatura.rbxl`](SquishyMiniatura.rbxl) se descargó de esa versión y pesa **160,225 bytes**. `MiniCasa.Colocados` queda vacío en el place; los muebles se crean en runtime según el perfil.
+- El Play final cargó `modo=DataStore/listo/persiste=true`, **20/32**, cocina 20/20, zoo 0/12, rate +200/min, casa vacía, vitrina cocina 20/20 (200/min), vitrina zoo 0/12, **11/11 audios listos**, HUD `CASA · 0/8` y `SONIDO ON`.
+- Se disparó una compra rechazada de Trampolín ya poseído: HUD «Ya tienes esa mejora permanente.», `Cuenta_reject 0→1`, evento `compra_rechazada`, sin cambio de perfil.
+- Se cambió al QA de casa `SquishyMiniatura_QA_Casa_20261230`: cargó **8 muebles colocados**, botón `CASA · 8/8 · DECORAR`, cocina 20/20, zoo 0/12, vitrinas 20/20 y 0/12, audio 11/11, 0 errores. La casa y sus constructores siguen funcionando tras añadir el zoo.
+- **Consola final de producción:** Server `history=1, errores=0, avisos=0`; Client `history=1, errores=0, avisos=0`; `get_console_output` solo `[BattleMon] connector listo` (plugin previo).
 
-## 6. Evidencia
+## 8. Evidencia
 
 | Archivo | Contenido |
 |---|---|
-| [01_casa_vacia_interior.jpg](evidencia/prueba6/01_casa_vacia_interior.jpg) | Casa vacía en Play con HUD, DataStore activo y botón `CASA · 0/8 · DECORAR` |
-| [02_catalogo_casa_vacia.jpg](evidencia/prueba6/02_catalogo_casa_vacia.jpg) | Panel modal de la mini casa con los 8 muebles y precios antes de comprar |
-| [03_catalogo_8_de_8_colocados.jpg](evidencia/prueba6/03_catalogo_8_de_8_colocados.jpg) | Catálogo tras las compras: `8 / 8 colocados`, botones `COLOCADO ✓`, mensaje de éxito y monedas descontadas |
-| [04_casa_decorada_sesion2.jpg](evidencia/prueba6/04_casa_decorada_sesion2.jpg) | Interior decorado en la **segunda sesión** con HUD `CASA · 8/8 · DECORAR` |
-| [05_casa_exterior_con_vitrina.jpg](evidencia/prueba6/05_casa_exterior_con_vitrina.jpg) | Exterior de la casa con ventana, puerta abierta, letrero, techo y la vitrina existente integrada al lado |
-| [06_casa_decorada_limpia.jpg](evidencia/prueba6/06_casa_decorada_limpia.jpg) | Interior decorado sin HUD: cama, lámpara, butaca, mesa, cuadro y alfombra |
-| [07_casa_decorada_rincon.jpg](evidencia/prueba6/07_casa_decorada_rincon.jpg) | Vista diagonal con estante, planta, mesita con tacita, butaca, lámpara, cama, cuadro, alfombra y puerta |
-| [verificacion_prueba6.json](evidencia/prueba6/verificacion_prueba6.json) | Catálogo, precios/tiempos, compras, rechazos, persistencia, caminata, regresión, hashes y límites |
+| [01_zoo_entrada_vista_general.jpg](evidencia/prueba7/01_zoo_entrada_vista_general.jpg) | Segunda sesión restaurada: puente, arco ZOO SQUISHY, los cuatro hábitats, atracciones y HUD **32/32, +346/min, Zoo 12/12** |
+| [02_habitats_y_atracciones.jpg](evidencia/prueba7/02_habitats_y_atracciones.jpg) | Vista desde la entrada: arco, carrusel, rueda, estanque y pradera con carteles |
+| [03_habitats_nieve_selva_y_rueda.jpg](evidencia/prueba7/03_habitats_nieve_selva_y_rueda.jpg) | Nieve con iglú/rampa/muñeco, rueda de la fortuna, selva con palmeras y vitrina zoo al fondo |
+| [04_atracciones_panorama.jpg](evidencia/prueba7/04_atracciones_panorama.jpg) | Panorama de atracciones, hábitats, carteles, carrusel y rueda |
+| [05_tortuga_tarta_montada.jpg](evidencia/prueba7/05_tortuga_tarta_montada.jpg) | Personaje sentado sobre Tortuga Tarta durante el paseo, con carrusel/rueda/vitrina visibles y HUD |
+| [06_vaca_pastel_alimentar.jpg](evidencia/prueba7/06_vaca_pastel_alimentar.jpg) | Pradera con letrero ALIMENTA A VACA PASTEL, Vaca Pastel Grande y el personaje interactuando |
+| [07_vitrina_zoo_12_de_12.jpg](evidencia/prueba7/07_vitrina_zoo_12_de_12.jpg) | Vitrina ZOO completa con los 12 animales por rareza y HUD 32/32 +346/min |
+| [08_cumbre_legendario_zoo_32_de_32.jpg](evidencia/prueba7/08_cumbre_legendario_zoo_32_de_32.jpg) | Personaje en la cumbre de hielo tras recoger al legendario; HUD 32/32, Zoo 12/12, +346/min |
+| [verificacion_prueba7.json](evidencia/prueba7/verificacion_prueba7.json) | Catálogo, economía, simulación 10k, cambios de código, QA, producción, hashes y límites |
 
-Código nuevo/modificado: [`src/CasaCatalogo.luau`](src/CasaCatalogo.luau), [`src/CasaMuebles.luau`](src/CasaMuebles.luau), [`tools/build_prueba6_casa.luau`](tools/build_prueba6_casa.luau), [`tools/mcp_stdio_eval.py`](tools/mcp_stdio_eval.py), [`src/Guardado.luau`](src/Guardado.luau), [`src/Coleccion.server.luau`](src/Coleccion.server.luau), [`src/HUD.client.luau`](src/HUD.client.luau), [`src/AudioSquishy.client.luau`](src/AudioSquishy.client.luau) y [`SquishyMiniatura.rbxl`](SquishyMiniatura.rbxl). El reporte de la prueba 5 se conserva como [REPORTE_prueba5.md](REPORTE_prueba5.md).
+Código nuevo: [`ZonasZoo.luau`](src/ZonasZoo.luau), [`ZooAtracciones.server.luau`](src/ZooAtracciones.server.luau), [`build_prueba7_zoo.luau`](tools/build_prueba7_zoo.luau), [`build_prueba7_animales.luau`](tools/build_prueba7_animales.luau). Modificados: [`CatalogoSquishys.luau`](src/CatalogoSquishys.luau), [`Apariciones.luau`](src/Apariciones.luau), [`Coleccion.server.luau`](src/Coleccion.server.luau), [`Vitrina.server.luau`](src/Vitrina.server.luau), [`HUD.client.luau`](src/HUD.client.luau), [`AudioSquishy.client.luau`](src/AudioSquishy.client.luau), [`SquishyMiniatura.rbxl`](SquishyMiniatura.rbxl). El reporte de prueba 6 queda como [REPORTE_prueba6.md](REPORTE_prueba6.md).
 
-## 7. Límites y notas honestas
+## 9. Límites y notas honestas
 
-1. **QA aislado:** las 8 compras se hicieron en almacenes QA con copia del perfil y monedas ajustadas; la casa de producción está vacía. La persistencia y el cobro fueron DataStore real, no una simulación en memoria.
-2. **Botones:** las compras se ejercitaron con `RemoteEvent:FireServer(id)` desde el cliente MCP, el mismo camino que usa `BotonComprar.Activated`; se verificó que los botones del HUD cambian a `COLOCADO ✓` y que el panel abre/cierra con la tecla C. No se hizo un clic físico independiente sobre cada botón.
-3. **Caminata:** se orientó la cámara por fixture y se colocó el personaje en el punto inicial; el cruce del vano con W/S fue movimiento real. No se recorrió manualmente todo el trayecto desde el spawn.
-4. **Evidencia audiovisual:** esta prueba entrega capturas, no un video dedicado de la casa. El set ASMR no cambió; se reutilizaron `buy` y `reject` y se observaron sus contadores/eventos.
-5. **Redondeo de monedas:** el HUD muestra enteros y sigue devengando +200/min, por lo que una diferencia de precio puede verse ±1 moneda; el descuento real ocurre en el perfil del servidor con el precio exacto del catálogo.
-6. **Casa de un jugador:** el mundo sigue siendo de un jugador por servidor para vitrina, casa y pista. El catálogo y los constructores están separados para reutilizarse en zonas futuras.
-7. **Sin editor libre:** los muebles se colocan en posiciones fijas del catálogo; moverlos libremente no entra en esta fase.
-8. **Tiempo:** desde la lectura del concepto hasta el cierre documental, aproximadamente **45–50 minutos** de trabajo activo.
+1. **QA aislado:** la colección completa y las atracciones se probaron en `QA_Zoo`, no en el perfil real. Producción conserva 20/20 cocina y 0/12 zoo. El QA de casa se usó solo para regresión de muebles.
+2. **Recogidas:** se usó teletransporte de QA del servidor entre apariciones; el motor de sorteo, colisión, `otorgar`, guardado, vitrina y sonido fueron reales. No se recorrió el parque a pie en cada recogida.
+3. **Atracciones:** carrusel y rueda tienen giro automático de servidor, sin control de velocidad del jugador ni cabinas que se mantengan verticales por separado. Tortuga Tarta y Vaca Pastel se probaron con **E real** por MCP; el teletransporte solo acercó al personaje al prompt.
+4. **Evidencia:** son capturas y métricas/atributos/historiales reales; no se grabó video dedicado del zoo.
+5. **Gráficos:** todas las plantillas y hábitats son primitivas propias; no se importaron modelos ni assets con copyright. Se usaron texturas internas de partículas de Roblox (`rbxasset://textures/particles/sparkles_main.dds`) ya presentes en el proyecto.
+6. **No implementado todavía:** rachas/login, eventos por horas, intercambio, canción y multijugador competitivo. Quedan como fases posteriores del concepto; no se afirma que existan.
+7. **Tiempo activo:** aproximadamente **50 minutos** desde la relectura del concepto hasta el cierre documental.
 
-La experiencia sigue **PRIVATE**. No se añadió canción, no se tocaron Robux ni intercambio y no se publicó nada. Dani puede indicar el siguiente ajuste o fase.
+La experiencia sigue **PRIVATE**. No se añadieron Robux, intercambio, canción ni audios; no se publicó nada. Dani puede revisar el zoo y dar la siguiente indicación.

@@ -1,5 +1,5 @@
 -- Apariciones — motor reutilizable de aparición rotativa.
--- La zona, sus puntos, pesos por rareza, demoras y bonos vienen de ZonasCocina.
+-- La zona, sus puntos, pesos por rareza, demoras y bonos se inyectan como datos.
 -- El cliente no conoce ni decide la selección; este módulo vive solo en servidor.
 
 local ServerStorage = game:GetService("ServerStorage")
@@ -41,10 +41,11 @@ function Apariciones.nuevo(opciones)
 	opciones = opciones or {}
 	local self = setmetatable({}, Apariciones)
 	self.zonaId = opciones.zonaId or "cocina"
-	self.zona = assert(ZonasCocina.ObtenerZona(self.zonaId), "Zona desconocida: " .. tostring(self.zonaId))
+	self.zona = assert(opciones.zona or ZonasCocina.ObtenerZona(self.zonaId), "Zona desconocida: " .. tostring(self.zonaId))
+	self.catalogo = opciones.catalogo or Catalogo
 	self.rng = Random.new(opciones.semilla or (os.time() * 131 + math.floor(os.clock() * 100000)))
 	self.folder = opciones.folder or workspace:WaitForChild("SquishyMiniatura"):WaitForChild("Coleccionables")
-	self.plantillas = ServerStorage:WaitForChild("SquishyMiniaturaPlantillas")
+	self.plantillas = opciones.plantillas or ServerStorage:WaitForChild("SquishyMiniaturaPlantillas")
 	self.celdas = {}
 	self.activosPorId = {}
 	self.activosPorPunto = {}
@@ -56,7 +57,8 @@ function Apariciones.nuevo(opciones)
 	for _, child in ipairs(self.folder:GetChildren()) do
 		child:Destroy()
 	end
-	for slotId = 1, ZonasCocina.CeldasActivas do
+	local celdasActivas = opciones.celdasActivas or self.zona.celdasActivas or ZonasCocina.CeldasActivas
+	for slotId = 1, celdasActivas do
 		self.celdas[slotId] = { slotId = slotId, entry = nil, respawnAt = nil }
 	end
 	return self
@@ -68,7 +70,8 @@ local function candidatosParaRareza(self, rareza)
 		return {}
 	end
 	local candidatos = {}
-	for _, item in ipairs(Catalogo.Lista) do
+	local listaZona = (self.catalogo.PorZona and self.catalogo.PorZona[self.zonaId]) or self.catalogo.Lista
+	for _, item in ipairs(listaZona) do
 		if item.zona == self.zonaId and item.rareza == rareza and not self.activosPorId[item.id] then
 			local ultimo = self.ultimoPuntoPorItem[item.id]
 			local puntos = {}
@@ -88,7 +91,7 @@ end
 
 function Apariciones:elegirSiguiente()
 	local disponibles = {}
-	for _, rareza in ipairs(Catalogo.OrdenRarezas) do
+	for _, rareza in ipairs(self.catalogo.OrdenRarezas) do
 		local candidatos = candidatosParaRareza(self, rareza)
 		if #candidatos > 0 then
 			table.insert(disponibles, { rareza = rareza, candidatos = candidatos, peso = self.zona.rarezas[rareza].peso })

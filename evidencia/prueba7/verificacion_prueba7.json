@@ -1,0 +1,834 @@
+{
+  "prueba": 7,
+  "proyecto": "MiniVerseSquishy",
+  "fecha_local": "2026-12-30",
+  "zona_horaria": "America/Mexico_City",
+  "base_commit": "ca7977d",
+  "rama": "prueba-7-zoo",
+  "concepto": {
+    "archivo": "roblox-squishy-miniatura-concepto.md",
+    "commit": "90f156a",
+    "lineas": 97,
+    "leido_completo": true,
+    "reglas_10_leidas": true
+  },
+  "publicado_nuevamente": false,
+  "experiencia_sigue_privada": true,
+  "universe_id": 10797046397,
+  "root_place_id": 134002430007901,
+  "place": {
+    "version_nube_guardada": 21,
+    "rbxl_local_bytes": 182471,
+    "rbxl_local_sha256": "0981d7520d4b5427569f666a6ecde16d203b22ad0dedd1cdf79e407685997bb2",
+    "nota": "Copia local descargada de la version 21 en nube. Los coleccionables/exhibidos runtime quedan fuera del place en Edit."
+  },
+  "zona_zoo": {
+    "id": "zoo",
+    "nombre": "Zoo Squishy",
+    "conexion": "Puente pastel de 10 studs desde el borde de la cocina en x=-24,z=24 hacia la plataforma del zoo en z=34, con arco ZOO SQUISHY y barandales.",
+    "plataforma": {
+      "centro": [
+        -24,
+        -0.5,
+        68
+      ],
+      "tamano": [
+        80,
+        1,
+        68
+      ],
+      "top_y": 0.0
+    },
+    "partes_totales_edit": 407,
+    "habitats": [
+      {
+        "id": "pradera",
+        "nombre": "PRADERA",
+        "centro": [
+          -50,
+          0.08,
+          49
+        ],
+        "tamano": [
+          24,
+          0.16,
+          22
+        ],
+        "decoracion": "Pasto menta, cerca de madera pastel con entrada, dos árboles frutales pastel, flores, pacas de heno y cartel."
+      },
+      {
+        "id": "estanque",
+        "nombre": "ESTANQUE",
+        "centro": [
+          2,
+          0.08,
+          49
+        ],
+        "tamano": [
+          24,
+          0.16,
+          22
+        ],
+        "decoracion": "Agua celeste semitransparente, borde arena, nenúfares con flores, juncos, muelle, barca con vela y cartel."
+      },
+      {
+        "id": "selva",
+        "nombre": "SELVA SUAVE",
+        "centro": [
+          -50,
+          0.08,
+          83
+        ],
+        "tamano": [
+          24,
+          0.16,
+          26
+        ],
+        "decoracion": "Suelo verde selva, cuatro palmeras pastel, arbustos y flores; cartel."
+      },
+      {
+        "id": "nieve",
+        "nombre": "NIEVE",
+        "centro": [
+          2,
+          0.1,
+          83
+        ],
+        "tamano": [
+          24,
+          0.2,
+          26
+        ],
+        "decoracion": "Nieve pastel, iglú con túnel, muñeco de nieve, montículos, cristales de hielo, rampa helada y cumbre; cartel."
+      }
+    ],
+    "puntos_aparicion": {
+      "total": 20,
+      "por_categoria": {
+        "pradera": 5,
+        "estanque": 5,
+        "selva": 5,
+        "nieve": 4,
+        "cumbre": 1
+      },
+      "celdas_activas": 10,
+      "cumbre_legendaria": [
+        "nieve_cumbre",
+        2.0,
+        8.0,
+        89.5
+      ]
+    },
+    "vitrina_zoo": {
+      "modelo": "Workspace.SquishyMiniatura.Zoo.VitrinaZoo",
+      "pivote": [
+        -24,
+        0,
+        98.5
+      ],
+      "capacidad": 12,
+      "estantes": 3,
+      "distribucion": "6 comunes abajo, 4 raros medio, 1 épico + 1 legendario arriba",
+      "cartel": "VITRINA ZOO"
+    },
+    "atracciones": {
+      "carrusel": {
+        "modelo": "Carrusel",
+        "tipo": "Giro automático sobre Y a 24 grados/s",
+        "partes": 30,
+        "atributos": [
+          "Angulo",
+          "Vueltas",
+          "Funcional"
+        ]
+      },
+      "rueda": {
+        "modelo": "RuedaFortuna",
+        "tipo": "Giro automático sobre Z a 15 grados/s con 8 cabinas pastel",
+        "partes": 41,
+        "atributos": [
+          "Angulo",
+          "Vueltas",
+          "Funcional"
+        ]
+      },
+      "tortuga": {
+        "modelo": "TortugaTarta",
+        "tipo": "Animal grande montable con Seat y ProximityPrompt E; patrulla órbita elíptica 6.8x4.4 a 0.30 rad/s solo con jinete; salto desmonta",
+        "partes": 15,
+        "atributos": [
+          "Jinete",
+          "Vueltas",
+          "Angulo",
+          "Funcional"
+        ]
+      },
+      "alimentacion": {
+        "modelo": "VacaPastelGrande",
+        "tipo": "Animal grande con ProximityPrompt E para alimentar; ScaleTo 0.88 y rebote, corazones y sonido squash/pop; cooldown 1.5 s",
+        "partes": 20,
+        "atributos": [
+          "Alimentaciones",
+          "UltimoAlimentador",
+          "Funcional"
+        ]
+      }
+    }
+  },
+  "catalogo_zoo": {
+    "total": 12,
+    "ingreso_maximo_zoo_por_minuto": 146,
+    "ingreso_cocina_por_minuto": 200,
+    "ingreso_maximo_total_por_minuto": 346,
+    "incremento_vs_cocina": 1.73,
+    "totales_por_rareza": {
+      "Comun": {
+        "cantidad": 6,
+        "ingreso_por_minuto": 1,
+        "subtotal": 6
+      },
+      "Raro": {
+        "cantidad": 4,
+        "ingreso_por_minuto": 5,
+        "subtotal": 20
+      },
+      "Epico": {
+        "cantidad": 1,
+        "ingreso_por_minuto": 20,
+        "subtotal": 20
+      },
+      "Legendario": {
+        "cantidad": 1,
+        "ingreso_por_minuto": 100,
+        "subtotal": 100
+      }
+    },
+    "animales": [
+      {
+        "id": "vaca_pastel",
+        "nombre": "Vaca Pastel",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "habitat": "pradera",
+        "arquetipo": "Vaca",
+        "posicion_base": [
+          -55,
+          3.4,
+          46
+        ],
+        "visual": "rosa/crema, manchas lavanda y menta, cascabel dorado"
+      },
+      {
+        "id": "ovejita_nube",
+        "nombre": "Ovejita Nube",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "habitat": "pradera",
+        "arquetipo": "Oveja",
+        "posicion_base": [
+          -46,
+          3.4,
+          42
+        ],
+        "visual": "lana de nube blanca-lavanda, carita lavanda y orejitas"
+      },
+      {
+        "id": "poni_caramelo",
+        "nombre": "Poni Caramelo",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "habitat": "pradera",
+        "arquetipo": "Poni",
+        "posicion_base": [
+          -43,
+          3.4,
+          56
+        ],
+        "visual": "cuerpo caramelo, crin lavanda y cuatro patas"
+      },
+      {
+        "id": "patito_limon",
+        "nombre": "Patito Limón",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "habitat": "estanque",
+        "arquetipo": "Patito",
+        "posicion_base": [
+          -5,
+          3.4,
+          43
+        ],
+        "visual": "cuerpo limón, pico y patitas durazno, copete crema"
+      },
+      {
+        "id": "tortuguita_matcha",
+        "nombre": "Tortuguita Matcha",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "habitat": "estanque",
+        "arquetipo": "Tortuga",
+        "posicion_base": [
+          7,
+          3.4,
+          44
+        ],
+        "visual": "caparazón menta con manchas, panza crema y patitas"
+      },
+      {
+        "id": "pez_arcoiris",
+        "nombre": "Pez Arcoíris",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "habitat": "estanque",
+        "arquetipo": "Pez",
+        "posicion_base": [
+          1,
+          3.4,
+          55
+        ],
+        "visual": "cuerpo azul, aletas rosa/durazno y escamas pastel"
+      },
+      {
+        "id": "monito_durazno",
+        "nombre": "Monito Durazno",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "habitat": "selva",
+        "arquetipo": "Monito",
+        "posicion_base": [
+          -56,
+          3.4,
+          76
+        ],
+        "visual": "cuerpo durazno, orejotas rosa, carita crema y cola rizada"
+      },
+      {
+        "id": "tucan_fresa",
+        "nombre": "Tucán Fresa",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "habitat": "selva",
+        "arquetipo": "Tucan",
+        "posicion_base": [
+          -45,
+          3.4,
+          74
+        ],
+        "visual": "cuerpo fresa, pico grande durazno, alas ciruela y cola pastel"
+      },
+      {
+        "id": "tigre_mantequilla",
+        "nombre": "Tigre Mantequilla",
+        "rareza": "Epico",
+        "ingreso_por_minuto": 20,
+        "habitat": "selva",
+        "arquetipo": "Tigre",
+        "posicion_base": [
+          -42,
+          3.4,
+          84
+        ],
+        "visual": "cuerpo mantequilla con rayas ciruela, hocico crema, aura y partículas"
+      },
+      {
+        "id": "foca_azucar",
+        "nombre": "Foca Azúcar",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "habitat": "nieve",
+        "arquetipo": "Foca",
+        "posicion_base": [
+          -5,
+          3.4,
+          76
+        ],
+        "visual": "cuerpo blanco azulado, aletas, bigotes y copito"
+      },
+      {
+        "id": "zorro_artico",
+        "nombre": "Zorro Ártico",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "habitat": "nieve",
+        "arquetipo": "Zorro",
+        "posicion_base": [
+          9,
+          3.4,
+          88
+        ],
+        "visual": "pelaje hielo, hocico alargado, orejas altas y cola en capas"
+      },
+      {
+        "id": "oso_polar_malvavisco",
+        "nombre": "Oso Polar Malvavisco",
+        "rareza": "Legendario",
+        "ingreso_por_minuto": 100,
+        "habitat": "cumbre",
+        "arquetipo": "OsoPolar",
+        "posicion_base": [
+          2,
+          8.0,
+          89.5
+        ],
+        "visual": "cuerpo blanco azulado, corona dorada, aura legendaria y dos emisores de partículas"
+      }
+    ],
+    "catalogo_compartido": "CatalogoSquishys.Todas=32; Lista=cocina20 intacta para compatibilidad; ZooLista=12; PorZona.cocina/zoo; TotalesRarezaPorZona.",
+    "tarifas": "Se reutilizan exactamente las tarifas del catálogo de cocina: común1, raro5, épico20, legendario100 monedas/min."
+  },
+  "nueva_economia": {
+    "ingreso_maximo_total": 346,
+    "tienda_nuevos_tiempos": {
+      "Pista de raro": {
+        "precio": 20,
+        "s_346_por_min": 3.468208,
+        "s_200_por_min": 6.0
+      },
+      "Trampolín mejor": {
+        "precio": 40,
+        "s_346_por_min": 6.936416,
+        "s_200_por_min": 12.0
+      },
+      "Acceso zona alta": {
+        "precio": 80,
+        "s_346_por_min": 13.872832,
+        "s_200_por_min": 24.0
+      },
+      "Los tres": {
+        "precio": 140,
+        "s_346_por_min": 24.277457,
+        "s_200_por_min": 42.0
+      }
+    },
+    "casa_nuevos_tiempos": {
+      "Alfombra Nube": {
+        "precio": 50,
+        "s_346_por_min": 8.67052,
+        "min_346_por_min": 0.1445
+      },
+      "Cuadro Squishy Sonriente": {
+        "precio": 120,
+        "s_346_por_min": 20.809249,
+        "min_346_por_min": 0.3468
+      },
+      "Planta Suculenta": {
+        "precio": 260,
+        "s_346_por_min": 45.086705,
+        "min_346_por_min": 0.7514
+      },
+      "Lámpara Nube": {
+        "precio": 520,
+        "s_346_por_min": 90.17341,
+        "min_346_por_min": 1.5029
+      },
+      "Mesita de Té": {
+        "precio": 900,
+        "s_346_por_min": 156.069364,
+        "min_346_por_min": 2.6012
+      },
+      "Cama Squishy": {
+        "precio": 1500,
+        "s_346_por_min": 260.115607,
+        "min_346_por_min": 4.3353
+      },
+      "Estante de Tesoros": {
+        "precio": 2400,
+        "s_346_por_min": 416.184971,
+        "min_346_por_min": 6.9364
+      },
+      "Butaca Fresa": {
+        "precio": 4200,
+        "s_346_por_min": 728.323699,
+        "min_346_por_min": 12.1387
+      },
+      "Los ocho": {
+        "precio": 9950,
+        "s_346_por_min": 1725.433526,
+        "min_346_por_min": 28.7572
+      }
+    },
+    "nota": "A 346/min con la colección completa (cocina 200 + zoo 146)."
+  },
+  "aparicion_rotativa_zoo": {
+    "motor": "Mismo Apariciones.luau de la prueba 3; instancia nueva con zona=dato ZonasZoo, catalogo=CatalogoSquishys, carpeta=Zoo.Coleccionables y plantillas=ZooPlantillas.",
+    "pesos_rareza": {
+      "Comun": 60,
+      "Raro": 27,
+      "Epico": 10,
+      "Legendario": 3
+    },
+    "demora_reaparicion_s": {
+      "Comun": 8,
+      "Raro": 15,
+      "Epico": 25,
+      "Legendario": 45
+    },
+    "bonus_repeticion": {
+      "Comun": 2,
+      "Raro": 8,
+      "Epico": 30,
+      "Legendario": 150
+    },
+    "pesos_habitat": {
+      "Comun": {
+        "pradera": 30,
+        "estanque": 25,
+        "selva": 25,
+        "nieve": 20
+      },
+      "Raro": {
+        "pradera": 15,
+        "estanque": 25,
+        "selva": 30,
+        "nieve": 30
+      },
+      "Epico": {
+        "selva": 100
+      },
+      "Legendario": {
+        "cumbre": 100
+      }
+    },
+    "regla_legendario": "Solo existe un punto de categoría cumbre (nieve_cumbre); pesosZona Legendario = {cumbre=100}.",
+    "simulacion_motor_real": {
+      "semilla": 20261230,
+      "elecciones": 10000,
+      "Comun": {
+        "total": 5964,
+        "pct": 59.64,
+        "por_item": {
+          "foca_azucar": 988,
+          "monito_durazno": 963,
+          "ovejita_nube": 1044,
+          "patito_limon": 1017,
+          "tortuguita_matcha": 979,
+          "vaca_pastel": 973
+        }
+      },
+      "Raro": {
+        "total": 2736,
+        "pct": 27.36,
+        "por_item": {
+          "pez_arcoiris": 683,
+          "poni_caramelo": 729,
+          "tucan_fresa": 640,
+          "zorro_artico": 684
+        }
+      },
+      "Epico": {
+        "total": 996,
+        "pct": 9.96,
+        "tigre_mantequilla": 996,
+        "puntos": {
+          "selva_flor": 194,
+          "selva_hojas": 234,
+          "selva_liana": 181,
+          "selva_musgo": 194,
+          "selva_roca": 193
+        }
+      },
+      "Legendario": {
+        "total": 304,
+        "pct": 3.04,
+        "oso_polar_malvavisco": 304,
+        "puntos": {
+          "nieve_cumbre": 304
+        }
+      }
+    },
+    "errores_runtime_zoo": 0,
+    "activos_iniciales": 10,
+    "puntos": 20,
+    "creados_iniciales_zoo": 10
+  },
+  "regla1_auditoria": {
+    "hallazgo": "No se reescribieron coleccion, aparicion, tienda ni guardado. Apariciones ya filtraba por item.zona y recibia puntos/reglas de datos; se le inyectaron opciones. El zoo se añadió como segundo motor y catalogo de datos.",
+    "sin_cambios": [
+      "Guardado.luau (0 lineas; sigue v4, misma clave User_<UserId>, misma lista blanca ahora con32 IDs)",
+      "TiendaCatalogo.luau (0; precios y compras existentes reutilizados)",
+      "RetosDiarios.luau (0)",
+      "CasaCatalogo.luau (0)",
+      "CasaMuebles.luau (0)",
+      "SonidosCatalogo.luau (0; 11 audios existentes)",
+      "SquishyPlatform.server.luau (0)"
+    ],
+    "tocados": {
+      "Apariciones.luau": {
+        "add": 9,
+        "del": 6,
+        "cambio": "Acepta opciones.zona, opciones.catalogo, opciones.plantillas y celdas por zona; lista de candidatos desde catalogo.PorZona[zonaId]. Algoritmo de sorteo, respawn, animacion e historial intacto."
+      },
+      "CatalogoSquishys.luau": {
+        "add": 42,
+        "del": 9,
+        "cambio": "Datos: PorZona/Todas/ZooLista/TotalesRarezaPorZona, parametro zona opcional en agregar, 12 registros nuevos. Lista de cocina20 intacta."
+      },
+      "Coleccion.server.luau": {
+        "add": 118,
+        "del": 20,
+        "cambio": "Segundo motorZoo del mismo Apariciones; bucles sobre motores para animar/contacto/respawn; estado y debug de zoo; segunda pista combina zonas. procesarCompra, casa, retos y guardado no se reescriben."
+      },
+      "HUD.client.luau": {
+        "add": 23,
+        "del": 19,
+        "cambio": "Contador global32, etiqueta ZOO x/12, panel pendientes cocina, rotacion combinada de ambas zonas. Panel de casa/tienda y botones existentes se conservan."
+      },
+      "Vitrina.server.luau": {
+        "add": 102,
+        "del": 60,
+        "cambio": "Dos configuraciones de datos con el mismo crearExhibido: cocina20 plazas y zoo12; se conserva layout de cocina y se añade posicionXZoo."
+      },
+      "AudioSquishy.client.luau": {
+        "add": 10,
+        "del": 0,
+        "cambio": "Escucha SonidoZoo y reutiliza squash/pop existentes para alimentar."
+      }
+    },
+    "nuevos": [
+      "ZonasZoo.luau (datos de zona/puntos/pesos)",
+      "ZooAtracciones.server.luau (movimiento e interacción de atracciones)",
+      "tools/build_prueba7_zoo.luau",
+      "tools/build_prueba7_animales.luau"
+    ],
+    "git_diff_numstat": {
+      "src/Apariciones.luau": "9/6",
+      "src/AudioSquishy.client.luau": "10/0",
+      "src/CatalogoSquishys.luau": "42/9",
+      "src/Coleccion.server.luau": "118/20",
+      "src/HUD.client.luau": "23/19",
+      "src/Vitrina.server.luau": "102/60"
+    }
+  },
+  "pruebas_qa": {
+    "almacen": "SquishyMiniatura_QA_Zoo_20261230",
+    "perfil_sembrado": "Copia del perfil de producción v4 con cocina20/20, +200/min y coins ajustadas a5000; casa vacía; zoo vacío.",
+    "sesion_1": {
+      "inicio": {
+        "ownedCocina": 20,
+        "ownedZoo": 0,
+        "rate": 200,
+        "activosCocina": 12,
+        "activosZoo": 10,
+        "puntosCocina": 35,
+        "puntosZoo": 20,
+        "erroresZoo": 0,
+        "modo": "DataStore",
+        "estado": "listo"
+      },
+      "atracciones": {
+        "carrusel_en_muestra": "angulo 88.08°, vueltas 4",
+        "rueda_en_muestra": "angulo 235.05°, vueltas 2",
+        "nota": "Ambas actualizan atributos en Heartbeat y giran de forma continua."
+      },
+      "tortuga": {
+        "prompt": "E real mantenido con MCP",
+        "resultado": "ocupante=true, Jinete=Daniel_CB096, Humanoid.Sit=true, SeatPart=Asiento",
+        "movimiento": "de posicion inicial (-24,2.15,84) a (-25.91,2.15,80.94) tras ~1.2 s; tras ~24 s vueltas=2 en (-24.01,2.15,83.74) con HRP (-24.03,5.64,83.54)",
+        "desmontaje": "Space => ocupante=false, Jinete=\"\", SeatPart=nil, Sit=false"
+      },
+      "alimentacion": {
+        "prompt": "E real mantenido 350 ms frente a Vaca Pastel",
+        "resultado": "Alimentaciones 0->1, UltimoAlimentador=Daniel_CB096, ScaleTo0.88 y regreso1.0, corazones activados durante animacion",
+        "sonido": "Cuenta_squash=1, Cuenta_pop=1, ultimoEvento=zoo_soltar (sonidos existentes)"
+      },
+      "recogidas_reales": {
+        "metodo": "Teletransporte de QA del servidor a cada aparicion activa; colision/tocaModelo/otorgar/aviso/guardado reales del servidor.",
+        "resultado": "12/12 zoo recogidos en 41.4 s, 37 intentos; incluye tigre_mantequilla@selva_musgo [Epico] y oso_polar_malvavisco@nieve_cumbre [Legendario].",
+        "orden_registrado": [
+          "ovejita_nube@pradera_flores",
+          "vaca_pastel@nieve_copo",
+          "patito_limon@nieve_ventisquero",
+          "foca_azucar@nieve_escultura",
+          "pez_arcoiris@estanque_nenufar",
+          "monito_durazno@pradera_pasto",
+          "tucan_fresa@estanque_orilla",
+          "tortuguita_matcha@pradera_cerca",
+          "poni_caramelo@selva_roca",
+          "zorro_artico@selva_musgo",
+          "tigre_mantequilla@selva_musgo",
+          "oso_polar_malvavisco@nieve_cumbre"
+        ],
+        "resultado_final": "ownedTotal=32, cocina20, zoo12, rate346/min, stats148/116 por recogidas y repeticiones reales."
+      },
+      "vitrinas_al_final": {
+        "cocina": "20/20 exhibidos, ingreso200/min",
+        "zoo": "12/12 exhibidos, ingreso146/min, lista completa de los12 animales"
+      },
+      "guardado_al_salir_lectura_directa": {
+        "version": 4,
+        "coins": 7966.85,
+        "ownedCocina": 20,
+        "ownedZoo": 12,
+        "stats": "148/116",
+        "casa": 0,
+        "lock_owner": "",
+        "lock_expiresAt": 0
+      }
+    },
+    "sesion_2": {
+      "carga": {
+        "ownedTotal": 32,
+        "cocina": 20,
+        "zoo": 12,
+        "rate": 346,
+        "coins": 8207.848,
+        "modo": "DataStore",
+        "estado": "listo",
+        "persiste": true,
+        "vitrinaCocina": "20/20 ingreso200",
+        "vitrinaZoo": "12/12 ingreso146",
+        "HUD": "32 / 32 · COLECCIÓN TOTAL · ZOO 12/12 · Cocina 12/12 · Zoo 10/10 · 55 pts"
+      },
+      "atracciones": {
+        "carrusel": "angulo139.70°, vueltas5",
+        "rueda": "angulo132.31°, vueltas3",
+        "alimentacion": "E real => Alimentaciones=1, audio Cuenta_squash1/Cuenta_pop1"
+      },
+      "guardado_final_lectura_directa": {
+        "version": 4,
+        "coins": 8875.081,
+        "ownedCocina": 20,
+        "ownedZoo": 12,
+        "stats": "148/116",
+        "lock_owner": "",
+        "lock_expiresAt": 0
+      },
+      "conclusion": "La colección exclusiva del zoo persistió entre dos sesiones reales y las vitrinas se reconstruyeron desde el perfil."
+    },
+    "errores_consola_qa": {
+      "servidor": 0,
+      "cliente": 0,
+      "avisos": 0,
+      "get_console_output": [
+        "[BattleMon] connector listo",
+        "[BattleMon] connector listo"
+      ]
+    }
+  },
+  "regresion_produccion": {
+    "sin_atributo_qa": true,
+    "almacen": "SquishyMiniatura_Perfiles_v3",
+    "antes": {
+      "version": 4,
+      "coins": 4344.152,
+      "ownedCocina": 20,
+      "ownedZoo": 0,
+      "stats": "99/79",
+      "upgrades": "true,true",
+      "casaMuebles": 0
+    },
+    "play_final": {
+      "modo": "DataStore",
+      "estado": "listo",
+      "persiste": true,
+      "owned": 20,
+      "cocina": 20,
+      "zoo": 0,
+      "rate": 200,
+      "HUD": "20 / 32 · ZOO 0/12 · Cocina 12/12 · Zoo 10/10 · 55 pts",
+      "vitrinaCocina": "20/20 ingreso200",
+      "vitrinaZoo": "0/12 ingreso0",
+      "audioReady": "11/11",
+      "botonSonido": "SONIDO ON"
+    },
+    "shop_y_sonido": {
+      "prueba": "Comprar trampolin_mejor ya poseído",
+      "HUD": "Ya tienes esa mejora permanente.",
+      "audio": "Cuenta_reject 0->1, ultimoEvento=compra_rechazada, reproducción real"
+    },
+    "despues_lectura_directa": {
+      "version": 4,
+      "coins": 4655.199,
+      "ownedCocina": 20,
+      "ownedZoo": 0,
+      "stats": "99/79",
+      "upgrades": "true,true",
+      "daily": "2026-12-30/rebote_total 5/5 reclamado=false",
+      "casaMuebles": 0,
+      "lock_owner": "",
+      "lock_expiresAt": 0
+    },
+    "interpretacion": "owned, stats, upgrades, reto y casa intactos. coins +311.0470 = devengo de200/min durante93.3141 s del Play de regresión. Sin cambios de esquema.",
+    "regresion_casa_qa": {
+      "almacen": "SquishyMiniatura_QA_Casa_20261230",
+      "resultado": "owned20, cocina20, zoo0, rate200, casaColocados=8, botonCasa=CASA · 8/8 · DECORAR, vitrinaCocina20/20, vitrinaZoo0/12, audio11/11, HUD20/32, errores0"
+    }
+  },
+  "consola_final_produccion": {
+    "LogService_servidor": {
+      "history": 1,
+      "errores": 0,
+      "avisos": 0
+    },
+    "LogService_cliente": {
+      "history": 1,
+      "errores": 0,
+      "avisos": 0
+    },
+    "get_console_output": [
+      "[BattleMon] connector listo",
+      "[BattleMon] connector listo"
+    ]
+  },
+  "evidencia": [
+    {
+      "archivo": "01_zoo_entrada_vista_general.jpg",
+      "bytes": 282202,
+      "sha256": "fa9bda80073be21bb27b2523cb91b703c37c2a3ca5dab4b65999acc926e0e08d"
+    },
+    {
+      "archivo": "02_habitats_y_atracciones.jpg",
+      "bytes": 182303,
+      "sha256": "441517ca17670f98c68538c1f58ea495bf3d6a8040a6da25d837c3bc31b849b3"
+    },
+    {
+      "archivo": "03_habitats_nieve_selva_y_rueda.jpg",
+      "bytes": 182220,
+      "sha256": "d28fa22e1865758f9d493603640214dbc7d419d010dd33959e98418aa6f45338"
+    },
+    {
+      "archivo": "04_atracciones_panorama.jpg",
+      "bytes": 177188,
+      "sha256": "0c37b70bcadcd291a211e981bfab666fd2f77eaf9d706d889006597b2aaef95e"
+    },
+    {
+      "archivo": "05_tortuga_tarta_montada.jpg",
+      "bytes": 250438,
+      "sha256": "94c5e965fb5570052c33176f3527f2ef86f3ef0542edbdbaabfffcbc60417f23"
+    },
+    {
+      "archivo": "06_vaca_pastel_alimentar.jpg",
+      "bytes": 265641,
+      "sha256": "ee8e33bc246f6aaeb99aeafa6675d95b3ad89aa24d6f902281065ea8b19a1ad3"
+    },
+    {
+      "archivo": "07_vitrina_zoo_12_de_12.jpg",
+      "bytes": 221484,
+      "sha256": "fd15aa0d162b5f495c604839f5de77b9fa63028d8601c8e2e08002b4dd2b7f88"
+    },
+    {
+      "archivo": "08_cumbre_legendario_zoo_32_de_32.jpg",
+      "bytes": 192237,
+      "sha256": "3acea07e31c3b8e7998915649eafc67d45101eae44cf05eed729b9b0ba642c34"
+    }
+  ],
+  "limites": [
+    "La colección zoo se ejercitó en almacén QA aislado con copia del perfil real; producción permaneció con zoo0/12 y cocina20/20.",
+    "Las recogidas se hicieron con teletransporte de QA del servidor a apariciones activas; la detección, sorteo, otorgar, guardado y vitrina fueron los reales. No se recorrió manualmente todo el parque.",
+    "El legendario y el épico aparecieron y se recogieron en runtime real durante el bucle de recogidas (oso@nieve_cumbre, tigre@selva_musgo). La simulación de10000 sorteos refuerza la regla de punto único.",
+    "Carrusel y rueda giran automáticamente por servidor; no tienen controles de velocidad ni cabinas niveladas independientes. Tortuga montable y alimentar vaca usan ProximityPrompt E real; el teletransporte de posicionamiento de QA solo acercó al personaje.",
+    "No hay video dedicado; la evidencia son capturas, métricas de atributos, historial de recogidas, estado DataStore y consola.",
+    "El sello de sonido ASMR no cambió; alimentar vaca reutiliza squash/pop existentes.",
+    "La colección total pasó a32 (20 cocina+12 zoo); los contadores de cocina siguen20/20. Faltan por diseñar rachas/login, intercambio y eventos por horas; no entran en esta prueba."
+  ],
+  "tiempo_activo_aprox_min": 50,
+  "hashes_codigo": {
+    "CatalogoSquishys.luau": "0d139f93b72e7c221344093ca0b9c636578970263bb3409db7e2a186a42c886b",
+    "ZonasZoo.luau": "98e991ae52cb24440a654be2e5bd9842568cd239af7b2b356e6591f2d84e1d48",
+    "Apariciones.luau": "a39717edc51471c69b6eb706f0aef7fe580adfdfd248f3c3c278e9e164d3bc3f",
+    "Coleccion.server.luau": "4234819a4443fd1b094092d310a001dc6cbbeb047dcae34a8f51837a9e03ad9b",
+    "Vitrina.server.luau": "fb9d5a6bd4310cff8c1caf18f22bfd31aa417a71270fa09bf701d8420e598d37",
+    "HUD.client.luau": "fea53319e43c5aa3636be320bb775f5524849ba2270ec1e7a28d8ad665b22258",
+    "ZooAtracciones.server.luau": "8f434d85b95c7f928b0b470b52fd91ef05af9cd1d7227ce72b6db0beb81a0989"
+  }
+}

@@ -30,9 +30,18 @@ Catalogo.Rarezas = {
 }
 
 Catalogo.OrdenRarezas = { "Comun", "Raro", "Epico", "Legendario" }
-Catalogo.Total = 20
-Catalogo.Lista = {}
+Catalogo.Total = 20 -- compatibilidad: total de la cocina
+Catalogo.TotalZoo = 12
+Catalogo.TotalGlobal = 32
+Catalogo.Lista = {} -- cocina (compatibilidad con sistemas existentes)
 Catalogo.PorId = {}
+Catalogo.Todas = {}
+Catalogo.PorZona = { cocina = Catalogo.Lista, zoo = {} }
+Catalogo.ZooLista = Catalogo.PorZona.zoo
+Catalogo.TotalesRarezaPorZona = {
+	cocina = { Comun = 10, Raro = 6, Epico = 3, Legendario = 1 },
+	zoo = { Comun = 6, Raro = 4, Epico = 1, Legendario = 1 },
+}
 
 local function agregar(
 	id: string,
@@ -43,22 +52,24 @@ local function agregar(
 	primario: Color3,
 	secundario: Color3,
 	acento: Color3,
-	posicion: Vector3
+	posicion: Vector3,
+	zona: string?
 )
 	local item: ItemCatalogo = {
 		id = id,
 		nombre = nombre,
 		rareza = rareza,
-		zona = "cocina",
+		zona = zona or "cocina",
 		arquetipo = arquetipo,
 		ubicacion = ubicacion,
 		primario = primario,
 		secundario = secundario,
 		acento = acento,
 		posicion = posicion,
-		orden = #Catalogo.Lista + 1,
+		orden = #Catalogo.Todas + 1,
 	}
-	table.insert(Catalogo.Lista, item)
+	table.insert(Catalogo.Todas, item)
+	table.insert(Catalogo.PorZona[item.zona], item)
 	Catalogo.PorId[id] = item
 end
 
@@ -102,24 +113,46 @@ agregar("estrellita_fugaz", "Estrellita Fugaz", "Epico", "Estrella", "galletas",
 --------------------------------------------------------------------------------
 agregar("rey_mantequilla", "Rey Mantequilla", "Legendario", "Rey", "taza", rgb(255, 212, 116), rgb(255, 241, 198), rgb(255, 141, 161), Vector3.new(21.0, 26.33, -14.0))
 
+--------------------------------------------------------------------------------
+-- ZOO SQUISHY (12): registros nuevos, misma lógica y mismas tarifas por rareza.
+-- La cocina conserva Catalogo.Lista (20); el zoo vive en Catalogo.ZooLista.
+--------------------------------------------------------------------------------
+-- Pradera (3): 2 comunes + 1 raro
+agregar("vaca_pastel", "Vaca Pastel", "Comun", "Vaca", "pradera", rgb(255, 218, 230), rgb(255, 244, 231), rgb(238, 142, 180), Vector3.new(-55, 3.4, 46), "zoo")
+agregar("ovejita_nube", "Ovejita Nube", "Comun", "Oveja", "pradera", rgb(245, 241, 255), rgb(210, 197, 245), rgb(255, 166, 202), Vector3.new(-46, 3.4, 42), "zoo")
+agregar("poni_caramelo", "Poni Caramelo", "Raro", "Poni", "pradera", rgb(255, 205, 168), rgb(255, 232, 190), rgb(196, 155, 239), Vector3.new(-43, 3.4, 56), "zoo")
+-- Estanque (3): 2 comunes + 1 raro
+agregar("patito_limon", "Patito Limón", "Comun", "Patito", "estanque", rgb(255, 236, 158), rgb(255, 248, 211), rgb(255, 158, 122), Vector3.new(-5, 3.4, 43), "zoo")
+agregar("tortuguita_matcha", "Tortuguita Matcha", "Comun", "Tortuga", "estanque", rgb(176, 224, 187), rgb(223, 240, 186), rgb(133, 180, 149), Vector3.new(7, 3.4, 44), "zoo")
+agregar("pez_arcoiris", "Pez Arcoíris", "Raro", "Pez", "estanque", rgb(163, 222, 247), rgb(255, 192, 217), rgb(255, 231, 157), Vector3.new(1, 3.4, 55), "zoo")
+-- Selva suave (3): 1 común + 1 raro + 1 épico
+agregar("monito_durazno", "Monito Durazno", "Comun", "Monito", "selva", rgb(255, 205, 165), rgb(255, 236, 210), rgb(188, 144, 115), Vector3.new(-56, 3.4, 76), "zoo")
+agregar("tucan_fresa", "Tucán Fresa", "Raro", "Tucan", "selva", rgb(255, 155, 185), rgb(255, 221, 169), rgb(95, 77, 109), Vector3.new(-45, 3.4, 74), "zoo")
+agregar("tigre_mantequilla", "Tigre Mantequilla", "Epico", "Tigre", "selva", rgb(255, 205, 112), rgb(255, 243, 202), rgb(169, 123, 83), Vector3.new(-42, 3.4, 84), "zoo")
+-- Nieve (3): 1 común + 1 raro + 1 legendario
+agregar("foca_azucar", "Foca Azúcar", "Comun", "Foca", "nieve", rgb(228, 241, 255), rgb(194, 224, 246), rgb(125, 172, 210), Vector3.new(-5, 3.4, 76), "zoo")
+agregar("zorro_artico", "Zorro Ártico", "Raro", "Zorro", "nieve", rgb(234, 244, 255), rgb(197, 223, 246), rgb(154, 193, 236), Vector3.new(9, 3.4, 88), "zoo")
+agregar("oso_polar_malvavisco", "Oso Polar Malvavisco", "Legendario", "OsoPolar", "cumbre", rgb(245, 250, 255), rgb(203, 229, 250), rgb(255, 207, 128), Vector3.new(2, 8.0, 89.5), "zoo")
+
 function Catalogo.Obtener(id: string): ItemCatalogo?
 	return Catalogo.PorId[id]
 end
 
 function Catalogo.IdsValidos(): { [string]: boolean }
 	local validos = {}
-	for _, item in ipairs(Catalogo.Lista) do
+	for _, item in ipairs(Catalogo.Todas) do
 		validos[item.id] = true
 	end
 	return validos
 end
 
-function Catalogo.ContarPorRareza(): { [string]: number }
+function Catalogo.ContarPorRareza(zona: string?): { [string]: number }
 	local conteo = {}
 	for _, rareza in ipairs(Catalogo.OrdenRarezas) do
 		conteo[rareza] = 0
 	end
-	for _, item in ipairs(Catalogo.Lista) do
+	local lista = zona and Catalogo.PorZona[zona] or Catalogo.Lista
+	for _, item in ipairs(lista) do
 		conteo[item.rareza] += 1
 	end
 	return conteo

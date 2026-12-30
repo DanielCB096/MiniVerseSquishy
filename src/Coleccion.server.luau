@@ -13,6 +13,7 @@ local TweenService = game:GetService("TweenService")
 
 local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local ZonasCocina = require(ReplicatedStorage:WaitForChild("ZonasCocina"))
+local ZonasZoo = require(ReplicatedStorage:WaitForChild("ZonasZoo"))
 local TiendaCatalogo = require(ReplicatedStorage:WaitForChild("TiendaCatalogo"))
 local RetosDiarios = require(ReplicatedStorage:WaitForChild("RetosDiarios"))
 local CasaCatalogo = require(ReplicatedStorage:WaitForChild("CasaCatalogo"))
@@ -33,6 +34,7 @@ end
 local guardado = Guardado.nuevo(opcionesGuardado)
 local root = workspace:WaitForChild("SquishyMiniatura")
 local collectibleFolder = root:WaitForChild("Coleccionables")
+local zooFolder = root:WaitForChild("Zoo"):WaitForChild("Coleccionables")
 local casaFolder = root:WaitForChild("MiniCasa"):WaitForChild("Colocados")
 local dataFolder = ReplicatedStorage:WaitForChild("SquishyMiniatura")
 
@@ -58,13 +60,23 @@ local reclamarRetoRemoto = obtenerRemote("ReclamarReto")
 local avisoReto = obtenerRemote("AvisoReto")
 local comprarMuebleRemoto = obtenerRemote("ComprarMueble")
 local resultadoMueble = obtenerRemote("ResultadoMueble")
+local sonidoZoo = obtenerRemote("SonidoZoo")
 
 local eventos = ServerStorage:WaitForChild("SquishyEventos")
 local perfilEvent = eventos:WaitForChild("PerfilActualizado") :: BindableEvent
 local cojinPisado = eventos:WaitForChild("CojinPisado") :: BindableEvent
 
 local motor = Apariciones.nuevo({ zonaId = "cocina" })
+local zonaZoo = ZonasZoo.ZonaActiva()
+local motorZoo = Apariciones.nuevo({
+	zonaId = "zoo",
+	zona = zonaZoo,
+	folder = zooFolder,
+	plantillas = ServerStorage:WaitForChild("ZooPlantillas"),
+})
+local motores = { motor, motorZoo }
 local creadosIniciales = motor:iniciar()
+local creadosZoo = motorZoo:iniciar()
 local sesiones = {}
 local zona = ZonasCocina.ZonaActiva()
 
@@ -107,12 +119,23 @@ local function contarColeccion(perfil)
 	return total
 end
 
-local function listarPendientes(perfil)
+local function contarColeccionZona(perfil, zonaId)
+	local total = 0
+	for _, item in ipairs(Catalogo.PorZona[zonaId] or {}) do
+		if perfil.owned[item.id] == true then
+			total += 1
+		end
+	end
+	return total
+end
+
+local function listarPendientes(perfil, zonaId)
+	zonaId = zonaId or "cocina"
 	local pendientes = {}
 	for _, rareza in ipairs(Catalogo.OrdenRarezas) do
 		pendientes[rareza] = {}
 	end
-	for _, item in ipairs(Catalogo.Lista) do
+	for _, item in ipairs(Catalogo.PorZona[zonaId] or {}) do
 		if perfil.owned[item.id] ~= true then
 			table.insert(pendientes[item.rareza], item.nombre)
 		end
@@ -213,7 +236,26 @@ local function objetivoPista(session, ahora)
 		session.pista = nil
 		return nil
 	end
-	return motor:objetivoMasRaro()
+	local mejor = nil
+	local mejorRango = -1
+	local hrp = session.player.Character and session.player.Character:FindFirstChild("HumanoidRootPart")
+	for _, motorActivo in ipairs(motores) do
+		local objetivo = motorActivo:objetivoMasRaro()
+		if objetivo then
+			local rango = RANGO_RAREZA[objetivo.item.rareza]
+			if rango > mejorRango then
+				mejor = objetivo
+				mejorRango = rango
+			elseif rango == mejorRango and hrp and mejor then
+				local dNueva = (objetivo.punto.posicion - hrp.Position).Magnitude
+				local dActual = (mejor.punto.posicion - hrp.Position).Magnitude
+				if dNueva < dActual then
+					mejor = objetivo
+				end
+			end
+		end
+	end
+	return mejor
 end
 
 local function enviarEstado(session)
@@ -249,13 +291,22 @@ local function enviarEstado(session)
 
 	local siguienteEn = motor:proximoRespawn(ahora)
 	local activosCount = motor:conteoActivo()
+	local siguienteZoo = motorZoo:proximoRespawn(ahora)
+	local activosZoo = motorZoo:conteoActivo()
+	local coleccionCocina = contarColeccionZona(perfil, "cocina")
+	local coleccionZoo = contarColeccionZona(perfil, "zoo")
 	estadoHUD:FireClient(session.player, {
 		perfilListo = true,
 		coleccion = contarColeccion(perfil),
-		total = Catalogo.Total,
+		total = Catalogo.TotalGlobal,
+		coleccionCocina = coleccionCocina,
+		totalCocina = Catalogo.Total,
+		coleccionZoo = coleccionZoo,
+		totalZoo = Catalogo.TotalZoo,
 		monedas = math.floor(perfil.coins + 1e-9),
 		ingresoPorMinuto = session.income,
-		pendientes = listarPendientes(perfil),
+		pendientes = listarPendientes(perfil, "cocina"),
+		pendientesZoo = listarPendientes(perfil, "zoo"),
 		guardado = diagnosticoGuardado(session),
 		mejoras = {
 			trampolinMejor = perfil.upgrades.trampolinMejor == true,
@@ -278,6 +329,12 @@ local function enviarEstado(session)
 			celdas = #motor.celdas,
 			puntos = #zona.puntos,
 			siguienteEn = siguienteEn and math.ceil(siguienteEn) or 0,
+		},
+		aparicionesZoo = {
+			activos = activosZoo,
+			celdas = #motorZoo.celdas,
+			puntos = #zonaZoo.puntos,
+			siguienteEn = siguienteZoo and math.ceil(siguienteZoo) or 0,
 		},
 		daily = {
 			dia = daily.dia,
@@ -446,7 +503,7 @@ local function registrarProgreso(session, tipoEvento, dato)
 	end
 end
 
-local function otorgar(session, entry, ahora)
+local function otorgar(session, motorActivo, entry, ahora)
 	if not session.ready or session.player.Parent == nil then
 		return false, "sin_sesion"
 	end
@@ -454,7 +511,7 @@ local function otorgar(session, entry, ahora)
 	if Catalogo.Obtener(item.id) ~= item then
 		return false, "fuera_de_catalogo"
 	end
-	if motor:entrada(entry.slotId) ~= entry then
+	if motorActivo:entrada(entry.slotId) ~= entry then
 		return false, "aparicion_ya_retirada"
 	end
 
@@ -462,14 +519,14 @@ local function otorgar(session, entry, ahora)
 	local esNuevo = perfil.owned[item.id] ~= true
 	local bonus = 0
 	local pos = entry.model:GetPivot().Position
-	motor:recoger(entry.slotId, ahora)
+	motorActivo:recoger(entry.slotId, ahora)
 
 	perfil.stats.recogidas = (perfil.stats.recogidas or 0) + 1
 	if esNuevo then
 		perfil.owned[item.id] = true
 		session.income = calcularIngreso(perfil)
 	else
-		bonus = zona.rarezas[item.rareza].bonusRepeticion
+		bonus = motorActivo.zona.rarezas[item.rareza].bonusRepeticion
 		perfil.coins += bonus
 		perfil.stats.repeticiones = (perfil.stats.repeticiones or 0) + 1
 	end
@@ -482,6 +539,7 @@ local function otorgar(session, entry, ahora)
 		ingresoPorMinuto = Catalogo.Rarezas[item.rareza].ingresoPorMinuto,
 		esNuevo = esNuevo,
 		bonusMonedas = bonus,
+		zona = motorActivo.zonaId,
 	})
 	if esNuevo then
 		publicarPerfil(session)
@@ -768,7 +826,9 @@ end)
 
 RunService.Heartbeat:Connect(function()
 	local ahora = os.clock()
-	motor:animar(ahora)
+	for _, motorActivo in ipairs(motores) do
+		motorActivo:animar(ahora)
+	end
 
 	local boxes = {}
 	for _, player in ipairs(Players:GetPlayers()) do
@@ -792,22 +852,29 @@ RunService.Heartbeat:Connect(function()
 	end
 
 	-- Contacto físico con cualquier aparición activa.
-	for _, celda in ipairs(motor.celdas) do
-		local entry = celda.entry
-		if entry and entry.model.Parent then
-			local pos = entry.model:GetPivot().Position
-			for userId, box in pairs(boxes) do
-				local session = sesiones[userId]
-				if session and session.ready and tocaModelo(entry, box, pos) then
-					otorgar(session, entry, ahora)
-					break
+	for _, motorActivo in ipairs(motores) do
+		for _, celda in ipairs(motorActivo.celdas) do
+			local entry = celda.entry
+			if entry and entry.model.Parent then
+				local pos = entry.model:GetPivot().Position
+				for userId, box in pairs(boxes) do
+					local session = sesiones[userId]
+					if session and session.ready and tocaModelo(entry, box, pos) then
+						otorgar(session, motorActivo, entry, ahora)
+						break
+					end
 				end
 			end
 		end
 	end
 
 	-- Reapariciones cuyo temporizador ya venció.
-	local nacidos = motor:actualizar(ahora)
+	local nacidos = {}
+	for _, motorActivo in ipairs(motores) do
+		for _, entry in ipairs(motorActivo:actualizar(ahora)) do
+			table.insert(nacidos, entry)
+		end
+	end
 	if #nacidos > 0 then
 		for _, session in pairs(sesiones) do
 			if session.ready then
@@ -905,6 +972,11 @@ if RunService:IsStudio() then
 				monedasMostradas = session.ready and math.floor(session.profile.coins + 1e-9) or nil,
 				ingresoPorMinuto = session.ready and session.income or nil,
 				coleccion = session.ready and contarColeccion(session.profile) or 0,
+				coleccionCocina = session.ready and contarColeccionZona(session.profile, "cocina") or 0,
+				totalCocina = Catalogo.Total,
+				coleccionZoo = session.ready and contarColeccionZona(session.profile, "zoo") or 0,
+				totalZoo = Catalogo.TotalZoo,
+				totalGlobal = Catalogo.TotalGlobal,
 				owned = session.ready and session.profile.owned or {},
 				upgrades = session.ready and session.profile.upgrades or {},
 				casa = session.ready and session.profile.casa or {},
@@ -916,8 +988,11 @@ if RunService:IsStudio() then
 				trampolinAttr = session.player:GetAttribute("TrampolinMejor"),
 				impulsos = session.player:GetAttribute("ImpulsosTrampolin") or 0,
 				apariciones = motor:instantanea(ahora),
+				aparicionesZoo = motorZoo:instantanea(ahora),
 				creadosIniciales = creadosIniciales,
+				creadosZoo = creadosZoo,
 				zonas = { puntos = #zona.puntos, celdas = ZonasCocina.CeldasActivas },
+				zonasZoo = { puntos = #zonaZoo.puntos, celdas = #motorZoo.celdas, habitats = { "pradera", "estanque", "selva", "nieve", "cumbre" } },
 				-- Datos de diseño para que el playtest pueda contrastarlos con el runtime.
 				pesosRareza = (function()
 					local t = {}
@@ -927,6 +1002,7 @@ if RunService:IsStudio() then
 					return t
 				end)(),
 				historial = motor.historial,
+				historialZoo = motorZoo.historial,
 			}
 		end,
 		LlenarColeccion = function(userId)
@@ -948,6 +1024,26 @@ if RunService:IsStudio() then
 				coleccion = contarColeccion(session.profile),
 				ingresoPorMinuto = session.income,
 				monedas = session.profile.coins,
+			}
+		end,
+		LlenarZoo = function(userId)
+			local session = sesionDe(userId)
+			if not session or not session.ready then
+				return { ok = false, error = "sesion_no_lista" }
+			end
+			for _, item in ipairs(Catalogo.ZooLista) do
+				session.profile.owned[item.id] = true
+			end
+			session.income = calcularIngreso(session.profile)
+			session.lastAccrual = os.clock()
+			session.lastCoinSent = -1
+			publicarPerfil(session)
+			enviarEstado(session)
+			programarGuardado(session)
+			return {
+				ok = true,
+				coleccionZoo = contarColeccionZona(session.profile, "zoo"),
+				ingresoPorMinuto = session.income,
 			}
 		end,
 		ProbarGuardadoIntegrado = function(userId)
@@ -1078,6 +1174,8 @@ if RunService:IsStudio() then
 			return debugApi.Estado(userId)
 		elseif accion == "LlenarColeccion" then
 			return debugApi.LlenarColeccion(userId)
+		elseif accion == "LlenarZoo" then
+			return debugApi.LlenarZoo(userId)
 		elseif accion == "ProbarGuardadoIntegrado" then
 			return debugApi.ProbarGuardadoIntegrado(userId)
 		elseif accion == "DiagnosticoGuardado" then

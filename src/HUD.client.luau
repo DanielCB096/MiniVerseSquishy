@@ -132,12 +132,12 @@ label(main, {
 	ZIndex = 3,
 })
 
-label(main, {
+local collectionTag = label(main, {
 	Name = "EtiquetaColeccion",
 	Position = UDim2.fromOffset(90, 40),
-	Size = UDim2.fromOffset(150, 16),
-	Text = "COLECCIÓN",
-	TextSize = 12,
+	Size = UDim2.new(1, -180, 0, 16),
+	Text = "COLECCIÓN TOTAL · ZOO 0/12",
+	TextSize = 11.5,
 	TextColor3 = INK_SOFT,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 3,
@@ -231,7 +231,7 @@ label(missingPanel, {
 	Position = UDim2.fromOffset(20, 12),
 	Size = UDim2.new(1, -40, 0, 20),
 	Font = Enum.Font.GothamBold,
-	Text = "FALTAN POR RAREZA",
+	Text = "FALTAN EN COCINA",
 	TextSize = 13,
 	TextColor3 = INK,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -809,19 +809,22 @@ end
 --------------------------------------------------------------------------------
 -- ESTADO AUTORITATIVO RECIBIDO DEL SERVIDOR
 --------------------------------------------------------------------------------
-local function actualizarRotacion(apariciones)
-	if type(apariciones) ~= "table" then
-		return
+local function actualizarRotacion(apariciones, aparicionesZoo)
+	local cocina = type(apariciones) == "table" and apariciones or {}
+	local zoo = type(aparicionesZoo) == "table" and aparicionesZoo or {}
+	local activosCocina = cocina.activos or 0
+	local celdasCocina = cocina.celdas or 0
+	local activosZoo = zoo.activos or 0
+	local celdasZoo = zoo.celdas or 0
+	local puntos = (cocina.puntos or 0) + (zoo.puntos or 0)
+	local siguiente = 0
+	for _, valor in ipairs({ cocina.siguienteEn or 0, zoo.siguienteEn or 0 }) do
+		if valor > 0 and (siguiente == 0 or valor < siguiente) then
+			siguiente = valor
+		end
 	end
-	local activos = apariciones.activos or 0
-	local celdas = apariciones.celdas or 0
-	local siguiente = apariciones.siguienteEn or 0
-	local puntos = apariciones.puntos or 0
-	if siguiente > 0 then
-		rotationLabel.Text = string.format("Rotación: %d/%d activos · %d puntos · nueva aparición en %ds", activos, celdas, puntos, siguiente)
-	else
-		rotationLabel.Text = string.format("Rotación: %d/%d activos · %d puntos · mapa completo", activos, celdas, puntos)
-	end
+	local sufijo = siguiente > 0 and string.format("próxima en %ds", siguiente) or "mapas completos"
+	rotationLabel.Text = string.format("Cocina %d/%d · Zoo %d/%d · %d pts · %s", activosCocina, celdasCocina, activosZoo, celdasZoo, puntos, sufijo)
 end
 
 local function actualizarTienda(estado)
@@ -980,10 +983,11 @@ local function aplicarEstado(estado)
 		return
 	end
 
-	collectionLabel.Text = tostring(estado.coleccion or 0) .. " / " .. tostring(estado.total or Catalogo.Total)
+	collectionLabel.Text = tostring(estado.coleccion or 0) .. " / " .. tostring(estado.total or Catalogo.TotalGlobal)
+	collectionTag.Text = "COLECCIÓN TOTAL · ZOO " .. tostring(estado.coleccionZoo or 0) .. "/" .. tostring(estado.totalZoo or Catalogo.TotalZoo)
 	coinsLabel.Text = formatNumber(estado.monedas) .. " monedas"
 	rateLabel.Text = "+" .. tostring(estado.ingresoPorMinuto or 0) .. "/min"
-	actualizarRotacion(estado.apariciones)
+	actualizarRotacion(estado.apariciones, estado.aparicionesZoo)
 	actualizarTienda(estado)
 	actualizarDiario(estado.daily)
 	actualizarPista(estado.pista)

@@ -17,6 +17,7 @@ local avisoReto = dataFolder:WaitForChild("AvisoReto") :: RemoteEvent
 local avisoRecogida = dataFolder:WaitForChild("AvisoRecogida") :: RemoteEvent
 local sonidoCojin = dataFolder:WaitForChild("SonidoCojin") :: RemoteEvent
 local resultadoMueble = dataFolder:WaitForChild("ResultadoMueble") :: RemoteEvent
+local sonidoZoo = dataFolder:WaitForChild("SonidoZoo") :: RemoteEvent
 
 local GRUPO_POR_RAREZA = {
 	Comun = "collect_comun",
@@ -198,5 +199,14 @@ sonidoCojin.OnClientEvent:Connect(function(accion)
 		evento("cojin_pisar", "squash")
 	elseif accion == "soltar" then
 		evento("cojin_soltar", "pop")
+	end
+end)
+
+-- Sonidos de la zona zoo: alimentar reutiliza el squash/pop ASMR existente.
+sonidoZoo.OnClientEvent:Connect(function(accion)
+	if accion == "alimentar" then
+		evento("zoo_alimentar", "squash")
+	elseif accion == "soltar" then
+		evento("zoo_soltar", "pop")
 	end
 end)
