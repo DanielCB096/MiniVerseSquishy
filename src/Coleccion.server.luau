@@ -15,7 +15,9 @@ local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local ZonasCocina = require(ReplicatedStorage:WaitForChild("ZonasCocina"))
 local ZonasZoo = require(ReplicatedStorage:WaitForChild("ZonasZoo"))
 local ZonasGranja = require(ReplicatedStorage:WaitForChild("ZonasGranja"))
+local ZonasEscuela = require(ReplicatedStorage:WaitForChild("ZonasEscuela"))
 local MinijuegosCatalogo = require(ReplicatedStorage:WaitForChild("MinijuegosCatalogo"))
+local EscuelaDatos = require(ServerScriptService:WaitForChild("EscuelaDatos"))
 local TiendaCatalogo = require(ReplicatedStorage:WaitForChild("TiendaCatalogo"))
 local RetosDiarios = require(ReplicatedStorage:WaitForChild("RetosDiarios"))
 local CasaCatalogo = require(ReplicatedStorage:WaitForChild("CasaCatalogo"))
@@ -23,6 +25,9 @@ local Guardado = require(ServerScriptService:WaitForChild("Guardado"))
 local Apariciones = require(ServerScriptService:WaitForChild("Apariciones"))
 local CasaMuebles = require(ServerScriptService:WaitForChild("CasaMuebles"))
 local MinijuegosCampo = require(ServerScriptService:WaitForChild("MinijuegosCampo"))
+local MinijuegosPreguntas = require(ServerScriptService:WaitForChild("MinijuegosPreguntas"))
+local MinijuegosBusqueda = require(ServerScriptService:WaitForChild("MinijuegosBusqueda"))
+local MinijuegosDeporte = require(ServerScriptService:WaitForChild("MinijuegosDeporte"))
 
 -- En Studio se puede aislar una sesión de QA en un almacén propio mediante el
 -- atributo temporal Workspace.AlmacenPrueba (o el histórico AlmacenPruebaAudio).
@@ -39,6 +44,7 @@ local root = workspace:WaitForChild("SquishyMiniatura")
 local collectibleFolder = root:WaitForChild("Coleccionables")
 local zooFolder = root:WaitForChild("Zoo"):WaitForChild("Coleccionables")
 local granjaFolder = root:WaitForChild("Granja"):WaitForChild("Coleccionables")
+local escuelaFolder = root:WaitForChild("Escuela"):WaitForChild("Coleccionables")
 local casaFolder = root:WaitForChild("MiniCasa"):WaitForChild("Colocados")
 local dataFolder = ReplicatedStorage:WaitForChild("SquishyMiniatura")
 
@@ -68,6 +74,10 @@ local sonidoZoo = obtenerRemote("SonidoZoo")
 local accionCampo = obtenerRemote("AccionCampo")
 local resultadoCampo = obtenerRemote("ResultadoCampo")
 local sonidoCampo = obtenerRemote("SonidoCampo")
+local accionEscuela = obtenerRemote("AccionEscuela")
+local resultadoEscuela = obtenerRemote("ResultadoEscuela")
+local preguntaEscuela = obtenerRemote("PreguntaEscuela")
+local sonidoEscuela = obtenerRemote("SonidoEscuela")
 
 local eventos = ServerStorage:WaitForChild("SquishyEventos")
 local perfilEvent = eventos:WaitForChild("PerfilActualizado") :: BindableEvent
@@ -88,16 +98,65 @@ local motorGranja = Apariciones.nuevo({
 	folder = granjaFolder,
 	plantillas = ServerStorage:WaitForChild("GranjaPlantillas"),
 })
-local motores = { motor, motorZoo, motorGranja }
+local zonaEscuela = ZonasEscuela.ZonaActiva()
+local motorEscuela = Apariciones.nuevo({
+	zonaId = "escuela",
+	zona = zonaEscuela,
+	folder = escuelaFolder,
+	plantillas = ServerStorage:WaitForChild("EscuelaPlantillas"),
+})
+local motores = { motor, motorZoo, motorGranja, motorEscuela }
 local creadosIniciales = motor:iniciar()
 local creadosZoo = motorZoo:iniciar()
 local creadosGranja = motorGranja:iniciar()
+local creadosEscuela = motorEscuela:iniciar()
 local motorCampo = MinijuegosCampo.nuevo({
 	catalogo = MinijuegosCatalogo,
 	carpeta = root:WaitForChild("Granja"):WaitForChild("Minijuegos"),
 })
+local motorPreguntas = MinijuegosPreguntas.nuevo({ datos = EscuelaDatos })
+local motorBusqueda = MinijuegosBusqueda.nuevo({ datos = EscuelaDatos })
+local motorDeporte = MinijuegosDeporte.nuevo({ datos = EscuelaDatos })
 local sesiones = {}
 local zona = ZonasCocina.ZonaActiva()
+
+-- Pistas de mundo de la escuela. El motor genérico solo usa ids; los prompts
+-- viven en el mapa y se enlazan aquí, nunca confían en distancias del cliente.
+local estacionesEscuela = {}
+local promptsEscuela = {}
+local pistasEscuela = {}
+local promptsPistaEscuela = {}
+local pistaDefEscuela = {}
+for _, def in pairs(EscuelaDatos.Busquedas) do
+	for _, pista in ipairs(def.pistas or {}) do
+		pistaDefEscuela[pista.id] = pista
+	end
+end
+local escuelaModel = root:WaitForChild("Escuela")
+for _, part in ipairs(escuelaModel:WaitForChild("Minijuegos"):GetDescendants()) do
+	if part:IsA("BasePart") then
+		local id = part:GetAttribute("EstacionEscuela")
+		if type(id) == "string" and EscuelaDatos.Estaciones[id] and estacionesEscuela[id] == nil then
+			estacionesEscuela[id] = part
+			local prompt = part:FindFirstChild("PromptEscuela", true)
+			if prompt and prompt:IsA("ProximityPrompt") then
+				promptsEscuela[id] = prompt
+			end
+		end
+	end
+end
+for _, part in ipairs(escuelaModel:WaitForChild("Pistas"):GetChildren()) do
+	if part:IsA("BasePart") then
+		local id = part:GetAttribute("PistaEscuela")
+		if type(id) == "string" and pistaDefEscuela[id] and pistasEscuela[id] == nil then
+			pistasEscuela[id] = part
+			local prompt = part:FindFirstChild("PromptPista", true)
+			if prompt and prompt:IsA("ProximityPrompt") then
+				promptsPistaEscuela[id] = prompt
+			end
+		end
+	end
+end
 
 local RANGO_RAREZA = {
 	Comun = 1,
@@ -277,6 +336,31 @@ local function objetivoPista(session, ahora)
 	return mejor
 end
 
+local function resumenEscuela(perfil, ahora)
+	local preguntas = motorPreguntas:Instantanea(perfil, ahora)
+	local busqueda = motorBusqueda:Instantanea(perfil, ahora)
+	local deporte = motorDeporte:Instantanea(perfil, ahora)
+	local pistaDef = EscuelaDatos.Busquedas.pista_escuela
+	local totalPistas = tonumber(busqueda.total) or (pistaDef and #pistaDef.pistas) or 5
+	return {
+		aciertos = preguntas.aciertos or {},
+		totalAciertos = preguntas.totalAciertos or 0,
+		pista = {
+			activa = busqueda.activa == true,
+			encontradas = type(busqueda.encontradas) == "table" and busqueda.encontradas or {},
+			total = totalPistas,
+			completada = busqueda.completada == true,
+			restante = busqueda.restante or 0,
+			nombre = busqueda.nombre,
+		},
+		carreras = deporte.carreras or {},
+		carreraActiva = deporte.activa == true,
+		carreraSiguiente = deporte.siguiente,
+		carreraDeporteId = deporte.deporteId,
+		carreraRestante = deporte.restante,
+	}
+end
+
 local function enviarEstado(session)
 	if not session.ready or session.player.Parent == nil then
 		return
@@ -314,9 +398,12 @@ local function enviarEstado(session)
 	local activosZoo = motorZoo:conteoActivo()
 	local siguienteGranja = motorGranja:proximoRespawn(ahora)
 	local activosGranja = motorGranja:conteoActivo()
+	local siguienteEscuela = motorEscuela:proximoRespawn(ahora)
+	local activosEscuela = motorEscuela:conteoActivo()
 	local coleccionCocina = contarColeccionZona(perfil, "cocina")
 	local coleccionZoo = contarColeccionZona(perfil, "zoo")
 	local coleccionGranja = contarColeccionZona(perfil, "granja")
+	local coleccionEscuela = contarColeccionZona(perfil, "escuela")
 	estadoHUD:FireClient(session.player, {
 		perfilListo = true,
 		coleccion = contarColeccion(perfil),
@@ -327,6 +414,8 @@ local function enviarEstado(session)
 		totalZoo = Catalogo.TotalZoo,
 		coleccionGranja = coleccionGranja,
 		totalGranja = Catalogo.TotalGranja,
+		coleccionEscuela = coleccionEscuela,
+		totalEscuela = Catalogo.TotalEscuela,
 		monedas = math.floor(perfil.coins + 1e-9),
 		ingresoPorMinuto = session.income,
 		pendientes = listarPendientes(perfil, "cocina"),
@@ -366,7 +455,14 @@ local function enviarEstado(session)
 			puntos = #zonaGranja.puntos,
 			siguienteEn = siguienteGranja and math.ceil(siguienteGranja) or 0,
 		},
+		aparicionesEscuela = {
+			activos = activosEscuela,
+			celdas = #motorEscuela.celdas,
+			puntos = #zonaEscuela.puntos,
+			siguienteEn = siguienteEscuela and math.ceil(siguienteEscuela) or 0,
+		},
 		campo = motorCampo:Instantanea(perfil, os.time()),
+		escuela = resumenEscuela(perfil, os.time()),
 		daily = {
 			dia = daily.dia,
 			retoId = session.reto.id,
@@ -735,6 +831,161 @@ for estacionId, prompt in pairs(motorCampo.prompts) do
 	end)
 end
 
+local function rechazoEscuela(player, accion, codigo, mensaje, extra)
+	local resultado = {
+		ok = false,
+		codigo = codigo,
+		mensaje = mensaje,
+		cerrarPregunta = accion == "responder",
+	}
+	if type(extra) == "table" then
+		for clave, valor in pairs(extra) do
+			resultado[clave] = valor
+		end
+	end
+	if player and player.Parent then
+		resultadoEscuela:FireClient(player, resultado)
+		sonidoEscuela:FireClient(player, "rechazar")
+	end
+	return resultado
+end
+
+local function responderEscuela(player, resultado, sonido)
+	if not player or not player.Parent then
+		return
+	end
+	resultadoEscuela:FireClient(player, resultado)
+	if sonido then
+		sonidoEscuela:FireClient(player, sonido)
+	end
+end
+
+local function procesarAccionEscuela(player, estacionId, accion, extra)
+	local session = sesiones[player.UserId]
+	if not session or not session.ready then
+		return rechazoEscuela(player, accion, "sesion_no_lista", "El perfil aún no está listo.")
+	end
+	local ahoraClock = os.clock()
+	if ahoraClock < (session.escuelaCooldown or 0) then
+		return rechazoEscuela(player, accion, "cooldown_rapido", "Espera un instante antes de volver a interactuar.")
+	end
+	session.escuelaCooldown = ahoraClock + 0.30
+	if type(accion) ~= "string" then
+		return rechazoEscuela(player, accion, "accion_invalida", "Acción de escuela inválida.")
+	end
+	local character = player.Character
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	if not hrp or not hrp:IsA("BasePart") then
+		return rechazoEscuela(player, accion, "sin_personaje", "No se encontró tu personaje.")
+	end
+	local ahoraUnix = os.time()
+
+	if accion == "iniciar" then
+		if type(estacionId) ~= "string" then
+			return rechazoEscuela(player, accion, "solicitud_invalida", "Estación de escuela inválida.")
+		end
+		local def = EscuelaDatos.Estaciones[estacionId]
+		if not def then
+			return rechazoEscuela(player, accion, "estacion_desconocida", "Esa estación de escuela no existe.")
+		end
+		if (hrp.Position - def.posicion).Magnitude > 12 then
+			return rechazoEscuela(player, accion, "lejos", "Acércate a la estación de escuela para trabajar.")
+		end
+		if def.actividad == "pista" then
+			local resultado = motorBusqueda:Iniciar(session.profile, estacionId, ahoraUnix)
+			if resultado.ok then
+				responderEscuela(player, resultado, "iniciar")
+				enviarEstado(session)
+				programarGuardado(session)
+			else
+				responderEscuela(player, resultado, "rechazar")
+			end
+			return resultado
+		elseif def.actividad == "carrera" then
+			local resultado = motorDeporte:Iniciar(session.profile, estacionId, ahoraUnix)
+			if resultado.ok then
+				responderEscuela(player, resultado, "iniciar")
+			else
+				responderEscuela(player, resultado, "rechazar")
+			end
+			return resultado
+		end
+		local resultado = motorPreguntas:Iniciar(session.profile, estacionId, ahoraUnix)
+		if resultado.ok then
+			responderEscuela(player, resultado, "iniciar")
+			if type(resultado.publico) == "table" then
+				local payload = resultado.publico
+				payload.estacionId = resultado.estacionId
+				preguntaEscuela:FireClient(player, payload)
+			end
+		else
+			responderEscuela(player, resultado, "rechazar")
+		end
+		return resultado
+	elseif accion == "responder" then
+		if type(estacionId) ~= "string" then
+			return rechazoEscuela(player, accion, "solicitud_invalida", "Estación de escuela inválida.")
+		end
+		local def = EscuelaDatos.Estaciones[estacionId]
+		if not def or not EscuelaDatos.Preguntas[def.actividad] then
+			return rechazoEscuela(player, accion, "estacion_desconocida", "Esa estación de escuela no existe.")
+		end
+		if (hrp.Position - def.posicion).Magnitude > 12 then
+			motorPreguntas:CerrarSesion(session.profile, "lejos")
+			return rechazoEscuela(player, accion, "lejos", "Acércate al pizarrón para responder.")
+		end
+		local respuesta = type(extra) == "string" and extra or ""
+		local resultado = motorPreguntas:Responder(session.profile, estacionId, respuesta, ahoraUnix)
+		resultado.cerrarPregunta = true
+		if resultado.ok then
+			responderEscuela(player, resultado, "completar")
+			enviarEstado(session)
+			programarGuardado(session)
+		else
+			responderEscuela(player, resultado, "rechazar")
+		end
+		return resultado
+	elseif accion == "recoger" then
+		if type(extra) ~= "string" then
+			return rechazoEscuela(player, accion, "pista_invalida", "Pista inválida.")
+		end
+		local pistaId = extra
+		local pistaDef = pistaDefEscuela[pistaId]
+		if not pistaDef then
+			return rechazoEscuela(player, accion, "pista_desconocida", "Esa pista no existe.")
+		end
+		if (hrp.Position - pistaDef.posicion).Magnitude > 10 then
+			return rechazoEscuela(player, accion, "lejos", "Acércate a la pista para recogerla.")
+		end
+		local resultado = motorBusqueda:Recoger(session.profile, pistaId, ahoraUnix)
+		if resultado.ok then
+			local sonido = resultado.codigo == "busqueda_completada" and "completar" or "pista"
+			responderEscuela(player, resultado, sonido)
+			enviarEstado(session)
+			programarGuardado(session)
+		else
+			responderEscuela(player, resultado, "rechazar")
+		end
+		return resultado
+	end
+	return rechazoEscuela(player, accion, "accion_invalida", "Acción de escuela inválida.")
+end
+
+for estacionId, prompt in pairs(promptsEscuela) do
+	prompt.Triggered:Connect(function(player)
+		if sesiones[player.UserId] then
+			procesarAccionEscuela(player, estacionId, "iniciar")
+		end
+	end)
+end
+for pistaId, prompt in pairs(promptsPistaEscuela) do
+	prompt.Triggered:Connect(function(player)
+		if sesiones[player.UserId] then
+			procesarAccionEscuela(player, nil, "recoger", pistaId)
+		end
+	end)
+end
+
 local function cajaPersonaje(character)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not character or not humanoid or humanoid.Health <= 0 then
@@ -783,6 +1034,7 @@ local function iniciarSesion(player)
 		nextEstadoEn = os.clock(),
 		lastDiaCheck = os.clock(),
 		campoCooldown = 0,
+		escuelaCooldown = 0,
 	}
 	sesiones[userId] = session
 	task.spawn(function()
@@ -904,6 +1156,13 @@ accionCampo.OnServerEvent:Connect(function(player, estacionId, accion)
 	procesarAccionCampo(player, estacionId, accion)
 end)
 
+accionEscuela.OnServerEvent:Connect(function(player, estacionId, accion, extra)
+	-- La escuela solo acepta id de estación/acción, la opción elegida o el id
+	-- de una pista. Monedas, recompensas, tiempos y respuestas correctas no se
+	-- leen de argumentos extra; las respuestas viven en EscuelaDatos (servidor).
+	procesarAccionEscuela(player, estacionId, accion, extra)
+end)
+
 reclamarRetoRemoto.OnServerEvent:Connect(function(player)
 	-- No se lee ningún dato del cliente: el progreso y el premio viven en el servidor.
 	local session = sesiones[player.UserId]
@@ -947,6 +1206,7 @@ end)
 
 RunService.Heartbeat:Connect(function()
 	local ahora = os.clock()
+	local ahoraUnix = os.time()
 	for _, motorActivo in ipairs(motores) do
 		motorActivo:animar(ahora)
 	end
@@ -967,6 +1227,25 @@ RunService.Heartbeat:Connect(function()
 				local dz = hrp.Position.Z + 14.0
 				if dx * dx + dz * dz <= 7.3 * 7.3 then
 					registrarProgreso(session, "alcanzar_taza", true)
+				end
+			end
+		end
+		-- Deporte de escuela: el servidor vigila la posición real del personaje.
+		if session and session.ready then
+			local character = player.Character
+			local hrp = character and character:FindFirstChild("HumanoidRootPart")
+			if hrp and hrp:IsA("BasePart") then
+				local eventoDeporte = motorDeporte:Actualizar(session.profile, hrp.Position, ahoraUnix)
+				if eventoDeporte then
+					local sonido = "rechazar"
+					if eventoDeporte.ok then
+						sonido = eventoDeporte.codigo == "checkpoint" and "checkpoint" or "completar"
+					end
+					responderEscuela(player, eventoDeporte, sonido)
+					if eventoDeporte.codigo == "carrera_completada" or eventoDeporte.codigo == "tiempo_agotado" or eventoDeporte.codigo == "demasiado_rapido" then
+						enviarEstado(session)
+						programarGuardado(session)
+					end
 				end
 			end
 		end
@@ -1099,6 +1378,8 @@ if RunService:IsStudio() then
 				totalZoo = Catalogo.TotalZoo,
 				coleccionGranja = session.ready and contarColeccionZona(session.profile, "granja") or 0,
 				totalGranja = Catalogo.TotalGranja,
+				coleccionEscuela = session.ready and contarColeccionZona(session.profile, "escuela") or 0,
+				totalEscuela = Catalogo.TotalEscuela,
 				totalGlobal = Catalogo.TotalGlobal,
 				owned = session.ready and session.profile.owned or {},
 				upgrades = session.ready and session.profile.upgrades or {},
@@ -1113,13 +1394,23 @@ if RunService:IsStudio() then
 				apariciones = motor:instantanea(ahora),
 				aparicionesZoo = motorZoo:instantanea(ahora),
 				aparicionesGranja = motorGranja:instantanea(ahora),
+				aparicionesEscuela = motorEscuela:instantanea(ahora),
 				creadosIniciales = creadosIniciales,
 				creadosZoo = creadosZoo,
 				creadosGranja = creadosGranja,
+				creadosEscuela = creadosEscuela,
 				campo = session.ready and motorCampo:Instantanea(session.profile, os.time()) or nil,
+				escuela = session.ready and resumenEscuela(session.profile, os.time()) or nil,
+				escuelaSesion = session.ready and type(session.profile.escuela) == "table" and type(session.profile.escuela.sesion) == "table" and {
+					estacionId = session.profile.escuela.sesion.estacionId,
+					actividad = session.profile.escuela.sesion.actividad,
+					preguntaId = session.profile.escuela.sesion.preguntaId,
+					expiraEn = session.profile.escuela.sesion.expiraEn,
+				} or nil,
 				zonas = { puntos = #zona.puntos, celdas = ZonasCocina.CeldasActivas },
 				zonasZoo = { puntos = #zonaZoo.puntos, celdas = #motorZoo.celdas, habitats = { "pradera", "estanque", "selva", "nieve", "cumbre" } },
 				zonasGranja = { puntos = #zonaGranja.puntos, celdas = #motorGranja.celdas, areas = { "huerto", "corral", "granero", "estanque", "molino", "cumbre" } },
+				zonasEscuela = { puntos = #zonaEscuela.puntos, celdas = #motorEscuela.celdas, areas = { "aula", "biblioteca", "patio", "cancha", "alberca", "campanario" } },
 				-- Datos de diseño para que el playtest pueda contrastarlos con el runtime.
 				pesosRareza = (function()
 					local t = {}
@@ -1190,6 +1481,26 @@ if RunService:IsStudio() then
 			return {
 				ok = true,
 				coleccionGranja = contarColeccionZona(session.profile, "granja"),
+				ingresoPorMinuto = session.income,
+			}
+		end,
+		LlenarEscuela = function(userId)
+			local session = sesionDe(userId)
+			if not session or not session.ready then
+				return { ok = false, error = "sesion_no_lista" }
+			end
+			for _, item in ipairs(Catalogo.EscuelaLista) do
+				session.profile.owned[item.id] = true
+			end
+			session.income = calcularIngreso(session.profile)
+			session.lastAccrual = os.clock()
+			session.lastCoinSent = -1
+			publicarPerfil(session)
+			enviarEstado(session)
+			programarGuardado(session)
+			return {
+				ok = true,
+				coleccionEscuela = contarColeccionZona(session.profile, "escuela"),
 				ingresoPorMinuto = session.income,
 			}
 		end,
@@ -1325,6 +1636,8 @@ if RunService:IsStudio() then
 			return debugApi.LlenarZoo(userId)
 		elseif accion == "LlenarGranja" then
 			return debugApi.LlenarGranja(userId)
+		elseif accion == "LlenarEscuela" then
+			return debugApi.LlenarEscuela(userId)
 		elseif accion == "ProbarGuardadoIntegrado" then
 			return debugApi.ProbarGuardadoIntegrado(userId)
 		elseif accion == "DiagnosticoGuardado" then

@@ -7,10 +7,12 @@
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local CasaCatalogo = require(ReplicatedStorage:WaitForChild("CasaCatalogo"))
 local MinijuegosCatalogo = require(ReplicatedStorage:WaitForChild("MinijuegosCatalogo"))
+local EscuelaDatos = require(ServerScriptService:WaitForChild("EscuelaDatos"))
 
 local Guardado = {}
 Guardado.__index = Guardado
@@ -43,6 +45,7 @@ function Guardado.nuevoPerfil()
 			muebles = {},
 		},
 		campo = MinijuegosCatalogo.NuevoCampo(),
+		escuela = EscuelaDatos.NuevoEscuela(),
 		stats = {
 			recogidas = 0,
 			repeticiones = 0,
@@ -234,6 +237,9 @@ function Guardado:sanitizar(raw)
 	-- estaciones y logros se validan contra MinijuegosCatalogo. Los perfiles
 	-- anteriores que no tienen "campo" reciben una vez el inventario inicial.
 	perfil.campo = MinijuegosCatalogo.SanitizarCampo(raw.campo)
+	-- Escuela también es aditiva dentro del mismo perfil v4. Sus preguntas y
+	-- respuestas viven solo en el servidor (EscuelaDatos), no en el snapshot.
+	perfil.escuela = EscuelaDatos.SanitizarEscuela(raw.escuela)
 	if type(raw.daily) == "table" and type(raw.daily.dia) == "string" and type(raw.daily.retoId) == "string" then
 		local progreso = type(raw.daily.progreso) == "number" and raw.daily.progreso or 0
 		local meta = type(raw.daily.meta) == "number" and raw.daily.meta or 0

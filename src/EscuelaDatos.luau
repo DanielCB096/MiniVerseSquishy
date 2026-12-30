@@ -12,7 +12,7 @@ Datos.Actividades = {
 		nombre = "Pizarrón de Sumas",
 		descripcion = "Resuelve sumas en el pizarrón antes de que se acabe el tiempo.",
 		recompensaMonedas = 10,
-		limiteSegundos = 30,
+		limiteSegundos = 60,
 		enfriamientoSegundos = 6,
 	},
 	palabras = {
@@ -20,7 +20,7 @@ Datos.Actividades = {
 		nombre = "Pizarrón de Palabras",
 		descripcion = "Completa palabras y elige la opción correcta.",
 		recompensaMonedas = 10,
-		limiteSegundos = 35,
+		limiteSegundos = 75,
 		enfriamientoSegundos = 6,
 	},
 	cuento = {
@@ -28,7 +28,7 @@ Datos.Actividades = {
 		nombre = "Cuento Corto",
 		descripcion = "Lee un cuento breve y responde la pregunta.",
 		recompensaMonedas = 12,
-		limiteSegundos = 45,
+		limiteSegundos = 90,
 		enfriamientoSegundos = 8,
 	},
 	pista = {

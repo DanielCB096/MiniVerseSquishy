@@ -22,6 +22,9 @@ local avisoReto = dataFolder:WaitForChild("AvisoReto") :: RemoteEvent
 local comprarMuebleRemoto = dataFolder:WaitForChild("ComprarMueble") :: RemoteEvent
 local resultadoMueble = dataFolder:WaitForChild("ResultadoMueble") :: RemoteEvent
 local resultadoCampo = dataFolder:WaitForChild("ResultadoCampo") :: RemoteEvent
+local resultadoEscuela = dataFolder:WaitForChild("ResultadoEscuela") :: RemoteEvent
+local preguntaEscuela = dataFolder:WaitForChild("PreguntaEscuela") :: RemoteEvent
+local accionEscuela = dataFolder:WaitForChild("AccionEscuela") :: RemoteEvent
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local screenGui = Instance.new("ScreenGui")
@@ -126,7 +129,7 @@ label(main, {
 	Position = UDim2.fromOffset(88, 17),
 	Size = UDim2.new(1, -110, 0, 20),
 	Font = Enum.Font.GothamBold,
-	Text = "SQUISHY MINIATURA",
+	Text = "SQUISHY TINY WORLD",
 	TextSize = 15,
 	TextColor3 = INK,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -136,9 +139,9 @@ label(main, {
 local collectionTag = label(main, {
 	Name = "EtiquetaColeccion",
 	Position = UDim2.fromOffset(90, 40),
-	Size = UDim2.new(1, -108, 0, 16),
-	Text = "COLECCIÓN TOTAL · ZOO 0/12 · GRANJA 0/12",
-	TextSize = 10.2,
+	Size = UDim2.new(1, -96, 0, 16),
+	Text = "TOTAL 0/56 · ZOO 0/12 · GRANJA 0/12 · ESCUELA 0/12",
+	TextSize = 9.5,
 	TextColor3 = INK_SOFT,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 3,
@@ -340,6 +343,56 @@ local farmMessageLabel = label(farmPanel, {
 local farmMessageUntil = 0
 
 --------------------------------------------------------------------------------
+-- PANEL DE ESCUELA: progreso educativo, pistas y carrera.
+--------------------------------------------------------------------------------
+local schoolShadow = frame(screenGui, "SombraEscuela", UDim2.fromOffset(22, 630), UDim2.fromOffset(362, 90), rgb(111, 81, 139), 0.9, 0)
+addCorner(schoolShadow, 25)
+local schoolPanel = frame(screenGui, "PanelEscuela", UDim2.fromOffset(18, 626), UDim2.fromOffset(362, 90), rgb(252, 247, 255), 0.05, 2)
+addCorner(schoolPanel, 25)
+addStroke(schoolPanel, rgb(204, 183, 237), 2, 0.08)
+
+label(schoolPanel, {
+	Name = "TituloEscuela",
+	Position = UDim2.fromOffset(16, 7),
+	Size = UDim2.new(1, -32, 0, 16),
+	Font = Enum.Font.GothamBold,
+	Text = "ESCUELA · CLASES Y RECREO",
+	TextSize = 12,
+	TextColor3 = rgb(98, 68, 145),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+
+local schoolProgressLabel = label(schoolPanel, {
+	Name = "ProgresoEscuela",
+	Position = UDim2.fromOffset(16, 25),
+	Size = UDim2.new(1, -32, 0, 14),
+	Font = Enum.Font.GothamBold,
+	Text = "Sumas 0 · Palabras 0 · Cuento 0 · Pistas 0/5 · Carrera 0",
+	TextSize = 10.2,
+	TextColor3 = rgb(112, 82, 157),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+})
+
+local SCHOOL_MESSAGE_DEFAULT = "Resuelve ejercicios, encuentra pistas y corre la carrera para ganar monedas."
+local schoolMessageLabel = label(schoolPanel, {
+	Name = "MensajeEscuela",
+	Position = UDim2.fromOffset(16, 43),
+	Size = UDim2.new(1, -32, 0, 42),
+	Font = Enum.Font.GothamMedium,
+	Text = SCHOOL_MESSAGE_DEFAULT,
+	TextSize = 10.2,
+	TextColor3 = INK_SOFT,
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	ZIndex = 3,
+})
+
+local schoolMessageUntil = 0
+
+--------------------------------------------------------------------------------
 -- RETO DIARIO, PISTA Y TIENDA (columna derecha)
 --------------------------------------------------------------------------------
 local function makeButton(parent, name, position, size, text, background, textColor)
@@ -360,6 +413,147 @@ local function makeButton(parent, name, position, size, text, background, textCo
 	button.Parent = parent
 	addCorner(button, 14)
 	return button
+end
+
+--------------------------------------------------------------------------------
+-- MODAL DE PREGUNTA DE ESCUELA: recibe solo opciones y enunciado del servidor.
+--------------------------------------------------------------------------------
+local quizShadow = frame(screenGui, "SombraQuizEscuela", UDim2.new(0.5, 0, 0.30, 2), UDim2.fromOffset(632, 348), rgb(78, 52, 104), 0.8, 50)
+quizShadow.AnchorPoint = Vector2.new(0.5, 0)
+quizShadow.Visible = false
+addCorner(quizShadow, 30)
+
+local quizPanel = frame(screenGui, "PanelQuizEscuela", UDim2.new(0.5, 0, 0.30, -4), UDim2.fromOffset(622, 340), rgb(255, 252, 255), 0.02, 52)
+quizPanel.AnchorPoint = Vector2.new(0.5, 0)
+quizPanel.Visible = false
+addCorner(quizPanel, 28)
+local quizStroke = addStroke(quizPanel, rgb(180, 155, 235), 2.6, 0)
+
+local quizKicker = label(quizPanel, {
+	Name = "Kicker",
+	Position = UDim2.fromOffset(26, 16),
+	Size = UDim2.new(1, -130, 0, 16),
+	Font = Enum.Font.GothamBold,
+	Text = "ESCUELA · PREGUNTA",
+	TextSize = 12,
+	TextColor3 = rgb(130, 94, 180),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 53,
+})
+
+local quizTimer = label(quizPanel, {
+	Name = "TiempoPregunta",
+	Position = UDim2.new(1, -116, 0, 16),
+	Size = UDim2.fromOffset(90, 16),
+	Font = Enum.Font.GothamBold,
+	Text = "30 s",
+	TextSize = 12,
+	TextColor3 = rgb(185, 98, 133),
+	TextXAlignment = Enum.TextXAlignment.Right,
+	ZIndex = 53,
+})
+
+local quizText = label(quizPanel, {
+	Name = "TextoPregunta",
+	Position = UDim2.fromOffset(26, 40),
+	Size = UDim2.new(1, -52, 0, 110),
+	Font = Enum.Font.GothamMedium,
+	Text = "",
+	TextSize = 19,
+	TextColor3 = rgb(78, 54, 106),
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	ZIndex = 53,
+})
+
+local quizQuestion = label(quizPanel, {
+	Name = "Pregunta",
+	Position = UDim2.fromOffset(26, 156),
+	Size = UDim2.new(1, -52, 0, 38),
+	Font = Enum.Font.GothamBold,
+	Text = "",
+	TextSize = 18,
+	TextColor3 = rgb(78, 54, 106),
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	ZIndex = 53,
+})
+
+local quizPayload = nil
+local quizRespondiendo = false
+local quizVisibleUntil = 0
+local quizButtons = {}
+
+local function ocultarQuiz()
+	quizPanel.Visible = false
+	quizShadow.Visible = false
+	quizPayload = nil
+	quizRespondiendo = false
+	for i = 1, 4 do
+		if quizButtons[i] then
+			quizButtons[i].Active = false
+			quizButtons[i].AutoButtonColor = false
+		end
+	end
+end
+
+for i = 1, 4 do
+	local col = (i - 1) % 2
+	local row = math.floor((i - 1) / 2)
+	local button = makeButton(quizPanel, "OpcionEscuela" .. i, UDim2.fromOffset(26 + col * 291, 208 + row * 52), UDim2.fromOffset(278, 44), "", rgb(240, 228, 252), rgb(88, 62, 118))
+	button.TextSize = 15
+	button.ZIndex = 54
+	button.Visible = false
+	button.Activated:Connect(function()
+		if quizRespondiendo or type(quizPayload) ~= "table" then
+			return
+		end
+		local estacionId = quizPayload.estacionId
+		local respuesta = button.Text
+		if type(estacionId) ~= "string" or respuesta == "" then
+			return
+		end
+		quizRespondiendo = true
+		for j = 1, 4 do
+			quizButtons[j].Active = false
+			quizButtons[j].AutoButtonColor = false
+		end
+		accionEscuela:FireServer(estacionId, "responder", respuesta)
+	end)
+	quizButtons[i] = button
+end
+
+local function mostrarPregunta(payload)
+	if type(payload) ~= "table" or type(payload.estacionId) ~= "string" then
+		return
+	end
+	quizPayload = payload
+	quizRespondiendo = false
+	quizKicker.Text = "ESCUELA · " .. string.upper(tostring(payload.actividadNombre or payload.actividad or "PREGUNTA"))
+	local hasStory = type(payload.texto) == "string" and payload.texto ~= ""
+	quizText.Text = hasStory and payload.texto or tostring(payload.enunciado or "")
+	quizText.TextSize = hasStory and 15 or 20
+	quizText.Size = hasStory and UDim2.new(1, -52, 0, 112) or UDim2.new(1, -52, 0, 92)
+	quizQuestion.Text = hasStory and tostring(payload.enunciado or "") or "Elige la respuesta correcta:"
+	local opciones = type(payload.opciones) == "table" and payload.opciones or {}
+	for i = 1, 4 do
+		local button = quizButtons[i]
+		local texto = opciones[i]
+		button.Visible = texto ~= nil
+		button.Text = tostring(texto or "")
+		button.Active = texto ~= nil
+		button.AutoButtonColor = texto ~= nil
+		button.BackgroundColor3 = rgb(240, 228, 252)
+		button.TextColor3 = rgb(88, 62, 118)
+	end
+	local restante = math.max(1, math.floor(tonumber(payload.restanteSegundos) or 30))
+	quizVisibleUntil = os.clock() + restante
+	quizTimer.Text = tostring(restante) .. " s"
+	quizShadow.Visible = true
+	quizPanel.Visible = true
+	quizStroke.Color = rgb(180, 155, 235)
 end
 
 --------------------------------------------------------------------------------
@@ -874,25 +1068,28 @@ end
 --------------------------------------------------------------------------------
 -- ESTADO AUTORITATIVO RECIBIDO DEL SERVIDOR
 --------------------------------------------------------------------------------
-local function actualizarRotacion(apariciones, aparicionesZoo, aparicionesGranja)
+local function actualizarRotacion(apariciones, aparicionesZoo, aparicionesGranja, aparicionesEscuela)
 	local cocina = type(apariciones) == "table" and apariciones or {}
 	local zoo = type(aparicionesZoo) == "table" and aparicionesZoo or {}
 	local granja = type(aparicionesGranja) == "table" and aparicionesGranja or {}
+	local escuela = type(aparicionesEscuela) == "table" and aparicionesEscuela or {}
 	local activosCocina = cocina.activos or 0
 	local celdasCocina = cocina.celdas or 0
 	local activosZoo = zoo.activos or 0
 	local celdasZoo = zoo.celdas or 0
 	local activosGranja = granja.activos or 0
 	local celdasGranja = granja.celdas or 0
-	local puntos = (cocina.puntos or 0) + (zoo.puntos or 0) + (granja.puntos or 0)
+	local activosEscuela = escuela.activos or 0
+	local celdasEscuela = escuela.celdas or 0
+	local puntos = (cocina.puntos or 0) + (zoo.puntos or 0) + (granja.puntos or 0) + (escuela.puntos or 0)
 	local siguiente = 0
-	for _, valor in ipairs({ cocina.siguienteEn or 0, zoo.siguienteEn or 0, granja.siguienteEn or 0 }) do
+	for _, valor in ipairs({ cocina.siguienteEn or 0, zoo.siguienteEn or 0, granja.siguienteEn or 0, escuela.siguienteEn or 0 }) do
 		if valor > 0 and (siguiente == 0 or valor < siguiente) then
 			siguiente = valor
 		end
 	end
 	local sufijo = siguiente > 0 and string.format("%ds", siguiente) or "ok"
-	rotationLabel.Text = string.format("Cocina %d/%d · Zoo %d/%d · Granja %d/%d · %d pts · %s", activosCocina, celdasCocina, activosZoo, celdasZoo, activosGranja, celdasGranja, puntos, sufijo)
+	rotationLabel.Text = string.format("C %d/%d · Z %d/%d · G %d/%d · E %d/%d · %d pts · %s", activosCocina, celdasCocina, activosZoo, celdasZoo, activosGranja, celdasGranja, activosEscuela, celdasEscuela, puntos, sufijo)
 end
 
 local function actualizarTienda(estado)
@@ -1070,6 +1267,53 @@ local function mostrarResultadoCampo(payload)
 	end
 end
 
+local function actualizarEscuela(escuela)
+	local data = type(escuela) == "table" and escuela or {}
+	local aciertos = type(data.aciertos) == "table" and data.aciertos or {}
+	local pista = type(data.pista) == "table" and data.pista or {}
+	local carreras = type(data.carreras) == "table" and data.carreras or {}
+	local encontradas = type(pista.encontradas) == "table" and pista.encontradas or {}
+	local totalPistas = tonumber(pista.total) or 5
+	local cuentaPistas = 0
+	for _, valor in pairs(encontradas) do
+		if valor == true then
+			cuentaPistas += 1
+		end
+	end
+	local marca = pista.completada == true and " ✓" or ""
+	schoolProgressLabel.Text = string.format(
+		"Sumas %d · Palabras %d · Cuento %d · Pistas %d/%d%s · Carrera %d",
+		tonumber(aciertos.sumas) or 0, tonumber(aciertos.palabras) or 0, tonumber(aciertos.cuento) or 0,
+		cuentaPistas, totalPistas, marca, tonumber(carreras.carrera_escuela) or 0
+	)
+	if os.clock() >= schoolMessageUntil then
+		schoolMessageLabel.Text = SCHOOL_MESSAGE_DEFAULT
+		schoolMessageLabel.TextColor3 = INK_SOFT
+	end
+end
+
+local function mostrarResultadoEscuela(payload)
+	if type(payload) ~= "table" then
+		return
+	end
+	schoolMessageUntil = os.clock() + 7
+	if payload.ok == true then
+		schoolMessageLabel.Text = "✓ " .. tostring(payload.mensaje or "Actividad de escuela completada.")
+		schoolMessageLabel.TextColor3 = rgb(86, 74, 162)
+	else
+		schoolMessageLabel.Text = "✗ " .. tostring(payload.mensaje or "Solicitud rechazada por el servidor.")
+		schoolMessageLabel.TextColor3 = rgb(190, 72, 95)
+	end
+	local codigo = tostring(payload.codigo or "")
+	local cierra = payload.cerrarPregunta == true
+	if not cierra and type(quizPayload) == "table" and payload.estacionId == quizPayload.estacionId then
+		cierra = codigo == "acertado" or codigo == "respuesta_incorrecta" or codigo == "tiempo_agotado" or codigo == "sin_sesion" or codigo == "sesion_otra_estacion" or codigo == "respuesta_invalida"
+	end
+	if cierra then
+		ocultarQuiz()
+	end
+end
+
 local lastCoins = nil
 local coinTween = nil
 
@@ -1088,16 +1332,19 @@ local function aplicarEstado(estado)
 	end
 
 	collectionLabel.Text = tostring(estado.coleccion or 0) .. " / " .. tostring(estado.total or Catalogo.TotalGlobal)
-	collectionTag.Text = "COLECCIÓN TOTAL · ZOO " .. tostring(estado.coleccionZoo or 0) .. "/" .. tostring(estado.totalZoo or Catalogo.TotalZoo)
+	collectionTag.Text = "TOTAL " .. tostring(estado.coleccion or 0) .. "/" .. tostring(estado.total or Catalogo.TotalGlobal)
+		.. " · ZOO " .. tostring(estado.coleccionZoo or 0) .. "/" .. tostring(estado.totalZoo or Catalogo.TotalZoo)
 		.. " · GRANJA " .. tostring(estado.coleccionGranja or 0) .. "/" .. tostring(estado.totalGranja or Catalogo.TotalGranja)
+		.. " · ESCUELA " .. tostring(estado.coleccionEscuela or 0) .. "/" .. tostring(estado.totalEscuela or Catalogo.TotalEscuela)
 	coinsLabel.Text = formatNumber(estado.monedas) .. " monedas"
 	rateLabel.Text = "+" .. tostring(estado.ingresoPorMinuto or 0) .. "/min"
-	actualizarRotacion(estado.apariciones, estado.aparicionesZoo, estado.aparicionesGranja)
+	actualizarRotacion(estado.apariciones, estado.aparicionesZoo, estado.aparicionesGranja, estado.aparicionesEscuela)
 	actualizarTienda(estado)
 	actualizarDiario(estado.daily)
 	actualizarPista(estado.pista)
 	actualizarCasa(estado)
 	actualizarCampo(estado.campo)
+	actualizarEscuela(estado.escuela)
 
 	local pendientes = estado.pendientes or {}
 	for _, rarezaKey in ipairs(Catalogo.OrdenRarezas) do
@@ -1227,9 +1474,24 @@ end)
 resultadoCompra.OnClientEvent:Connect(mostrarResultadoCompra)
 resultadoMueble.OnClientEvent:Connect(mostrarResultadoMueble)
 resultadoCampo.OnClientEvent:Connect(mostrarResultadoCampo)
+resultadoEscuela.OnClientEvent:Connect(mostrarResultadoEscuela)
+preguntaEscuela.OnClientEvent:Connect(mostrarPregunta)
 avisoReto.OnClientEvent:Connect(mostrarAvisoReto)
 
 RunService.RenderStepped:Connect(function()
+	if quizPanel.Visible then
+		local restante = math.ceil(quizVisibleUntil - os.clock())
+		if restante <= 0 then
+			if not quizRespondiendo then
+				ocultarQuiz()
+				schoolMessageUntil = os.clock() + 4
+				schoolMessageLabel.Text = "✗ Se agotó el tiempo de la pregunta."
+				schoolMessageLabel.TextColor3 = rgb(190, 72, 95)
+			end
+		else
+			quizTimer.Text = tostring(restante) .. " s"
+		end
+	end
 	if not panelPista.Visible or not pistaObjetivoPos then
 		return
 	end

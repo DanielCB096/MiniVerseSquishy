@@ -1,8 +1,8 @@
 -- Vitrina
--- Exhibe automáticamente la colección del propietario en tres configuraciones
--- de datos: cocina (20 plazas), zoo (12) y granja (12). El mismo constructor y
--- posicionador sirve para todas; solo cambian catálogo de zona, límites por
--- rareza y distribución de estantes.
+-- Exhibe automáticamente la colección del propietario en cuatro configuraciones
+-- de datos: cocina (20 plazas), zoo (12), granja (12) y escuela (12). El mismo
+-- constructor y posicionador sirve para todas; solo cambian catálogo de zona,
+-- límites por rareza y distribución de estantes.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -12,9 +12,11 @@ local root = workspace:WaitForChild("SquishyMiniatura")
 local vitrina = root:WaitForChild("VitrinaPersonal")
 local vitrinaZoo = root:WaitForChild("Zoo"):WaitForChild("VitrinaZoo")
 local vitrinaGranja = root:WaitForChild("Granja"):WaitForChild("VitrinaGranja")
+local vitrinaEscuela = root:WaitForChild("Escuela"):WaitForChild("VitrinaEscuela")
 local plantillas = ServerStorage:WaitForChild("SquishyMiniaturaPlantillas")
 local plantillasZoo = ServerStorage:WaitForChild("ZooPlantillas")
 local plantillasGranja = ServerStorage:WaitForChild("GranjaPlantillas")
+local plantillasEscuela = ServerStorage:WaitForChild("EscuelaPlantillas")
 local perfilEvent = ServerStorage:WaitForChild("SquishyEventos"):WaitForChild("PerfilActualizado") :: BindableEvent
 
 local SHELF_TOPS = {
@@ -107,6 +109,18 @@ local VITRINAS = {
 		generacion = 0,
 		exhibidos = vitrinaGranja:WaitForChild("Exhibidos"),
 		caseCF = vitrinaGranja.WorldPivot,
+	},
+	{
+		nombre = "escuela",
+		zona = "escuela",
+		model = vitrinaEscuela,
+		plantillas = plantillasEscuela,
+		total = Catalogo.TotalEscuela,
+		limites = Catalogo.TotalesRarezaPorZona.escuela,
+		posicionX = posicionXGranja,
+		generacion = 0,
+		exhibidos = vitrinaEscuela:WaitForChild("Exhibidos"),
+		caseCF = vitrinaEscuela.WorldPivot,
 	},
 }
 for _, config in ipairs(VITRINAS) do

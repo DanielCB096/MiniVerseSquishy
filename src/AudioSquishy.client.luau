@@ -19,6 +19,7 @@ local sonidoCojin = dataFolder:WaitForChild("SonidoCojin") :: RemoteEvent
 local resultadoMueble = dataFolder:WaitForChild("ResultadoMueble") :: RemoteEvent
 local sonidoZoo = dataFolder:WaitForChild("SonidoZoo") :: RemoteEvent
 local sonidoCampo = dataFolder:WaitForChild("SonidoCampo") :: RemoteEvent
+local sonidoEscuela = dataFolder:WaitForChild("SonidoEscuela") :: RemoteEvent
 
 local GRUPO_POR_RAREZA = {
 	Comun = "collect_comun",
@@ -223,5 +224,19 @@ sonidoCampo.OnClientEvent:Connect(function(accion)
 		evento("campo_completar", "buy")
 	elseif accion == "rechazar" then
 		evento("campo_rechazo", "reject")
+	end
+end)
+
+-- Escuela: reutiliza el set ASMR existente. El servidor manda la categoría
+-- (inicio, pista, checkpoint, completar o rechazo); aquí solo se elige un grupo.
+sonidoEscuela.OnClientEvent:Connect(function(accion)
+	if accion == "iniciar" then
+		evento("escuela_iniciar", "squash")
+	elseif accion == "pista" or accion == "checkpoint" then
+		evento("escuela_" .. accion, "pop")
+	elseif accion == "completar" then
+		evento("escuela_completar", "buy")
+	elseif accion == "rechazar" then
+		evento("escuela_rechazo", "reject")
 	end
 end)

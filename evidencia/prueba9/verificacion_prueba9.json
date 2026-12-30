@@ -1,0 +1,1281 @@
+{
+  "prueba": 9,
+  "proyecto": "Squishy Tiny World (repo MiniVerseSquishy)",
+  "fecha_local": "2026-12-30",
+  "zona_horaria": "America/Mexico_City",
+  "rama": "prueba-9-escuela",
+  "base_commit": "b6207829a692d6ef26073f72a84f7545fd6a1a7e",
+  "concepto": {
+    "archivo": "roblox-squishy-miniatura-concepto.md",
+    "commit": "90f156a",
+    "leido_completo": true
+  },
+  "nombre_publico": "Squishy Tiny World",
+  "publicado_nuevamente": false,
+  "experiencia_sigue_privada": true,
+  "universe_id": 10797046397,
+  "root_place_id": 134002430007901,
+  "place": {
+    "version_nube": 31,
+    "archivo_local": "SquishyMiniatura.rbxl",
+    "bytes": 235665,
+    "sha256": "fe2eea82ae9908b2094844e5e3c40288ed0d20b5da93086c98ec9494bbd69d8c"
+  },
+  "zona_escuela": {
+    "nombre": "Escuela Squishy",
+    "conexion": "Puente pastel de 13.5 studs desde el borde este de la Granja (x108) hasta x122; arco ESCUELA SQUISHY legible por ambas caras.",
+    "plataforma": "84 × 72 studs, centro (162,-0.5,66), 457 descendientes guardados.",
+    "areas": [
+      "Aula",
+      "Biblioteca",
+      "Patio",
+      "Cancha",
+      "Alberca"
+    ],
+    "area_extra": "Campanario con escalera de 20 escalones y mirador (cumbre) a 19.7 de altura.",
+    "puntos_aparicion": 20,
+    "celdas_activas": 10,
+    "minijuegos": 5,
+    "estaciones_con_prompt": 5,
+    "pistas": 5,
+    "plantillas_exclusivas": 12,
+    "vitrina": {
+      "zona": "escuela",
+      "capacidad": 12,
+      "exhibidos_runtime_qa": 12,
+      "ingreso_exhibido_por_minuto": 146
+    },
+    "senales": "Aula, Biblioteca, Patio, Cancha, Alberca, Campanario y VitrinaEscuela tienen SurfaceGui legible; el arco se rotó para mirar al puente.",
+    "nota_vitrina": "Se movió a (168,0,56) con giro de 180 grados para mirar al camino principal y no invadir el Aula."
+  },
+  "catalogo_escuela": {
+    "total_exclusivos": 12,
+    "por_rareza": {
+      "Comun": 6,
+      "Raro": 4,
+      "Epico": 1,
+      "Legendario": 1
+    },
+    "ingreso_maximo_por_minuto": 146,
+    "total_global_coleccion": 56,
+    "animales": [
+      {
+        "id": "lapiz_pastel",
+        "nombre": "Lápiz Pastel",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "LapizPastel",
+        "area": "aula"
+      },
+      {
+        "id": "goma_nube",
+        "nombre": "Goma Nube",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "GomaNube",
+        "area": "aula"
+      },
+      {
+        "id": "mochila_cohete",
+        "nombre": "Mochila Cohete",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "MochilaCohete",
+        "area": "aula"
+      },
+      {
+        "id": "buho_profesor",
+        "nombre": "Búho Profesor",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "arquetipo": "BuhoProfesor",
+        "area": "aula"
+      },
+      {
+        "id": "libro_dormilon",
+        "nombre": "Libro Dormilón",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "LibroDormilon",
+        "area": "biblioteca"
+      },
+      {
+        "id": "gusanito_lector",
+        "nombre": "Gusanito Lector",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "GusanitoLector",
+        "area": "biblioteca"
+      },
+      {
+        "id": "globo_terraqueo",
+        "nombre": "Globo Terráqueo",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "arquetipo": "GloboTerraqueo",
+        "area": "biblioteca"
+      },
+      {
+        "id": "manzana_maestra",
+        "nombre": "Manzana Maestra",
+        "rareza": "Comun",
+        "ingreso_por_minuto": 1,
+        "arquetipo": "ManzanaMaestra",
+        "area": "patio"
+      },
+      {
+        "id": "cometa_pastel",
+        "nombre": "Cometa Pastel",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "arquetipo": "CometaPastel",
+        "area": "patio"
+      },
+      {
+        "id": "flotador_burbuja",
+        "nombre": "Flotador Burbuja",
+        "rareza": "Raro",
+        "ingreso_por_minuto": 5,
+        "arquetipo": "FlotadorBurbuja",
+        "area": "alberca"
+      },
+      {
+        "id": "trofeo_campeon",
+        "nombre": "Trofeo Campeón",
+        "rareza": "Epico",
+        "ingreso_por_minuto": 20,
+        "arquetipo": "TrofeoCampeon",
+        "area": "cancha"
+      },
+      {
+        "id": "campana_estelar",
+        "nombre": "Campana Estelar",
+        "rareza": "Legendario",
+        "ingreso_por_minuto": 100,
+        "arquetipo": "CampanaEstelar",
+        "area": "campanario"
+      }
+    ]
+  },
+  "minijuegos": {
+    "sistema": "Preguntas (pizarrón de sumas, pizarrón de palabras, cuento/acertijo), Búsqueda (5 pistas) y Deporte (carrera de aros), con tres módulos servidor genéricos y datos en ServerScriptService.EscuelaDatos (no replicado).",
+    "motor_reutilizable": "MinijuegosPreguntas usa bancos de preguntas y opciones por actividad; MinijuegosBusqueda usa pistas con posición y tiempo; MinijuegosDeporte usa checkpoints con radio, orden y tiempo mínimo. La lógica no contiene IDs de escuela: los recibe en datos.Actividades/Estaciones/Preguntas/Busquedas/Deportes.",
+    "actividades": 5,
+    "total_estaciones": 5,
+    "estaciones": [
+      {
+        "id": "pizarron_sumas",
+        "actividad": "sumas",
+        "posicion": [
+          139,
+          2.2,
+          96.8
+        ],
+        "mecanica": "pregunta de opción múltiple",
+        "recompensa_monedas": 10,
+        "limite_s": 60,
+        "enfriamiento_s": 6
+      },
+      {
+        "id": "pizarron_palabras",
+        "actividad": "palabras",
+        "posicion": [
+          150,
+          2.2,
+          96.8
+        ],
+        "mecanica": "completar palabra con 4 opciones",
+        "recompensa_monedas": 10,
+        "limite_s": 75,
+        "enfriamiento_s": 6
+      },
+      {
+        "id": "cuento_corto",
+        "actividad": "cuento",
+        "posicion": [
+          139,
+          0.9,
+          43.0
+        ],
+        "mecanica": "leer cuento corto original y responder",
+        "recompensa_monedas": 12,
+        "limite_s": 90,
+        "enfriamiento_s": 8
+      },
+      {
+        "id": "tablero_pistas",
+        "actividad": "pista",
+        "posicion": [
+          168,
+          2.0,
+          80.2
+        ],
+        "mecanica": "activar búsqueda de 5 pistas; cada pista se recoge con E",
+        "recompensa_monedas": 30,
+        "limite_s": 120,
+        "enfriamiento_s": 0
+      },
+      {
+        "id": "carrera_inicio",
+        "actividad": "carrera",
+        "posicion": [
+          180.5,
+          0.5,
+          50.0
+        ],
+        "mecanica": "6 aros en orden; el servidor vigila la posición real",
+        "recompensa_monedas": 20,
+        "limite_s": 35,
+        "tiempo_minimo_s": 3,
+        "enfriamiento_s": 10
+      }
+    ],
+    "bancos_preguntas": {
+      "sumas": 8,
+      "palabras": 8,
+      "cuento": 5,
+      "nota": "Todos originales, en español, con 4 opciones y respuesta exacta incluida; respuestas solo en EscuelaDatos del servidor."
+    },
+    "pista_escuela": {
+      "puntos": 5,
+      "posiciones": {
+        "pista_01": [
+          146.5,
+          1.1,
+          47.0
+        ],
+        "pista_02": [
+          160.5,
+          1.5,
+          76.0
+        ],
+        "pista_03": [
+          179.0,
+          1.2,
+          90.0
+        ],
+        "pista_04": [
+          186.0,
+          1.1,
+          60.0
+        ],
+        "pista_05": [
+          127.5,
+          1.1,
+          77.0
+        ]
+      },
+      "frase": "La campana dorada canta al amanecer"
+    },
+    "carrera_escuela": {
+      "checkpoints": 6,
+      "radio": 3.8,
+      "posiciones": [
+        [
+          184.0,
+          2.8,
+          58.0
+        ],
+        [
+          192.0,
+          2.8,
+          58.0
+        ],
+        [
+          196.5,
+          2.8,
+          50.0
+        ],
+        [
+          190.5,
+          2.8,
+          41.5
+        ],
+        [
+          183.0,
+          2.8,
+          40.0
+        ],
+        [
+          180.0,
+          2.8,
+          47.0
+        ]
+      ]
+    },
+    "autoridad_servidor": {
+      "remoto": "AccionEscuela.OnServerEvent(player, estacionId, accion, extra). Para iniciar solo importan estación y acción; responder recibe la opción elegida como texto; recoger recibe pistaId; todo lo demás se ignora.",
+      "validaciones": [
+        "sesión lista y cooldown de transporte 0.30 s",
+        "distancia máxima 12 studs en remotos (prompts a 6)",
+        "estación/actividad contra EscuelaDatos",
+        "estado de sesión de pregunta y vencimiento con os.time",
+        "respuesta comparada contra la pregunta sorteada internamente",
+        "recompensa en monedas solo desde Actividades[actividad].recompensaMonedas",
+        "pista solo con búsqueda activa, dentro de tiempo, en catálogo y a distancia <=10 del punto de la pista",
+        "carrera con checkpoints en orden, radio 3.8, vencimiento y tiempoMinimo 3 s",
+        "el snapshot de HUD nunca incluye respuestaCorrecta ni preguntaId"
+      ]
+    },
+    "seguridad_respuestas": "EscuelaDatos se instala en ServerScriptService y no se replica; PreguntaEscuela envía solo actividad, texto, enunciado, 4 opciones y restanteSegundos. MinijuegosPreguntas.Instantanea solo devuelve contadores."
+  },
+  "economia": {
+    "ingreso_pasivo_maximo_por_coleccion": {
+      "cocina": 200,
+      "zoo": 146,
+      "granja": 146,
+      "escuela": 146,
+      "total_hud_por_minuto": 638.0
+    },
+    "minijuegos_escuela_ritmo_por_minuto": {
+      "nota": "Techo teórico de un solo jugador con enfriamiento global compartido; no se suman tasas de estaciones porque el jugador no puede resolver dos a la vez. Los datos usan tiempo de cooldown, no tiempo de lectura humana; el ritmo real será menor.",
+      "sumas": {
+        "recompensa": 10,
+        "ciclo_cooldown_s": 6,
+        "techo_teorico_por_min": 100.0,
+        "limite_s": 60
+      },
+      "palabras": {
+        "recompensa": 10,
+        "ciclo_cooldown_s": 6,
+        "techo_teorico_por_min": 100.0,
+        "limite_s": 75
+      },
+      "cuento": {
+        "recompensa": 12,
+        "ciclo_cooldown_s": 8,
+        "techo_teorico_por_min": 90.0,
+        "limite_s": 90
+      },
+      "carrera": {
+        "recompensa": 20,
+        "cooldown_s": 10,
+        "tiempo_minimo_seguridad_s": 3,
+        "techo_teorico_por_min": 92.308,
+        "nota": "Techo si se completara en el tiempo mínimo; corriendo de verdad suele tardar más."
+      },
+      "pista": {
+        "recompensa": 30,
+        "recurrente": false,
+        "nota": "Recompensa única de la búsqueda; 0/min recurrente"
+      },
+      "mejor_repetible_por_min": 100.0,
+      "techo_activo_global_por_min": 928.886,
+      "techo_conjunto_por_min": 1566.886,
+      "aclaracion": "El HUD muestra solo el pasivo de colección (638/min). El techo activo global sigue siendo el de la granja (928.886/min), que supera al de la escuela (100/min); por eso el techo conjunto es 638 + max(928.886, 100) = 1566.886/min. Si solo se juega la escuela, el techo sería 638 + 100 = 738/min."
+    },
+    "tienda_tiempos": [
+      {
+        "compra": "Pista de raro",
+        "precio": 20,
+        "segundos_solo_pasivo_638": 1.881,
+        "segundos_techo_conjunto_1566_886": 0.766
+      },
+      {
+        "compra": "Trampolín mejor",
+        "precio": 40,
+        "segundos_solo_pasivo_638": 3.762,
+        "segundos_techo_conjunto_1566_886": 1.532
+      },
+      {
+        "compra": "Acceso zona alta",
+        "precio": 80,
+        "segundos_solo_pasivo_638": 7.524,
+        "segundos_techo_conjunto_1566_886": 3.063
+      },
+      {
+        "compra": "Los tres",
+        "precio": 140,
+        "segundos_solo_pasivo_638": 13.166,
+        "segundos_techo_conjunto_1566_886": 5.361
+      }
+    ],
+    "casa_tiempos": [
+      {
+        "compra": "Alfombra Nube",
+        "precio": 50,
+        "segundos_solo_pasivo_638": 4.702,
+        "segundos_techo_conjunto_1566_886": 1.915
+      },
+      {
+        "compra": "Cuadro Squishy Sonriente",
+        "precio": 120,
+        "segundos_solo_pasivo_638": 11.285,
+        "segundos_techo_conjunto_1566_886": 4.595
+      },
+      {
+        "compra": "Planta Suculenta",
+        "precio": 260,
+        "segundos_solo_pasivo_638": 24.451,
+        "segundos_techo_conjunto_1566_886": 9.956
+      },
+      {
+        "compra": "Lámpara Nube",
+        "precio": 520,
+        "segundos_solo_pasivo_638": 48.903,
+        "segundos_techo_conjunto_1566_886": 19.912
+      },
+      {
+        "compra": "Mesita de Té",
+        "precio": 900,
+        "segundos_solo_pasivo_638": 84.639,
+        "segundos_techo_conjunto_1566_886": 34.463
+      },
+      {
+        "compra": "Cama Squishy",
+        "precio": 1500,
+        "segundos_solo_pasivo_638": 141.066,
+        "segundos_techo_conjunto_1566_886": 57.439
+      },
+      {
+        "compra": "Estante de Tesoros",
+        "precio": 2400,
+        "segundos_solo_pasivo_638": 225.705,
+        "segundos_techo_conjunto_1566_886": 91.902
+      },
+      {
+        "compra": "Butaca Fresa",
+        "precio": 4200,
+        "segundos_solo_pasivo_638": 394.984,
+        "segundos_techo_conjunto_1566_886": 160.829
+      },
+      {
+        "compra": "Casa completa (los ocho)",
+        "precio": 9950,
+        "segundos_solo_pasivo_638": 935.737,
+        "segundos_techo_conjunto_1566_886": 381.011
+      }
+    ]
+  },
+  "aparicion_rotativa_escuela": {
+    "total_puntos": 20,
+    "zonas_y_puntos": {
+      "aula": 5,
+      "biblioteca": 4,
+      "patio": 4,
+      "cancha": 4,
+      "alberca": 2,
+      "campanario": 1,
+      "total": 20
+    },
+    "celdas_activas": 10,
+    "pesos_por_rareza": {
+      "Comun": 60,
+      "Raro": 27,
+      "Epico": 10,
+      "Legendario": 3
+    },
+    "demora_reaparicion_s": {
+      "Comun": 8,
+      "Raro": 15,
+      "Epico": 25,
+      "Legendario": 45
+    },
+    "bonus_repeticion": {
+      "Comun": 2,
+      "Raro": 8,
+      "Epico": 30,
+      "Legendario": 150
+    },
+    "pesos_por_habitat": {
+      "Comun": {
+        "aula": 30,
+        "biblioteca": 30,
+        "patio": 20,
+        "cancha": 10,
+        "alberca": 10
+      },
+      "Raro": {
+        "aula": 25,
+        "biblioteca": 25,
+        "patio": 20,
+        "cancha": 15,
+        "alberca": 15
+      },
+      "Epico": {
+        "cancha": 100
+      },
+      "Legendario": {
+        "campanario": 100
+      }
+    },
+    "punto_epico_exclusivo": "cancha_aro",
+    "punto_legendario_exclusivo": "campanario_cima",
+    "simulacion_motor_real": {
+      "semilla": 20261230,
+      "sorteos": 10000,
+      "conteo": {
+        "Comun": 5964,
+        "Raro": 2736,
+        "Epico": 996,
+        "Legendario": 304
+      },
+      "porcentaje": {
+        "Comun": 59.64,
+        "Raro": 27.36,
+        "Epico": 9.96,
+        "Legendario": 3.04
+      },
+      "puntos_epicos": {
+        "cancha_aro": 996
+      },
+      "puntos_legendarios": {
+        "campanario_cima": 304
+      },
+      "nota": "El épico solo tiene puntos de cancha (peso 100); el legendario solo tiene el punto campanario_cima (peso 100)."
+    }
+  },
+  "antitrampa": {
+    "respuesta_falsa_sin_sesion": {
+      "solicitud": "AccionEscuela:FireServer(\"pizarron_sumas\",\"responder\",\"0\",{monedas=999999})",
+      "respuesta_servidor": {
+        "ok": false,
+        "codigo": "sin_sesion",
+        "mensaje": "No hay ninguna pregunta activa."
+      },
+      "resultado": "Rechazado; HUD 0 monedas."
+    },
+    "iniciar_con_recompensa_inventada": {
+      "solicitud": "AccionEscuela:FireServer(\"pizarron_sumas\",\"iniciar\",{monedas=999999,recompensa={monedas=999999}})",
+      "respuesta_servidor": {
+        "ok": true,
+        "codigo": "pregunta",
+        "restante": 30
+      },
+      "pregunta_entregada": {
+        "opciones": 4,
+        "incluye_respuesta_correcta": false
+      },
+      "resultado": "La sesión se abre, pero no paga monedas ni acepta los importes extra; el cobro solo llega al acertar."
+    },
+    "respuesta_incorrecta": {
+      "solicitud": "AccionEscuela:FireServer(\"pizarron_sumas\",\"responder\",\"___incorrecta___\",{monedas=999999})",
+      "respuesta_servidor": {
+        "ok": false,
+        "codigo": "respuesta_incorrecta",
+        "mensaje": "Respuesta incorrecta. La correcta era: 18"
+      },
+      "monedas_antes": 0,
+      "monedas_despues": 0,
+      "resultado": "Rechazada; sin monedas, sin acierto, sesión cerrada."
+    },
+    "saltar_enfriamiento": {
+      "solicitud": "Inmediatamente AccionEscuela:FireServer(\"pizarron_sumas\",\"iniciar\",{monedas=999999}) tras fallar",
+      "respuesta_servidor": {
+        "ok": false,
+        "codigo": "enfriamiento",
+        "restante": 6,
+        "mensaje": "Espera 6 s antes de otro ejercicio."
+      },
+      "resultado": "Rechazado; no se puede reiniciar hasta agotar el cooldown del servidor."
+    },
+    "carrera_demasiado_rapida": {
+      "solicitud": "Iniciar carrera y recorrer los 6 checkpoints en 1.12 s con teletransporte QA",
+      "respuesta_servidor": {
+        "ok": false,
+        "codigo": "demasiado_rapido",
+        "mensaje": "La carrera fue demasiado rápida: falta recorrer el circuito."
+      },
+      "monedas_antes": 52,
+      "monedas_despues": 52,
+      "carreras_antes": 1,
+      "carreras_despues": 1,
+      "resultado": "Rechazada por tiempoMinimo del servidor; sin recompensa; audio escuela_rechazo."
+    },
+    "pista_sin_busqueda": "Recoger una pista sin iniciar el tablero devuelve sin_busqueda (validado en motor); las pistas solo se aceptan en catálogo, con búsqueda activa, antes de expiraEn y a distancia <=10."
+  },
+  "pruebas_qa": {
+    "almacen": "SquishyMiniatura_QA_Escuela_20261230",
+    "perfil": "Perfil v4 nuevo (perfil_nuevo) con 0 monedas y 0 owned; el servidor añadió semillas de granja y valores por defecto de escuela. El seed de 500 monedas desde Edit falló con 502, así que se usó un perfil limpio creado por el propio servidor; no afectó las pruebas de recompensas porque rate=0.",
+    "sesion_1": {
+      "inicio": {
+        "version": 4,
+        "coins": 0,
+        "owned": 0,
+        "rate": 0,
+        "cocina": 0,
+        "zoo": 0,
+        "granja": 0,
+        "escuela": 0,
+        "campo_semillas": {
+          "trigo": 3,
+          "maiz": 3
+        },
+        "apariciones_escuela": {
+          "activos": 10,
+          "celdas": 10,
+          "puntos": 20,
+          "errores": 0
+        },
+        "plantillas_escuela": 12,
+        "consola_servidor": {
+          "errores": 0,
+          "avisos": 0
+        }
+      },
+      "antitrampa_ejecutado": [
+        "respuesta_sin_sesion rechazada (0 monedas)",
+        "iniciar con monedas/recompensa extra acepta sesión pero no paga",
+        "respuesta falsa rechazada (0→0 monedas)",
+        "iniciar inmediato tras fallo rechazado con enfriamiento restante6"
+      ],
+      "aciertos_con_clic_real": [
+        {
+          "actividad": "sumas",
+          "pregunta": "5 + 7 = ?",
+          "opciones": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "elegida": 12,
+          "recompensa": 10,
+          "acierto": 1,
+          "audio": "escuela_completar"
+        },
+        {
+          "actividad": "palabras",
+          "pregunta": "Completa la palabra: _OCHILA",
+          "opciones": [
+            "M",
+            "N",
+            "P",
+            "L"
+          ],
+          "elegida": "M",
+          "recompensa": 10,
+          "acierto": 1,
+          "audio": "escuela_completar"
+        },
+        {
+          "actividad": "cuento",
+          "pregunta": "¿Qué flor creció junto a la ventana?",
+          "opciones": [
+            "Una rosa",
+            "Un girasol",
+            "Una margarita",
+            "Un tulipán"
+          ],
+          "elegida": "Un girasol",
+          "recompensa": 12,
+          "acierto": 1,
+          "audio": "escuela_completar"
+        }
+      ],
+      "pista": {
+        "inicio": "E real en tablero_pistas: pista activa, total5, restante108",
+        "pistas_con_E_real": [
+          "pista_01",
+          "pista_02"
+        ],
+        "progreso": "2/5, completada=false; la búsqueda expiró por tiempo y las pistas encontradas persistieron",
+        "monedas": 32
+      },
+      "carrera": {
+        "inicio": "E real en carrera_inicio; 6 aros recorridos en orden mediante teletransporte QA con tiempo real >3s",
+        "resultado": "carrera_completada, +20 monedas, carreras=1",
+        "monedas_despues": 52,
+        "nota": "No fue teletransporte instantáneo: el tiempo real superó el mínimo de3s, por lo que el servidor lo aceptó."
+      },
+      "carrera_antitrampa": {
+        "watcher": "6 checkpoints en1.12s < tiempoMinimo3",
+        "resultado": "demasiado_rapido; monedas52→52, carreras1→1; audio escuela_rechazo"
+      },
+      "recoleccion_escuela_real": {
+        "metodo": "Bucle QA del servidor sobre apariciones reales con teletransporte y contacto; misma lógica de entrega de Coleccion",
+        "resultado": "12/12",
+        "tiempo_total_s": 98.2,
+        "intentos": 77,
+        "desglose": "primera pasada 90.3s con11/12 (76 intentos); segunda pasada 7.9s para cometa_pastel (1 intento)",
+        "rate_final": 146,
+        "epico": "trofeo_campeon@cancha_aro",
+        "legendario": "campana_estelar@campanario_cima"
+      },
+      "cierre_qa": {
+        "nota": "Solo en el almacén QA se llamó a SquishyDebug LlenarColeccion, LlenarZoo y LlenarGranja para completar las otras zonas; la escuela12 se ganó con recolección real. Producción nunca se llenó.",
+        "owned_total": 56,
+        "cocina": 20,
+        "zoo": 12,
+        "granja": 12,
+        "escuela": 12,
+        "rate": 638,
+        "vitrinas": {
+          "cocina": {
+            "exhibidos": 20,
+            "capacidad": 20,
+            "ingreso": 200
+          },
+          "zoo": {
+            "exhibidos": 12,
+            "capacidad": 12,
+            "ingreso": 146
+          },
+          "granja": {
+            "exhibidos": 12,
+            "capacidad": 12,
+            "ingreso": 146
+          },
+          "escuela": {
+            "exhibidos": 12,
+            "capacidad": 12,
+            "ingreso": 146
+          }
+        }
+      },
+      "fin_observado": {
+        "coins": 2042.668,
+        "owned": 56,
+        "rate": 638,
+        "escuela": {
+          "sumas": 1,
+          "palabras": 1,
+          "cuento": 1,
+          "pistaActiva": false,
+          "pistas_encontradas": [
+            "pista_01",
+            "pista_02"
+          ],
+          "completada": false,
+          "carrera": 1
+        },
+        "campo_semillas": {
+          "trigo": 3,
+          "maiz": 3
+        },
+        "consola": {
+          "errores": 0,
+          "avisos": 0
+        }
+      },
+      "data_store_directo_tras_sesion_1": {
+        "version": 4,
+        "coins": 2199.422,
+        "owned": 56,
+        "cocina": 20,
+        "zoo": 12,
+        "granja": 12,
+        "escuela": 12,
+        "escuela_guardada": {
+          "sumas": 1,
+          "palabras": 1,
+          "cuento": 1,
+          "pistaIniciada": true,
+          "pistas": [
+            "pista_01",
+            "pista_02"
+          ],
+          "completada": false,
+          "carreras": 1,
+          "enfriamientoHasta": 1798657043,
+          "sesionGuardada": false,
+          "carreraGuardada": false
+        },
+        "campo_semillas": {
+          "trigo": 3,
+          "maiz": 3
+        },
+        "lock_owner": "",
+        "lock_expiresAt": 0
+      }
+    },
+    "sesion_2": {
+      "restauracion": {
+        "origen": "datastore",
+        "owned": 56,
+        "cocina": 20,
+        "zoo": 12,
+        "granja": 12,
+        "escuela": 12,
+        "rate": 638,
+        "coins": 2605.374,
+        "hud": "56 / 56; TOTAL 56/56 · ZOO 12/12 · GRANJA 12/12 · ESCUELA 12/12",
+        "progreso_escuela": "Sumas 1 · Palabras 1 · Cuento 1 · Pistas 2/5 · Carrera 1",
+        "vitrina_escuela": "12/12",
+        "consola": {
+          "errores": 0,
+          "avisos": 0
+        }
+      },
+      "finalizacion_pistas": {
+        "metodo": "Tablero reiniciado por remoto y pistas03/04/05 recogidas por remoto mientras un watcher QA del servidor teletransportaba al jugador a cada punto en ventanas de0.9s",
+        "resultados": [
+          {
+            "ok": true,
+            "codigo": "busqueda_iniciada",
+            "mensaje": "Busca las 5 pistas escondidas en la escuela."
+          },
+          {
+            "ok": true,
+            "codigo": "pista_encontrada",
+            "mensaje": "Pista encontrada: dorada"
+          },
+          {
+            "ok": true,
+            "codigo": "pista_encontrada",
+            "mensaje": "Pista encontrada: canta"
+          },
+          {
+            "ok": true,
+            "codigo": "busqueda_completada",
+            "mensaje": "¡Encontraste las 5 pistas!",
+            "recompensa": 30
+          }
+        ],
+        "estado_final": {
+          "pistaActiva": false,
+          "total": 5,
+          "encontradas": 5,
+          "completada": true
+        },
+        "hud_final": "Sumas 1 · Palabras 1 · Cuento 1 · Pistas 5/5 ✓ · Carrera 1",
+        "coins_observadas": 3271.733
+      },
+      "regresion_granja": {
+        "accion": "AccionCampo:FireServer(\"parcela_01\",\"iniciar\") a distancia de la estación",
+        "respuesta": {
+          "ok": true,
+          "codigo": "iniciado",
+          "mensaje": "Semilla de trigo plantada. Crece en 10 s o riega para acelerar."
+        },
+        "estado_campo": "parcela_01=trabajando"
+      },
+      "fin_observado": {
+        "coins": 3909.7193,
+        "owned": 56,
+        "rate": 638,
+        "escuela": {
+          "sumas": 1,
+          "palabras": 1,
+          "cuento": 1,
+          "completada": true,
+          "pistaActiva": false,
+          "carreras": 1
+        },
+        "granja_p1": "trabajando",
+        "vitrina_escuela": "12/12",
+        "consola": {
+          "errores": 0,
+          "avisos": 0
+        }
+      },
+      "data_store_directo_final": {
+        "version": 4,
+        "coins": 4050.822,
+        "owned": 56,
+        "escuela": {
+          "sumas": 1,
+          "palabras": 1,
+          "cuento": 1,
+          "pistaIniciada": true,
+          "pistas": [
+            "pista_01",
+            "pista_02",
+            "pista_03",
+            "pista_04",
+            "pista_05"
+          ],
+          "completada": true,
+          "carreras": 1
+        },
+        "campo_semillas": {
+          "trigo": 2,
+          "maiz": 3
+        },
+        "parcela_01": "trabajando",
+        "lock_owner": "",
+        "lock_expiresAt": 0
+      }
+    },
+    "nota_capturas": "Todas las imágenes 01-10 son capturas reales de Cliente con el visor 3D y el HUD renderizados. En la primera prueba de cámara el visor salió blanco porque Studio no estaba en primer plano; al traer Studio al frente se restauró y todas las capturas finales son válidas."
+  },
+  "regresion_produccion": {
+    "almacen": "SquishyMiniatura_Perfiles_v3",
+    "clave": "User_<UserId>",
+    "inicio_limpio_observado": {
+      "origen": "datastore",
+      "version": 4,
+      "coins": 4971.6597,
+      "owned_total": 20,
+      "cocina": 20,
+      "zoo": 0,
+      "granja": 0,
+      "escuela": 0,
+      "totalGlobal": 56,
+      "rate_por_minuto": 200,
+      "stats_recogidas": 99,
+      "stats_repeticiones": 79,
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true
+      },
+      "reto": "2026-12-30/rebote_total 5/5 reclamado=false",
+      "casa_muebles": 0,
+      "campo_semillas": {
+        "trigo": 3,
+        "maiz": 3
+      },
+      "escuela_contadores": {
+        "sumas": 0,
+        "palabras": 0,
+        "cuento": 0,
+        "pistaCompletada": false,
+        "carreras": 0
+      },
+      "apariciones_escuela": {
+        "activos": 10,
+        "celdas": 10,
+        "puntos": 20
+      },
+      "vitrinas": {
+        "cocina": {
+          "exhibidos": 20,
+          "capacidad": 20,
+          "ingreso": 200
+        },
+        "zoo": {
+          "exhibidos": 0,
+          "capacidad": 12,
+          "ingreso": 0
+        },
+        "granja": {
+          "exhibidos": 0,
+          "capacidad": 12,
+          "ingreso": 0
+        },
+        "escuela": {
+          "exhibidos": 0,
+          "capacidad": 12,
+          "ingreso": 0
+        }
+      },
+      "consola_servidor": {
+        "errores": 0,
+        "avisos": 0
+      }
+    },
+    "accion_tienda": {
+      "solicitud": "Comprar trampolin_mejor (ya poseído)",
+      "respuesta_hud": "Ya tienes esa mejora permanente.",
+      "audio": "compra_rechazada con Cuenta_reject 0→1"
+    },
+    "incidencia_qa_y_restauracion": {
+      "descripcion": "Durante la ventana de regresión de producción, un hilo residual de recolección de QA añadió apariciones al perfil real (owned subió de 20 a 29 y stats de 99/79 a 108/79) antes de que se detuviera la sesión.",
+      "detectado": "owned29 con20 cocina +5 zoo +4 granja; stats108/79",
+      "accion": "Se detuvo la sesión; los writes a DataStore desde Edit devolvían502, así que se abrió una sesión temporal en el almacén QA Casa y desde su servidor se escribió de vuelta el perfil exacto previo a la prueba.",
+      "perfil_restaurado_y_verificado": {
+        "version": 4,
+        "coins": 4836.053,
+        "owned_total": 20,
+        "cocina": 20,
+        "zoo": 0,
+        "granja": 0,
+        "escuela_field": false,
+        "campo_estaciones": false,
+        "daily": "2026-12-30/rebote_total/5/5 reclamado=false",
+        "stats": {
+          "recogidas": 99,
+          "repeticiones": 79
+        },
+        "upgrades": {
+          "trampolinMejor": true,
+          "accesoZonaAlta": true
+        },
+        "casa_muebles": 0,
+        "lock": "vacío"
+      },
+      "nota": "La regresión de producción válida es la carga limpia inicial y el rechazo de compra; la contaminación posterior fue revertida y verificada por lectura directa. No se volvió a abrir producción después de la restauración."
+    }
+  },
+  "regresion_casa": {
+    "almacen": "SquishyMiniatura_QA_Casa_20261230",
+    "clave": "User_<UserId>",
+    "inicio_previo": "En prueba 8 quedó con20 owned de cocina y8 muebles; en esta sesión el hilo residual de QA añadió 2 apariciones de zoo al almacén QA antes de la consulta (owned22, zoo2, rate206), sin afectar la prueba de casa.",
+    "observado": {
+      "cocina": 20,
+      "zoo": 2,
+      "granja": 0,
+      "escuela": 0,
+      "rate_por_minuto": 206,
+      "modelos_mueble_colocados": 8,
+      "boton_casa": "CASA · 8/8 · DECORAR",
+      "boton_sonido": "SONIDO ON",
+      "audio_listos": "11/11",
+      "escuela_activa": "10/10",
+      "consola_servidor": {
+        "errores": 0,
+        "avisos": 0
+      },
+      "consola_cliente": {
+        "errores": 0,
+        "avisos": 0
+      }
+    },
+    "resultado": "Los 8 muebles, la cocina20, el botón de casa, el reto, el HUD de escuela, el sonido y DataStore siguieron funcionando con la zona Escuela cargada."
+  },
+  "consola_final": {
+    "produccion_servidor": {
+      "history": 1,
+      "errores": 0,
+      "avisos": 0,
+      "unico_output": "[BattleMon] connector listo"
+    },
+    "produccion_cliente": {
+      "history": 1,
+      "errores": 0,
+      "avisos": 0
+    },
+    "qa_escuela_sesiones_1_y_2": {
+      "errores": 0,
+      "avisos": 0
+    },
+    "qa_casa": {
+      "errores": 0,
+      "avisos": 0
+    }
+  },
+  "regla1_auditoria": {
+    "sin_cambios": [
+      "Apariciones.luau (0 líneas; ya era genérico)",
+      "TiendaCatalogo.luau",
+      "RetosDiarios.luau",
+      "CasaCatalogo.luau",
+      "CasaMuebles.luau",
+      "SonidosCatalogo.luau",
+      "SquishyPlatform.server.luau",
+      "MinijuegosCampo.luau (motor de granja)",
+      "GranjaVisuales.server.luau"
+    ],
+    "tocados": {
+      "Guardado.luau": "+6/-0: añade require de EscuelaDatos, escuela=NuevoEscuela() en nuevoPerfil y perfil.escuela=SanitizarEscuela(raw.escuela); versión v4, almacén y clave intactos.",
+      "CatalogoSquishys.luau": "+36/-4: 12 registros escuela, EscuelaLista y totales 56; cocina/zoo/granja intactas.",
+      "Coleccion.server.luau": "+314/-1: cuarto motor de Apariciones, tres motores de escuela, remotos AccionEscuela/ResultadoEscuela/PreguntaEscuela/SonidoEscuela, integración de prompts y deporte en Heartbeat, estado HUD y debug LlenarEscuela.",
+      "Vitrina.server.luau": "+18/-4: cuarta configuración EscuelaPlantillas/VitrinaEscuela con posicionXGranja reutilizada.",
+      "HUD.client.luau": "+272/-10: marca Squishy Tiny World, etiqueta total con escuela, rotación de cuatro zonas, panel Escuela y modal de preguntas con botones; escucha PreguntaEscuela y ResultadoEscuela.",
+      "AudioSquishy.client.luau": "+15/-0: escucha SonidoEscuela y reutiliza squash/pop/buy/reject."
+    },
+    "nuevos": {
+      "ZonasEscuela.luau": "20 puntos y reglas de la zona",
+      "EscuelaDatos.luau": "327 líneas: actividades, estaciones, bancos de preguntas/respuestas, búsqueda, carrera, NuevoEscuela/SanitizarEscuela",
+      "MinijuegosPreguntas.luau": "442 líneas",
+      "MinijuegosBusqueda.luau": "458 líneas",
+      "MinijuegosDeporte.luau": "444 líneas",
+      "tools/build_prueba9_escuela.luau": "builder idempotente de la zona (457 descendientes guardados); asumido por el coordinador",
+      "tools/build_prueba9_plantillas.luau": "527 líneas; genera 12 plantillas",
+      "tools/validar_prueba9.py": "validador local de evidencia",
+      "docs/prueba9_borrador_reporte.md": "borrador de reporte y protocolo de agentes"
+    },
+    "lineas_reales": "Numstat real contra b620782: Guardado +6/-0; CatalogoSquishys +36/-4; Coleccion +314/-1; Vitrina +18/-4; HUD +272/-10; AudioSquishy +15/-0; Apariciones 0. Nuevos: ZonasEscuela111, EscuelaDatos327, MinijuegosPreguntas442, MinijuegosBusqueda458, MinijuegosDeporte444, builder escuela515, builder plantillas527, validador1122, borrador208 líneas."
+  },
+  "agentes_paralelos": {
+    "inicio_coordinacion": "2026-12-30T12:25:22-06:00",
+    "fin_estimado": "2026-12-30T13:22:00-06:00",
+    "duracion_total_aprox_min": 57,
+    "rama_base": "main en b620782",
+    "worktrees": "C:\\proyectos\\proyectos\\motorGame\\worktrees\\prueba9-* (fuera del repo principal)",
+    "agentes": [
+      {
+        "nombre": "motores",
+        "rama": "prueba-9-motores",
+        "worktree": "worktrees/prueba9-motores",
+        "archivos": [
+          "src/MinijuegosPreguntas.luau",
+          "src/MinijuegosBusqueda.luau",
+          "src/MinijuegosDeporte.luau"
+        ],
+        "estado": "entregado y fusionado",
+        "commit": "7e47f7c",
+        "inicio_aprox": "12:25:22",
+        "fin_aprox": "12:33:45",
+        "duracion_aprox_min": 8.4,
+        "resultado": "3 motores genéricos, 1344 líneas, estática OK; sin Studio/ejecución Luau conforme a la regla de no tocar Studio en paralelo."
+      },
+      {
+        "nombre": "datos",
+        "rama": "prueba-9-datos",
+        "worktree": "worktrees/prueba9-datos",
+        "archivos": [
+          "src/CatalogoSquishys.luau",
+          "src/ZonasEscuela.luau",
+          "src/EscuelaDatos.luau",
+          "tools/build_prueba9_plantillas.luau"
+        ],
+        "estado": "entregado y fusionado",
+        "commit": "cfa356b",
+        "inicio_aprox": "12:25:22",
+        "fin_aprox": "12:35:40",
+        "duracion_aprox_min": 10.3,
+        "resultado": "12 squishys, 20 puntos, 21 preguntas originales, 5 pistas, 6 checkpoints y builder de 12 plantillas."
+      },
+      {
+        "nombre": "docs",
+        "rama": "prueba-9-docs",
+        "worktree": "worktrees/prueba9-docs",
+        "archivos": [
+          "tools/validar_prueba9.py",
+          "docs/prueba9_borrador_reporte.md"
+        ],
+        "estado": "entregado y fusionado",
+        "commit": "36fa1ae",
+        "inicio_aprox": "12:25:22",
+        "fin_aprox": "12:34:55",
+        "duracion_aprox_min": 9.5,
+        "resultado": "Validador con 47/47 casos sintéticos y borrador de 208 líneas; se usó para validar el cierre."
+      },
+      {
+        "nombre": "zona",
+        "rama": "prueba-9-zona",
+        "worktree": "worktrees/prueba9-zona",
+        "archivos": [
+          "tools/build_prueba9_escuela.luau (finalmente escrito por el coordinador; no por el agente)"
+        ],
+        "estado": "sin entregable; detenido; coordinador asumió el builder",
+        "commit": "ninguno",
+        "inicio_aprox": "12:25:22",
+        "fin_aprox": "12:38:50",
+        "duracion_aprox_min": 13.4,
+        "resultado": "Tras12+ minutos no creó archivo. Se detuvo; el coordinador escribió y ejecutó el builder entre≈12:38 y12:40:49. Dejó dos observaciones útiles (escalón20 vs deck; vitrina junto al Aula) que el coordinador corrigió con DescansoMirador y moviendo la vitrina a (168,0,56)."
+      }
+    ],
+    "cuantificacion": {
+      "suma_duraciones_agentes_min": 41.6,
+      "suma_duraciones_entregables_exitosos_min": 28.2,
+      "ventana_paralela_agentil_real_min": 10.3,
+      "ahorro_estimado_por_paralelismo_min": 18.0,
+      "estimacion_en_serie_min": 75,
+      "tiempo_real_estimado_min": 57,
+      "ahorro_total_estimado_pct": 24,
+      "veredicto": "Ayudó: los tres agentes exitosos comprimieron≈28.2 min de trabajo independiente en≈10.3 min de reloj; el agente de zona falló y consumió≈13.4 min sin archivo, compensado en parte porque el coordinador avanzó integración mientras tanto. El paralelismo redujo el total≈18 min (≈24%) frente a una ejecución en serie; no fue4× porque guardado, economía, Studio, QA y git quedaron seriales."
+    }
+  },
+  "evidencia": [
+    {
+      "archivo": "01_entrada_escuela.jpg",
+      "bytes": 303762,
+      "sha256": "1e65d4e0a5e0f48be4741f06213c1f52c65865b6a6dbf6b8254bf625353902a9",
+      "descripcion": "Cliente real: puente, arco ESCUELA SQUISHY, HUD 56/56 y +638/min; áreas al fondo."
+    },
+    {
+      "archivo": "02_aula_pizarrones.jpg",
+      "bytes": 256382,
+      "sha256": "b0117c3feb958b4684156eff2738a1ed4ab55e52e647208cd1a6d3cbe320b58e",
+      "descripcion": "Cliente real: Aula con cartel, dos pizarrones y escritorio; HUD 56/56."
+    },
+    {
+      "archivo": "03_biblioteca_lectura.jpg",
+      "bytes": 278600,
+      "sha256": "8fbd8a270b62d132b49d8c41be1147c6608e213baab7c3c5170b6edad366d69c",
+      "descripcion": "Cliente real: Biblioteca con estantes, libros, mesa de cuento y tarjeta ? de pista; HUD 56/56."
+    },
+    {
+      "archivo": "04_patio_fuente_pistas.jpg",
+      "bytes": 259881,
+      "sha256": "aa10740745bed944d52d4865f36929a640c09fbaca38ab9d1dd60bcb8af73fe8",
+      "descripcion": "Cliente real: Patio con fuente, bancas, tablero de pistas, carteles de Alberca y Campanario; HUD 56/56."
+    },
+    {
+      "archivo": "05_cancha_carrera.jpg",
+      "bytes": 244535,
+      "sha256": "962ff56125fc238897089edcab8ee8b8cbfd2a2600574c7ee4f59ce3ac41d479",
+      "descripcion": "Cliente real: Cancha con aros de carrera, aro de básquetbol, personaje y HUD Carrera 1 / Pistas 2/5; HUD 56/56."
+    },
+    {
+      "archivo": "06_alberca.jpg",
+      "bytes": 225720,
+      "sha256": "8dc26d2109ee3a197245364fb4d77584bf0600a84e6aa57b61f4aac0c9e577ca",
+      "descripcion": "Cliente real: Alberca con flotadores, tarjeta de pista y cartel; HUD 56/56."
+    },
+    {
+      "archivo": "07_campanario_cumbre.jpg",
+      "bytes": 281317,
+      "sha256": "103cf43f33b2ef77733a37193305c97208b79aa2a3022e63e2a55b0d1129a4d7",
+      "descripcion": "Cliente real: Campanario con escalera de 20 escalones, mirador y campana; HUD 56/56."
+    },
+    {
+      "archivo": "08_cuento_modal_pregunta.jpg",
+      "bytes": 290678,
+      "sha256": "2fb7470195b077a633683bb938da6aa4e1824e330594ccb3d2cba4ace197a6ea",
+      "descripcion": "Cliente real: modal Cuento Corto con cuento original, pregunta, cuatro opciones y temporizador; HUD 20 monedas y Sumas 1 / Palabras 1."
+    },
+    {
+      "archivo": "09_cuento_recompensa_32.jpg",
+      "bytes": 276322,
+      "sha256": "55ab5768e1f9c2c6d54b89ed1f09407d0d7316a633be4bde8ab9d09c1af900c1",
+      "descripcion": "Cliente real: tras responder correctamente; HUD 32 monedas y Sumas 1 / Palabras 1 / Cuento 1."
+    },
+    {
+      "archivo": "10_vitrina_escuela_56.jpg",
+      "bytes": 268889,
+      "sha256": "c1105d6704748260e8f63c235ebb8c15aa739b8ab8d8b642491ada92cb45294c",
+      "descripcion": "Cliente real: VitrinaEscuela con los 12 squishys, HUD 56/56, +638/min, Pistas 5/5 y Carrera 1."
+    }
+  ],
+  "limitaciones": [
+    "El agente de zona no entregó archivo; el constructor de la zona fue escrito por el coordinador. El paralelismo ayudó con motores, datos y documentación, pero no con la zona.",
+    "La regresión de producción sufrió una contaminación temporal por un hilo residual de QA que añadió apariciones al perfil real; se detuvo la sesión y se restauró el perfil exacto verificado de la prueba 8 (v4,20/20 cocina,4836.053 monedas,stats99/79, reto5/5 sin reclamar). La lectura directa final confirmó la restauración; no se volvió a jugar producción tras restaurarla.",
+    "El perfil QA de escuela no partió de500 monedas sembradas: el seed en Edit devolvió502; el servidor creó un perfil v4 nuevo con0 monedas,0 owned y rate0, suficiente para validar recompensas y antitrampa. Después se llenaron cocina/zoo/granja solo en QA para las vitrinas.",
+    "Las recogidas de escuela12/12 se hicieron en QA aislado con teletransporte del servidor entre apariciones reales; el contacto, la entrega, el guardado y la vitrina fueron los del juego. Producción conserva 0/12 escuela.",
+    "La carrera de aros se probó con teletransporte QA secuencial por los6 checkpoints; el servidor validó orden, radio y tiempo real>3s, pero no se corrió con controles de teclado durante el circuito completo. El antitrampa de carrera demasiado rápida se probó con un watcher que forzó1.12s y fue rechazado.",
+    "Las preguntas se respondieron haciendo clic real en los botones del modal; el guardado de la sesión de pregunta/carrera no es persistente (solo contadores, pistas y enfriamientoHasta), como corresponde a intentos en curso.",
+    "Los techos activos de minijuegos son teóricos y no incluyen tiempo humano de lectura/carrera; el HUD solo muestra el pasivo638/min. No hay video dedicado ni música, Robux o intercambio. La experiencia sigue privada."
+  ],
+  "tiempo_activo_aprox_min": 57,
+  "hashes_codigo": {
+    "src/Guardado.luau": {
+      "sha256": "e2ff3001dd56ffb6dc41595126eae1c4f1f9108b344859c8645334416038bd6f",
+      "lineas": 406
+    },
+    "src/CatalogoSquishys.luau": {
+      "sha256": "c5aefe7469761da38aa6b10c5b2a071727598dbe03733ba9ac8de68d5529c19b",
+      "lineas": 220
+    },
+    "src/Coleccion.server.luau": {
+      "sha256": "c1f0a7e0a465d8b3f755585d3c185dc8a8c3943abc4755dfafc5c87ed8f272c5",
+      "lineas": 1648
+    },
+    "src/Vitrina.server.luau": {
+      "sha256": "ea19f8c3b974e04d8be23c6182f8e91c4c1610c3be3061dae44d7c83b0bac137",
+      "lineas": 240
+    },
+    "src/HUD.client.luau": {
+      "sha256": "297754dc0e17f4950e2e1d437f85fbeec9482fa0a42707ccff352a38579167be",
+      "lineas": 1507
+    },
+    "src/AudioSquishy.client.luau": {
+      "sha256": "3b2d91fd876d716260497ea0c2abc93269c34dea352d887875f3bc13c12c4fd4",
+      "lineas": 242
+    },
+    "src/ZonasEscuela.luau": {
+      "sha256": "acdf08cf154525747e4208dc44fda9b919b886748e52f7cd2016b081b41493bc",
+      "lineas": 111
+    },
+    "src/EscuelaDatos.luau": {
+      "sha256": "4da1b565a3af6c480f3a7122f01df958c157249f777847bb16e5afa52f93b1e4",
+      "lineas": 327
+    },
+    "src/MinijuegosPreguntas.luau": {
+      "sha256": "aee2adb009945b308ebc508ba48b45e9bdcaedc6f07eeefff89846d686670c5b",
+      "lineas": 442
+    },
+    "src/MinijuegosBusqueda.luau": {
+      "sha256": "509d7987e3825622d0e5ca64b7f4e63292a23d2a6f1965f79cee7ba8354dfad7",
+      "lineas": 458
+    },
+    "src/MinijuegosDeporte.luau": {
+      "sha256": "a60ed7564abbf5b2ee90a93a03e75b403469d5b643c5026b221da72ddebc284c",
+      "lineas": 444
+    },
+    "tools/build_prueba9_escuela.luau": {
+      "sha256": "8c2926efa1a18bc73c90f95f40d027cdc9044c1303e475d45a9257f7c19f973d",
+      "lineas": 515
+    },
+    "tools/build_prueba9_plantillas.luau": {
+      "sha256": "6985dd9a7f11b63c314ecde3a3a18976e809b7864d51696b039d4a6cd2c7d01c",
+      "lineas": 527
+    },
+    "tools/validar_prueba9.py": {
+      "sha256": "8d0c83ea6c5385454bb4816ad437717f7c037a918802c907d4af0eddc0f38ffe",
+      "lineas": 1122
+    }
+  }
+}
