@@ -54,7 +54,7 @@ Todas son capturas reales de **Cliente** con visor 3D y HUD:
 | `zona` | `prueba-9-zona` | Ninguno; no escribió el builder | 13.4 min | Detenido; el coordinador asumió `build_prueba9_escuela.luau` |
 
 - **Trabajo independiente exitoso:** 28.2 min de duración sumada comprimidos en **10.3 min** de reloj → ahorro estimado de **≈18 min** en el bloque delegado.
-- **Total estimado en serie:** ≈75–80 min. **Total real con paralelismo:** ≈57–60 min. **Ahorro neto ≈18 min (≈24%)**, no 4×, porque guardado, economía, Studio, QA y git fueron seriales.
+- **Total estimado en serie:** ≈75–80 min. **Total real con paralelismo:** ≈54 min (12:25:22 → 13:19:22). **Ahorro neto ≈21 min (≈28%)**, no 4×, porque guardado, economía, Studio, QA y git fueron seriales.
 - **El agente de zona estorbó:** consumió 13.4 min sin archivo; se detuvo y el coordinador escribió el builder. Sin ese fallo, el ahorro habría sido mayor.
 
 ## Regla 1: reutilización y auditoría

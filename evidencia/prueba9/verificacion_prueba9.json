@@ -1069,8 +1069,8 @@
   },
   "agentes_paralelos": {
     "inicio_coordinacion": "2026-12-30T12:25:22-06:00",
-    "fin_estimado": "2026-12-30T13:22:00-06:00",
-    "duracion_total_aprox_min": 57,
+    "fin_estimado": "2026-12-30T13:19:22-06:00",
+    "duracion_total_aprox_min": 54,
     "rama_base": "main en b620782",
     "worktrees": "C:\\proyectos\\proyectos\\motorGame\\worktrees\\prueba9-* (fuera del repo principal)",
     "agentes": [
@@ -1143,9 +1143,9 @@
       "ventana_paralela_agentil_real_min": 10.3,
       "ahorro_estimado_por_paralelismo_min": 18.0,
       "estimacion_en_serie_min": 75,
-      "tiempo_real_estimado_min": 57,
-      "ahorro_total_estimado_pct": 24,
-      "veredicto": "Ayudó: los tres agentes exitosos comprimieron≈28.2 min de trabajo independiente en≈10.3 min de reloj; el agente de zona falló y consumió≈13.4 min sin archivo, compensado en parte porque el coordinador avanzó integración mientras tanto. El paralelismo redujo el total≈18 min (≈24%) frente a una ejecución en serie; no fue4× porque guardado, economía, Studio, QA y git quedaron seriales."
+      "tiempo_real_estimado_min": 54,
+      "ahorro_total_estimado_pct": 28,
+      "veredicto": "Ayudó: los tres agentes exitosos comprimieron≈28.2 min de trabajo independiente en≈10.3 min de reloj; el agente de zona falló y consumió≈13.4 min sin archivo, compensado en parte porque el coordinador avanzó integración mientras tanto. El paralelismo redujo el total≈21 min (≈28%) frente a una ejecución en serie estimada de≈75 min; no fue4× porque guardado, economía, Studio, QA y git quedaron seriales."
     }
   },
   "evidencia": [
@@ -1219,7 +1219,7 @@
     "Las preguntas se respondieron haciendo clic real en los botones del modal; el guardado de la sesión de pregunta/carrera no es persistente (solo contadores, pistas y enfriamientoHasta), como corresponde a intentos en curso.",
     "Los techos activos de minijuegos son teóricos y no incluyen tiempo humano de lectura/carrera; el HUD solo muestra el pasivo638/min. No hay video dedicado ni música, Robux o intercambio. La experiencia sigue privada."
   ],
-  "tiempo_activo_aprox_min": 57,
+  "tiempo_activo_aprox_min": 54,
   "hashes_codigo": {
     "src/Guardado.luau": {
       "sha256": "e2ff3001dd56ffb6dc41595126eae1c4f1f9108b344859c8645334416038bd6f",

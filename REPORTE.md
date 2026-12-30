@@ -27,7 +27,7 @@ El coordinador fue responsable del plan, la integración, las escrituras de Stud
 
 - **Ventana de agentes:** los tres entregables exitosos se completaron en una ventana de reloj de **≈10.3 min** (hasta el último commit útil, `cfa356b`). La suma de sus duraciones es **28.2 min**; el ahorro en el bloque delegado es **≈18 min**.
 - **Trabajo en serie estimado:** 28.2 min (motores+datos+docs) + ≈4.5 min de builder de escuela + ≈42–45 min de integración/Studio/QA/docs/commit ≈ **75–80 min**.
-- **Tiempo total real:** de 12:25:22 a ≈13:22 → **≈57–60 min**, ahorro neto **≈18 min (≈24%)**. No es 4× porque edición de Coleccion/HUD/Guardado, Studio, QA, economía, documentación final y git fueron seriales.
+- **Tiempo total real:** de 12:25:22 a 13:19:22 → **≈54 min**, ahorro neto **≈21 min (≈28%)** frente a la estimación en serie de ≈75 min. No es 4× porque edición de Coleccion/HUD/Guardado, Studio, QA, economía, documentación final y git fueron seriales.
 - **El agente `zona` estorbó:** consumió **13.4 min sin archivo**. Se detuvo y el coordinador asumió el builder; dejó dos observaciones de diseño que se aplicaron (ver sección 3).
 - **Paralelismo sí ayudó en motores, datos y docs:** redujo el tramo independiente de ≈28 min a ≈10 min y permitió al coordinador avanzar vitrina, audio, guardado y HUD mientras trabajaban. El fallo de zona redujo el beneficio neto.
 
@@ -212,7 +212,7 @@ Carpeta [`evidencia/prueba9/`](evidencia/prueba9) · [verificación JSON](eviden
 
 ## 11. Límites y cierre
 
-1. **Agentes:** tres de cuatro entregaron y ayudaron; `zona` falló sin archivo y el coordinador asumió el builder. El paralelismo ahorró ≈18 min (≈24%) netos, no 4×.
+1. **Agentes:** tres de cuatro entregaron y ayudaron; `zona` falló sin archivo y el coordinador asumió el builder. El paralelismo ahorró ≈21 min (≈28%) netos, no 4×.
 2. **Incidente de producción:** descrito en la sección 9; el perfil se restauró al estado exacto de la prueba 8 y se verificó por lectura directa. No se volvió a jugar producción.
 3. **QA de escuela:** perfil v4 nuevo de 0 monedas (el seed de 500 falló con 502), suficiente porque rate=0; después se llenaron las otras zonas solo en QA para las vitrinas. La escuela 12/12 se ganó con recolección real.
 4. **Recogidas y carrera:** la recolección 12/12 usó teletransporte del servidor entre apariciones activas; la carrera se completó con teletransporte QA secuencial en orden y tiempo real >3 s, no con teclas durante todo el circuito. La trampa de 1.12 s fue rechazada.
