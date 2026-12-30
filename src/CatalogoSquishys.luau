@@ -1,7 +1,7 @@
 --!strict
 -- CatalogoSquishys
--- Fuente unica del catalogo de la prueba 2: 20 mini-squishys, sus rarezas,
--- ingresos por minuto y coordenadas de aparicion en la cocina.
+-- Fuente unica del catalogo: mini-squishys de cocina, zoo, granja y escuela,
+-- sus rarezas, ingresos por minuto y coordenadas de aparicion por zona.
 -- Es informacion estatica compartida (servidor y HUD); no concede nada por si sola.
 
 export type Rareza = "Comun" | "Raro" | "Epico" | "Legendario"
@@ -33,17 +33,20 @@ Catalogo.OrdenRarezas = { "Comun", "Raro", "Epico", "Legendario" }
 Catalogo.Total = 20 -- compatibilidad: total de la cocina
 Catalogo.TotalZoo = 12
 Catalogo.TotalGranja = 12
-Catalogo.TotalGlobal = 44
+Catalogo.TotalEscuela = 12
+Catalogo.TotalGlobal = 56
 Catalogo.Lista = {} -- cocina (compatibilidad con sistemas existentes)
 Catalogo.PorId = {}
 Catalogo.Todas = {}
-Catalogo.PorZona = { cocina = Catalogo.Lista, zoo = {}, granja = {} }
+Catalogo.PorZona = { cocina = Catalogo.Lista, zoo = {}, granja = {}, escuela = {} }
 Catalogo.ZooLista = Catalogo.PorZona.zoo
 Catalogo.GranjaLista = Catalogo.PorZona.granja
+Catalogo.EscuelaLista = Catalogo.PorZona.escuela
 Catalogo.TotalesRarezaPorZona = {
 	cocina = { Comun = 10, Raro = 6, Epico = 3, Legendario = 1 },
 	zoo = { Comun = 6, Raro = 4, Epico = 1, Legendario = 1 },
 	granja = { Comun = 6, Raro = 4, Epico = 1, Legendario = 1 },
+	escuela = { Comun = 6, Raro = 4, Epico = 1, Legendario = 1 },
 }
 
 local function agregar(
@@ -160,6 +163,35 @@ agregar("gallina_arcoiris", "Gallina Arcoíris", "Epico", "GallinaArcoiris", "mo
 
 -- Legendario (1): únicamente en la cima del molino (punto cumbre)
 agregar("girasol_guardian", "Girasol Guardián", "Legendario", "GirasolGuardian", "cumbre", rgb(255, 222, 125), rgb(172, 230, 187), rgb(255, 170, 204), Vector3.new(101, 21.8, 92), "granja")
+
+--------------------------------------------------------------------------------
+-- ESCUELA SQUISHY (12): registros nuevos de la prueba 9. La cocina (20), el
+-- zoo (12) y la granja (12) no cambian; la escuela vive en Catalogo.EscuelaLista.
+-- Cada plantilla se construye en una coordenada de su propia área.
+--------------------------------------------------------------------------------
+-- Aula (3 comunes + 1 raro)
+agregar("lapiz_pastel", "Lápiz Pastel", "Comun", "LapizPastel", "aula", rgb(255, 205, 128), rgb(255, 236, 214), rgb(255, 160, 196), Vector3.new(137, 2.8, 84), "escuela")
+agregar("goma_nube", "Goma Nube", "Comun", "GomaNube", "aula", rgb(190, 226, 250), rgb(236, 246, 255), rgb(255, 168, 200), Vector3.new(145, 2.8, 83.5), "escuela")
+agregar("mochila_cohete", "Mochila Cohete", "Comun", "MochilaCohete", "aula", rgb(186, 168, 240), rgb(255, 183, 208), rgb(255, 228, 150), Vector3.new(132.5, 2.8, 95), "escuela")
+agregar("buho_profesor", "Búho Profesor", "Raro", "BuhoProfesor", "aula", rgb(196, 170, 236), rgb(255, 240, 214), rgb(255, 210, 120), Vector3.new(153, 2.8, 86), "escuela")
+
+-- Biblioteca (2 comunes + 1 raro)
+agregar("libro_dormilon", "Libro Dormilón", "Comun", "LibroDormilon", "biblioteca", rgb(160, 220, 196), rgb(255, 246, 226), rgb(255, 170, 150), Vector3.new(145, 2.8, 56), "escuela")
+agregar("gusanito_lector", "Gusanito Lector", "Comun", "GusanitoLector", "biblioteca", rgb(186, 232, 160), rgb(255, 232, 176), rgb(255, 164, 190), Vector3.new(135, 2.8, 54), "escuela")
+agregar("globo_terraqueo", "Globo Terráqueo", "Raro", "GloboTerraqueo", "biblioteca", rgb(136, 202, 240), rgb(168, 226, 174), rgb(255, 222, 142), Vector3.new(152, 2.8, 52), "escuela")
+
+-- Patio (1 comun + 1 raro)
+agregar("manzana_maestra", "Manzana Maestra", "Comun", "ManzanaMaestra", "patio", rgb(255, 152, 160), rgb(255, 226, 188), rgb(150, 214, 148), Vector3.new(163, 2.8, 77), "escuela")
+agregar("cometa_pastel", "Cometa Pastel", "Raro", "CometaPastel", "patio", rgb(255, 190, 220), rgb(255, 232, 160), rgb(158, 214, 246), Vector3.new(163, 2.8, 68), "escuela")
+
+-- Alberca (1 raro)
+agregar("flotador_burbuja", "Flotador Burbuja", "Raro", "FlotadorBurbuja", "alberca", rgb(140, 216, 232), rgb(255, 238, 190), rgb(255, 170, 204), Vector3.new(181, 2.8, 77), "escuela")
+
+-- Cancha (1 epico): vive en el centro de la cancha
+agregar("trofeo_campeon", "Trofeo Campeón", "Epico", "TrofeoCampeon", "cancha", rgb(255, 215, 120), rgb(255, 242, 196), rgb(160, 220, 250), Vector3.new(188, 2.8, 54), "escuela")
+
+-- Campanario (1 legendario): únicamente en la cima del campanario
+agregar("campana_estelar", "Campana Estelar", "Legendario", "CampanaEstelar", "campanario", rgb(255, 224, 142), rgb(198, 176, 250), rgb(144, 224, 244), Vector3.new(168, 21.8, 94), "escuela")
 
 function Catalogo.Obtener(id: string): ItemCatalogo?
 	return Catalogo.PorId[id]
