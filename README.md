@@ -1,103 +1,90 @@
 # MiniVerseSquishy
 
-Prototipo **Squishy + Miniatura** en Roblox Studio. La prueba 5 añade un **set ASMR propio sintetizado por código**, sin samples ni audio de terceros, conectado a cojines, recogidas por rareza, tienda, reto y rechazos, con volumen suave y silencio local.
+Prototipo **Squishy + Miniatura** en Roblox Studio. La prueba 6 añade la **Mini Casa**: una zona personal pastel dentro de la cocina gigante, junto a la vitrina, con **8 muebles desbloqueables con monedas**, catálogo como datos, compra autoritativa y persistencia en DataStore.
 
-![Formas de onda de los once sonidos ASMR originales](evidencia/prueba5/09_formas_de_onda.png)
+![Mini casa pastel junto a la vitrina de SquishyMiniatura](evidencia/prueba6/05_casa_exterior_con_vitrina.jpg)
 
-## Estado actual: prueba 5 cerrada
+## Estado actual: prueba 6 cerrada
 
 **Experiencia publicada en PRIVADO, sin cambios de visibilidad.**
-**SquishyMiniatura Dev** · universo **10797046397** · root place **134002430007901**. La place se guardó como versión **9** con el audio conectado; la copia local [SquishyMiniatura.rbxl](SquishyMiniatura.rbxl) se descargó de esa versión.
+**SquishyMiniatura Dev** · universo **10797046397** · root place **134002430007901** · place en nube **versión 16** · copia local [SquishyMiniatura.rbxl](SquishyMiniatura.rbxl) descargada de esa versión.
 
-| Sistema | Resultado de la prueba 5 |
+La prueba parte del concepto completo y las 10 reglas en [`roblox-squishy-miniatura-concepto.md`](roblox-squishy-miniatura-concepto.md) (`main`, commit `90f156a`).
+
+| Sistema | Resultado de la prueba 6 |
 |---|---|
-| Set original | **11 WAV** generados por código: 3 variantes de aplastar, 1 pop, 4 recogidas por rareza, compra, reclamo y rechazo |
-| Formato | PCM 16 bits, mono, 48 kHz; 0.220–0.950 s; 494,884 bytes en total; sin samples |
-| Carga en Roblox | **11/11 assets Audio v1** importados a la cuenta de Dani; **11/11 IsReady=true** y duración idéntica al WAV |
-| Moderación observada | **Cero rechazos**, todos cargados y reproducidos en la experiencia privada; el literal oficial `moderationState` no fue consultable con los permisos MCP disponibles |
-| Reproducción | 11 `AudioPlayer` → `Wire` → `AudioDeviceOutput` local, con la API modular actual |
-| Volumen | `AudioPlayer.Volume` 0.25–0.34; picos efectivos estimados −21.0 a −14.4 dBFS; pico medido en clips −18.3 dBFS, sin clipping |
-| Variación | Tres squash distintos + velocidad aleatoria 0.92–1.08; pop 0.97–1.03; campanitas con microvariación |
-| Silencio | Botón **SONIDO ON/OFF** en HUD + tecla **M**; bloquea reproducciones futuras y detiene las activas |
-| Seguridad | El servidor decide el evento y lo envía solo al jugador destinatario; el cliente no puede spamear sonidos a otros |
-| Regresión | Aparición rotativa, tienda, reto, DataStore con candado y antitrampa siguen funcionando; consola final 0 errores/0 avisos de scripts del juego |
+| Mini casa | 21 × 11.6 studs de planta, paredes pastel de 10 studs, piso, ventana translúcida con flores, puerta abierta de 4.1 × 7.2 studs, techo a dos aguas, letrero, felpudo y luz fija |
+| Habitable | Entrada y salida caminando comprobadas con W/S reales a través de la puerta; HRP exterior → interior → exterior |
+| Vitrina | `VitrinaPersonal` permanece intacta y contigua a la casa, sin solaparla |
+| Catálogo | **8 muebles** como registros de datos con id, nombre, precio, posición fija, anclaje, color y constructor |
+| Precios | **50, 120, 260, 520, 900, 1500, 2400 y 4200** monedas; total **9,950** |
+| Colocación | Cada compra válida descuenta el precio del servidor y crea el modelo en `MiniCasa.Colocados`; sin editor libre |
+| Guardado | Esquema **v4** con `casa.muebles`; mismo almacén histórico `SquishyMiniatura_Perfiles_v3` para migrar sin perder perfiles |
+| Prueba real | 8/8 comprados y colocados en QA; **8/8 restaurados en una segunda sesión Play** con 80 partes y botones `COLOCADO ✓` |
+| Antitrampa | Rechazados por servidor: mueble inexistente, precio falso, compra duplicada y compra sin monedas |
+| Sonido | Se reutiliza el set ASMR de la prueba 5: compra/colocación ⇒ `buy`; rechazo ⇒ `reject`; sin audios nuevos |
+| Regresión | Rotación, tienda, reto, DataStore/candado, sonido y antitrampa siguen funcionando; producción migró v3→v4 conservando 20/20, stats y mejoras; **consola 0 errores / 0 avisos** |
 
-### Evidencia de la prueba 5
+### Evidencia de la prueba 6
 
-- **[Video completo con audio — 23.71 s](evidencia/prueba5/prueba5_video_completo.mp4)**
-- [Cojines y recogidas común/rara/épica — 15.47 s](evidencia/prueba5/prueba5_01_cojines_y_raridades.mp4)
-- [Comprar, rechazar y reclamar reto — 5.23 s](evidencia/prueba5/prueba5_02_tienda_y_recompensa.mp4)
-- [Prueba de silencio con SONIDO OFF — 2.97 s](evidencia/prueba5/prueba5_03_silencio.mp4)
-- [Popup común Conejita Menta](evidencia/prueba5/01_recoger_comun_conejita_menta.jpg) · [Popup épico Dragón Turquesa](evidencia/prueba5/02_recoger_epico_dragon_turquesa.jpg) · [Popup raro Dulce Fresa](evidencia/prueba5/03_recoger_raro_dulce_fresa.jpg)
-- [Compra de Pista + rechazo](evidencia/prueba5/04_comprar_pista_y_rechazo.jpg) · [Reto entregado +150](evidencia/prueba5/05_reclamar_reto_entregado.jpg) · [SONIDO OFF en el HUD](evidencia/prueba5/06_silencio_activo.jpg)
-- [Asset Manager: 11 WAV importados](evidencia/prueba5/07_asset_manager_11_importados.png) · [Inventario con IDs](evidencia/prueba5/08_inventario_audio_ids.png)
-- [Verificación estructurada de la prueba 5](evidencia/prueba5/verificacion_prueba5.json) · [Reporte técnico completo](REPORTE.md)
+- [Casa vacía en Play con HUD `CASA · 0/8 · DECORAR`](evidencia/prueba6/01_casa_vacia_interior.jpg)
+- [Catálogo modal con los 8 muebles antes de comprar](evidencia/prueba6/02_catalogo_casa_vacia.jpg)
+- [Catálogo tras comprar: `8 / 8 colocados`, botones `COLOCADO ✓`](evidencia/prueba6/03_catalogo_8_de_8_colocados.jpg)
+- [Casa decorada en la segunda sesión, restaurada desde DataStore](evidencia/prueba6/04_casa_decorada_sesion2.jpg)
+- [Exterior con vitrina integrada](evidencia/prueba6/05_casa_exterior_con_vitrina.jpg)
+- [Interior decorado limpio](evidencia/prueba6/06_casa_decorada_limpia.jpg) · [Vista diagonal con estante, planta, mesita y butaca](evidencia/prueba6/07_casa_decorada_rincon.jpg)
+- [Verificación JSON completa](evidencia/prueba6/verificacion_prueba6.json) · [Reporte técnico](REPORTE.md)
 
-Los videos finales están en H.264 + AAC estéreo 48 kHz, 1728×800. Se grabaron con audio embebido de Roblox y se contrastó la salida real del altavoz con captura WASAPI loopback. El perfil de producción de Dani se mantuvo intacto en colección, mejoras y estadísticas; las pruebas de compra/reclamo usaron un almacén QA separado.
+## Catálogo y precios contra ingresos
 
-## Set ASMR: origen y archivos
+| Mueble | Precio | 5/min | 27/min | 60/min | 200/min |
+|---|---:|---:|---:|---:|---:|
+| Alfombra Nube | 50 | 10 min | 1.85 min | 50 s | 15 s |
+| Cuadro Squishy Sonriente | 120 | 24 min | 4.44 min | 2 min | 36 s |
+| Planta Suculenta | 260 | 52 min | 9.63 min | 4 min 20 s | 1 min 18 s |
+| Lámpara Nube | 520 | 1 h 44 min | 19.26 min | 8 min 40 s | 2 min 36 s |
+| Mesita de Té | 900 | 3 h | 33.33 min | 15 min | 4 min 30 s |
+| Cama Squishy | 1,500 | 5 h | 55.56 min | 25 min | 7 min 30 s |
+| Estante de Tesoros | 2,400 | 8 h | 1 h 28 min 53 s | 40 min | 12 min |
+| Butaca Fresa | 4,200 | 14 h | 2 h 35 min 33 s | 1 h 10 min | 21 min |
+| **Todos** | **9,950** | **33 h 10 min** | **6 h 8 min 31 s** | **2 h 45 min 50 s** | **49 min 45 s** |
 
-Todo se genera con [`tools/audio/generate_asmr.py`](tools/audio/generate_asmr.py) usando Python 3.14, numpy 2.5.5 y la biblioteca estándar. No hay samples, grabaciones, audios de Creator Store ni librerías comerciales. Los WAV fuente, el manifiesto con SHA-256 y el aviso de procedencia están en [`audio/asmr/`](audio/asmr/); la licencia es del propio proyecto.
+El primer mueble se alcanza en **10 min** a 5/min; el último es una meta de **14 h** para un jugador temprano. Los tiempos son `precio / ingreso_por_minuto`, sin bonus ni retos.
 
-| Fuente | ID Roblox | Duración | Bytes | Síntesis |
-|---|---:|---:|---:|---|
-| `asmr_squash_01.wav` | `119453269513981` | 0.240 s | 23,084 | Golpe grave 145→58 Hz, segundo modo y ruido húmedo con 4 micro-burbujas |
-| `asmr_squash_02.wav` | `117896451939217` | 0.225 s | 21,644 | Variante 1.09×, semilla distinta, 225 ms |
-| `asmr_squash_03.wav` | `72261186519795` | 0.255 s | 24,524 | Variante 0.92×, semilla distinta, cola más larga |
-| `asmr_bounce_pop.wav` | `140662061203174` | 0.220 s | 21,164 | Gliss ascendente suave 245→720 Hz con soplo filtrado |
-| `asmr_collect_comun.wav` | `91012791525984` | 0.360 s | 34,604 | 2 campanitas G5→C6, brillo 0.18 |
-| `asmr_collect_raro.wav` | `74062778447767` | 0.480 s | 46,124 | 3 campanitas G5→B5→D6, brillo 0.38 |
-| `asmr_collect_epico.wav` | `132522157322654` | 0.620 s | 59,564 | 4 campanitas G5→C6→E6→G6, brillo 0.62 |
-| `asmr_collect_legendario.wav` | `127719972743388` | 0.920 s | 88,364 | 5 campanitas G5→C6→E6→G6→C7, brillo 0.86 y cola de 260 ms |
-| `asmr_buy_mejora.wav` | `122112363815235` | 0.550 s | 52,844 | Arpegio cálido C5→E5→G5 con tic sedoso tenue |
-| `asmr_claim_reto.wav` | `106151897380389` | 0.950 s | 91,244 | Arpegio C5→E5→G5→C6→E6 con acorde final y polvo de luz |
-| `asmr_reject_suave.wav` | `115871093904024` | 0.330 s | 31,724 | Dos notas redondas descendentes, filtro a 1900 Hz |
+## Cómo está construida
 
-La especificación de síntesis, picos WAV/RMS, pico efectivo, volúmenes y SHA-256 de cada pista está en [`audio/asmr/manifest.json`](audio/asmr/manifest.json) y en el [reporte](REPORTE.md). Los límites de Roblox (≤20 MB, <7 min, ≤48 kHz, mono/stereo, derechos propios y 2,000/100 audios gratis al mes según verificación) quedan holgadamente cumplidos.
+- **Estructura:** [`tools/build_prueba6_casa.luau`](tools/build_prueba6_casa.luau) construye de forma idempotente `Workspace.SquishyMiniatura.MiniCasa` con 71 primitivas propias: piso durazno, paredes, zócalos, ventana con cristal, puerta, techo con cumbrera, letrero y lámpara fija.
+- **Catálogo:** [`src/CasaCatalogo.luau`](src/CasaCatalogo.luau) contiene los 8 registros y las posiciones. El cliente HUD usa nombres, precios y colores; el servidor usa además `Posicion`, `Anclaje` y `Constructor`.
+- **Constructores:** [`src/CasaMuebles.luau`](src/CasaMuebles.luau) mapea `Constructor` a funciones que devuelven modelos de primitivas pastel. `colocar` crea un mueble; `sincronizar` limpia y recoloca los comprados al cargar.
+- **Servidor:** [`src/Coleccion.server.luau`](src/Coleccion.server.luau) añade `ComprarMueble` y `ResultadoMueble`. Solo acepta el ID; consulta precio real, valida posesión/saldo, coloca antes de cobrar y guarda.
+- **HUD:** [`src/HUD.client.luau`](src/HUD.client.luau) añade el botón `CASA · n/8 · DECORAR` y la tecla **C**, con panel modal desplazable de 8 filas y estados `COMPRAR · precio` / `COLOCADO ✓`.
+- **Guardado:** [`src/Guardado.luau`](src/Guardado.luau) sube a esquema **v4** y valida `casa.muebles` contra la lista blanca del catálogo. Los perfiles v3 se migran a casa vacía sin perder colección, monedas, upgrades, stats o reto.
+- **Sonido:** [`src/AudioSquishy.client.luau`](src/AudioSquishy.client.luau) escucha `ResultadoMueble` y reutiliza `buy`/`reject`; no se añadieron assets.
 
-## Cómo está conectado
+### Pruebas y antitrampa
 
-- [SonidosCatalogo.luau](src/SonidosCatalogo.luau) es el catálogo de datos: grupos, variantes, IDs, volumen y rango de velocidad.
-- [AudioSquishy.client.luau](src/AudioSquishy.client.luau) crea los `AudioPlayer`, los conecta con `Wire` a `AudioDeviceOutput` y reproduce solo eventos del servidor.
-- [HUD.client.luau](src/HUD.client.luau) muestra el botón `BotonSonido` en el panel principal y atiende la tecla **M**; ambos escriben el estado local `SonidoSilenciado`.
-- [SquishyPlatform.server.luau](src/SquishyPlatform.server.luau) envía `pisar`/`soltar` por el nuevo `SonidoCojin` **solo al ocupante** del cojín en transiciones reales.
-- [Coleccion.server.luau](src/Coleccion.server.luau) mantiene la autoridad de recogidas, compras, rechazos y reclamos; el cliente reutiliza `AvisoRecogida`, `ResultadoCompra` y `AvisoReto`. Incluye un selector Studio-only de almacén QA que se retiró de la place antes de guardar.
+- **QA con almacén aislado** `SquishyMiniatura_QA_Casa_20261230`: 20/20, +200/min y monedas ajustadas a 12,000. Se compraron los 8 muebles; los descuentos visibles en HUD coincidieron con el catálogo y el servidor terminó con 8 muebles, 8 modelos y 80 partes.
+- **Segunda sesión:** un Play nuevo cargó el mismo perfil, restauró los 8 muebles y mostró `CASA · 8/8 · DECORAR`; DataStore tenía `version=4`, `casa=8`, candado liberado.
+- **Rechazos:** `mueble_inexistente` → `mueble_desconocido`; precio falso `0/-999999` → cobró igualmente 50 por la alfombra; duplicado → `mueble_ya_comprado` sin cobro; almacén QA con `coins=0` → `monedas_insuficientes`, sin colocar ni descontar.
+- **Caminata:** W real 650 ms llevó al personaje de `(10.50,3.20,10.80)` a `(10.50,3.60,21.65)` dentro de la casa; S real 900 ms lo sacó a `(10.50,3.09,4.19)`.
+- **Producción:** perfil v3 `coins=4082.5380`, owned 20/20, stats 99/79 y upgrades intactos → v4 `coins=4344.1520`, mismos owned/stats/upgrades, casa vacía. El aumento de monedas fue solo devengo normal de +200/min durante 78.48 s. Un `mueble_fantasma` y una compra repetida de trampolín sonaron como rechazo sin alterar el perfil.
+- **Consola:** Server y Client `history=1`, **0 errores, 0 avisos**; solo la línea heredada de BattleMon.
 
-**Mute comprobado:** con `SONIDO OFF`, un rechazo del servidor subió `EventosServidor` de 3→4 pero `Reproducciones` siguió en 3 y `reject_1.IsPlaying=false`; al pulsar M de nuevo, el siguiente rechazo pasó a reproducir. El video y la captura muestran el HUD en OFF.
+### Límites de esta fase
 
-## Sistemas anteriores que siguen activos
+- Las compras se probaron en QA aislado; la casa de producción está vacía porque no se gastaron las monedas de Dani.
+- Las compras se enviaron por `RemoteEvent:FireServer(id)` desde el cliente MCP, el mismo camino del botón; los botones del HUD se verificaron visualmente y el panel se abre/cierra con C.
+- La caminata se validó tras orientar la cámara y colocar el personaje en el punto inicial; no se recorrió todo el mapa a pie desde el spawn.
+- La evidencia son capturas y registros de servidor/DataStore; no hay video dedicado de la casa en esta prueba.
+- No hay editor libre: los muebles van a posiciones fijas. La canción y el intercambio siguen fuera; no se usó Robux ni audio nuevo.
 
-- **Aparición rotativa:** 35 puntos, 12 activas, rarezas 60/27/10/3 %, reaparición 8/15/25/45 s y bonus por repetidos.
-- **Tienda:** Trampolín 40 permanente, Pista 20 por 20 s, Acceso zona alta 80 permanente; precios y pagos en servidor.
-- **Reto diario:** por fecha UTC; durante la prueba se cruzó de Caza dulce (29) a Rebote total (30). El reinicio diario y reclamo de +150 se validaron en QA; producción guardó el nuevo reto 0/5.
-- **DataStore real:** `SquishyMiniatura_Perfiles_v3`, candado atómico TTL 60 s/renovación 20 s, autosave y guardado al salir; el Play final cargó 20/20, +200/min y ambos upgrades. La prueba de audio en producción solo hizo una compra rechazada sin efecto en el perfil.
-- **Consola final de producción:** Server y Client `history=1`, **0 errores, 0 avisos**; solo la línea heredada de BattleMon.
+## Pruebas anteriores
 
-## Archivos principales
-
-| Archivo | Papel |
-|---|---|
-| [SquishyMiniatura.rbxl](SquishyMiniatura.rbxl) | Place local actualizado con la versión 9 de la nube y el audio conectado |
-| [AudioSquishy.client.luau](src/AudioSquishy.client.luau) · [SonidosCatalogo.luau](src/SonidosCatalogo.luau) | Reproductor local y catálogo ASMR |
-| [HUD.client.luau](src/HUD.client.luau) | HUD con botón de sonido y tecla M |
-| [SquishyPlatform.server.luau](src/SquishyPlatform.server.luau) · [Coleccion.server.luau](src/Coleccion.server.luau) | Autoridad de cojines, recogidas, tienda y reto |
-| [generate_asmr.py](tools/audio/generate_asmr.py) · [record_loopback.py](tools/audio/record_loopback.py) | Generador original y grabador de evidencia del altavoz |
-| [audio/asmr/](audio/asmr/) · [evidencia/prueba5/](evidencia/prueba5/) | Fuentes WAV, manifiesto, aviso de origen, videos, capturas y JSON |
-
-### Límites que conviene conocer
-
-- El literal oficial de moderación de Roblox no se pudo leer porque `asset:read` no está concedido en MCP; los 11 assets se validaron operativamente cargándolos y reproduciéndolos.
-- Las recogidas del video usaron teletransporte de QA del servidor para ser deterministas; la lógica real de contacto, entrega, reto y sonido fue la del juego.
-- El legendario se probó por evento de servidor QA; el video principal muestra recogidas comunes, raras y épicas reales.
-- La prueba de silencio usó la tecla M enviada por MCP; el botón comparte el mismo handler y su estado OFF aparece en el video y la captura.
-- La pista de sonido del clip corto de silencio quedó en −91 dBFS. La captura loopback de B tuvo un aviso de discontinuidad de buffer; la pista embebida de Roblox no tuvo warnings.
-
-## Historial de pruebas
-
-- [Prueba 5 — set ASMR propio](REPORTE.md) · actual
+- [Prueba 6 — mini casa y decoración persistente](REPORTE.md) · actual
+- [Prueba 5 — set ASMR propio](REPORTE_prueba5.md)
 - [Prueba 4 — publicación privada y DataStore real](REPORTE_prueba4.md)
 - [Prueba 3 — rotación, tienda y reto diario](REPORTE_prueba3.md)
 - [Prueba 2 — catálogo, vitrina, monedas y guardado](REPORTE_prueba2.md)
 - [Prueba 1 — prototipo y primera evidencia MCP](REPORTE_prueba1.md)
 
-Sin Robux, intercambio, audio de terceros ni assets comerciales. El arte es geometría y UI propias; el audio es síntesis original del proyecto. La experiencia sigue **privada** hasta indicación expresa de Dani.
+La experiencia permanece **privada** hasta indicación expresa de Dani. Sin Robux, intercambio, canción ni assets de audio de terceros; todo el arte de la casa y los muebles son primitivas propias en paleta pastel.

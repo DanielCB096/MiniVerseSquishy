@@ -16,6 +16,7 @@ local resultadoCompra = dataFolder:WaitForChild("ResultadoCompra") :: RemoteEven
 local avisoReto = dataFolder:WaitForChild("AvisoReto") :: RemoteEvent
 local avisoRecogida = dataFolder:WaitForChild("AvisoRecogida") :: RemoteEvent
 local sonidoCojin = dataFolder:WaitForChild("SonidoCojin") :: RemoteEvent
+local resultadoMueble = dataFolder:WaitForChild("ResultadoMueble") :: RemoteEvent
 
 local GRUPO_POR_RAREZA = {
 	Comun = "collect_comun",
@@ -175,6 +176,19 @@ avisoReto.OnClientEvent:Connect(function(payload)
 		evento("reto_premio", "claim")
 	elseif payload.tipo == "rechazado" then
 		evento("reto_rechazado", "reject")
+	end
+end)
+
+-- La mini casa reutiliza el set ASMR existente: compra/colocación = buy,
+-- rechazo del servidor = reject. No se añaden audios nuevos en la prueba 6.
+resultadoMueble.OnClientEvent:Connect(function(payload)
+	if type(payload) ~= "table" then
+		return
+	end
+	if payload.ok == true then
+		evento("mueble_colocado", "buy")
+	else
+		evento("mueble_rechazado", "reject")
 	end
 end)
 

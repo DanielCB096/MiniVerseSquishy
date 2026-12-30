@@ -1,0 +1,576 @@
+{
+  "prueba": 6,
+  "proyecto": "MiniVerseSquishy",
+  "fecha_local": "2026-12-30",
+  "zona_horaria": "America/Mexico_City",
+  "base_commit": "90f156a",
+  "rama": "prueba-6-mini-casa",
+  "concepto": {
+    "archivo": "roblox-squishy-miniatura-concepto.md",
+    "commit": "90f156a",
+    "leido_completo": true,
+    "lineas": 97,
+    "reglas_10_leidas": true
+  },
+  "publicado_nuevamente": false,
+  "experiencia_sigue_privada": true,
+  "universe_id": 10797046397,
+  "root_place_id": 134002430007901,
+  "place": {
+    "version_nube_guardada": 16,
+    "rbxl_local_bytes": 160225,
+    "rbxl_local_sha256": "02c697a687ba9881b0f0df6fa1324f1e7859ae98357747f710fa87574a530a4e",
+    "nota": "La copia local se descargo de la version 16 guardada en la nube. Colocados queda vacio en Edit; el servidor coloca los muebles comprados al cargar el perfil."
+  },
+  "estructura": {
+    "modelo": "Workspace.SquishyMiniatura.MiniCasa",
+    "partes_estructura": 71,
+    "hijos_Colocados_en_Edit": 0,
+    "bounds_mundo": {
+      "min": [
+        -0.5,
+        0.0,
+        8.14
+      ],
+      "max": [
+        21.5,
+        14.7,
+        24.33
+      ]
+    },
+    "footprint": {
+      "ancho": 21.0,
+      "fondo": 11.6,
+      "centro": [
+        10.5,
+        0.0,
+        18.0
+      ]
+    },
+    "altura_pared": 10.0,
+    "altura_cumbrera": 14.25,
+    "piso_y": 0.5,
+    "interior": {
+      "min": [
+        0.6,
+        0.5,
+        12.8
+      ],
+      "max": [
+        20.4,
+        10.5,
+        23.2
+      ]
+    },
+    "puerta": {
+      "x": 10.5,
+      "z": 12.2,
+      "ancho_libre": 4.1,
+      "alto_libre": 7.2,
+      "hoja_abierta_hacia_cocina": true
+    },
+    "componentes": [
+      "Piso pastel",
+      "Paredes exteriores",
+      "Ventana con cristal translucido, marco, rejilla y jardinera",
+      "Puerta abierta con marco y pomo",
+      "Felpudo HOGAR",
+      "Letrero MI MINI CASA",
+      "Techo a dos aguas con aleros, cumbrera y gabletes escalonados",
+      "Lampara fija de techo con luz interior"
+    ],
+    "vitrina": "VitrinaPersonal existente permanece en X[22,28] Z[-2.1,19.1]; MiniCasa queda contigua en X[-0.5,21.5] Z[8.14,24.33], sin solaparla.",
+    "estilo": "Primitivas propias, materiales SmoothPlastic/Fabric/Glass/Neon, paleta pastel durazno, rosa, lavanda y menta; sin modelos externos."
+  },
+  "sistema_reutilizable": {
+    "catalogo": "src/CasaCatalogo.luau en ReplicatedStorage",
+    "constructores": "src/CasaMuebles.luau en ServerScriptService",
+    "constructor_por_dato": true,
+    "registro": "Cada mueble tiene id, nombre, precio, descripcion, Posicion, Constructor, Color, Anclaje y datos de presentacion. CasaMuebles.Constructores[def.Constructor] crea el modelo; no hay if por id en la logica de compra.",
+    "reutilizacion": "CasaMuebles.sincronizar(muebles,parent) y colocar(mueble,parent) reciben cualquier catalogo con la misma forma; los constructores no dependen de la zona."
+  },
+  "catalogo": {
+    "cantidad": 8,
+    "precio_total": 9950,
+    "muebles": [
+      {
+        "id": "alfombra_nube",
+        "nombre": "Alfombra Nube",
+        "precio": 50,
+        "posicion": [
+          9.6,
+          0.57,
+          17.7
+        ],
+        "anclaje": "piso",
+        "constructor": "AlfombraNube",
+        "descripcion": "Nube redonda pastel para el centro.",
+        "tiempo_min": {
+          "5": 10.0,
+          "27": 1.851852,
+          "60": 0.833333,
+          "200": 0.25
+        }
+      },
+      {
+        "id": "cuadro_squishy",
+        "nombre": "Cuadro Squishy Sonriente",
+        "precio": 120,
+        "posicion": [
+          10.5,
+          7.45,
+          23.09
+        ],
+        "anclaje": "pared",
+        "constructor": "CuadroSquishy",
+        "descripcion": "Cuadro con carita squishy feliz en la pared del fondo.",
+        "tiempo_min": {
+          "5": 24.0,
+          "27": 4.444444,
+          "60": 2.0,
+          "200": 0.6
+        }
+      },
+      {
+        "id": "planta_suculenta",
+        "nombre": "Planta Suculenta",
+        "precio": 260,
+        "posicion": [
+          18.9,
+          0.5,
+          21.9
+        ],
+        "anclaje": "piso",
+        "constructor": "PlantaSuculenta",
+        "descripcion": "Maceta coral, hojas de menta y flor rosa.",
+        "tiempo_min": {
+          "5": 52.0,
+          "27": 9.62963,
+          "60": 4.333333,
+          "200": 1.3
+        }
+      },
+      {
+        "id": "lampara_nube",
+        "nombre": "Lámpara Nube",
+        "precio": 520,
+        "posicion": [
+          7.0,
+          0.5,
+          22.0
+        ],
+        "anclaje": "piso",
+        "constructor": "LamparaNube",
+        "descripcion": "Lampara de pie con pantalla de nube y luz calida tenue.",
+        "tiempo_min": {
+          "5": 104.0,
+          "27": 19.259259,
+          "60": 8.666667,
+          "200": 2.6
+        }
+      },
+      {
+        "id": "mesita_te",
+        "nombre": "Mesita de Té",
+        "precio": 900,
+        "posicion": [
+          15.2,
+          0.5,
+          17.5
+        ],
+        "anclaje": "piso",
+        "constructor": "MesitaTe",
+        "descripcion": "Mesita redonda con tacita, platillo y galletita.",
+        "tiempo_min": {
+          "5": 180.0,
+          "27": 33.333333,
+          "60": 15.0,
+          "200": 4.5
+        }
+      },
+      {
+        "id": "cama_squishy",
+        "nombre": "Cama Squishy",
+        "precio": 1500,
+        "posicion": [
+          3.3,
+          0.5,
+          19.4
+        ],
+        "anclaje": "piso",
+        "constructor": "CamaSquishy",
+        "descripcion": "Cama con cabecera redonda, colchon, cobija lavanda, almohada y cojin.",
+        "tiempo_min": {
+          "5": 300.0,
+          "27": 55.555556,
+          "60": 25.0,
+          "200": 7.5
+        }
+      },
+      {
+        "id": "estante_extra",
+        "nombre": "Estante de Tesoros",
+        "precio": 2400,
+        "posicion": [
+          19.72,
+          4.2,
+          15.2
+        ],
+        "anclaje": "pared",
+        "constructor": "EstanteExtra",
+        "descripcion": "Repisa de pared con libritos, frascos, planta mini y squishy mini.",
+        "tiempo_min": {
+          "5": 480.0,
+          "27": 88.888889,
+          "60": 40.0,
+          "200": 12.0
+        }
+      },
+      {
+        "id": "butaca_fresa",
+        "nombre": "Butaca Fresa",
+        "precio": 4200,
+        "posicion": [
+          15.0,
+          0.5,
+          21.3
+        ],
+        "anclaje": "piso",
+        "constructor": "ButacaFresa",
+        "descripcion": "Sillon redondo esponjoso rosa con brazos y cojin crema.",
+        "tiempo_min": {
+          "5": 840.0,
+          "27": 155.555556,
+          "60": 70.0,
+          "200": 21.0
+        }
+      }
+    ],
+    "tiempos_totales_para_todos": {
+      "5": 1990.0,
+      "27": 368.518518,
+      "60": 165.833333,
+      "200": 49.75
+    },
+    "primer_mueble": "50 monedas = 10 min a 5/min; alcanzable en una sesion",
+    "ultimo_mueble": "4200 monedas = 14 h a 5/min, 2 h 35 min 33 s a 27/min, 1 h 10 min a 60/min, 21 min a 200/min; meta de varios dias para jugador temprano"
+  },
+  "guardado": {
+    "version_esquema": 4,
+    "almacen": "SquishyMiniatura_Perfiles_v3 (nombre historico conservado para no perder perfiles)",
+    "campo_nuevo": "casa.muebles = { [muebleId] = true }",
+    "migracion": "Los perfiles v3 sin campo casa se sanean a casa.muebles={} sin borrar owned/coins/upgrades/stats/daily. Produccion v3 paso a v4 en la sesion de regresion.",
+    "validacion": "Guardado.sanitizar solo acepta booleanos true para IDs presentes en CasaCatalogo.IdsValidos().",
+    "persistencia_real": "Dos sesiones Play sobre el almacen QA real SquishyMiniatura_QA_Casa_20261230."
+  },
+  "pruebas_QA": {
+    "almacen_rico": "SquishyMiniatura_QA_Casa_20261230",
+    "selector": "Workspace.AlmacenPrueba solo en Studio, retirado antes de guardar; sin atributo se usa produccion.",
+    "perfil_sembrado": "Copia del perfil de produccion con 20/20, +200/min, upgrades, reto; coins ajustadas a 12000 solo en el almacen QA.",
+    "sesion_1": {
+      "inicio": "HUD CASA · 0/8 · DECORAR; casa=[]; colocados=[]; monedas ~12,455 en captura de catalogo.",
+      "compras_validas": [
+        {
+          "id": "alfombra_nube",
+          "precio_catalogo": 50,
+          "prueba": "ComprarMueble:FireServer(\"alfombra_nube\",0,-999999,{precio=0,monedas=999999})",
+          "resultado": "Aceptada; precio falso ignorado; se desconto el precio real 50. HUD: ✓ Alfombra Nube colocado en tu mini casa.; boton COLOCADO ✓; evento mueble_colocado; buyCount=1.",
+          "verificacion_servidor": "Antes 12581.710144, despues 12617.374256; +35.663912 = devengo normal de 85.663912 en 25.699 s menos 50.000000 del catalogo."
+        },
+        {
+          "id": "cuadro_squishy",
+          "precio_catalogo": 120,
+          "HUD_monedas_antes": "12,678",
+          "HUD_monedas_despues": "12,558",
+          "resultado": "COLOCADO ✓"
+        },
+        {
+          "id": "planta_suculenta",
+          "precio_catalogo": 260,
+          "HUD_monedas_antes": "12,561",
+          "HUD_monedas_despues": "12,301",
+          "resultado": "COLOCADO ✓"
+        },
+        {
+          "id": "lampara_nube",
+          "precio_catalogo": 520,
+          "HUD_monedas_antes": "12,304",
+          "HUD_monedas_despues": "11,784",
+          "resultado": "COLOCADO ✓"
+        },
+        {
+          "id": "mesita_te",
+          "precio_catalogo": 900,
+          "HUD_monedas_antes": "11,787",
+          "HUD_monedas_despues": "10,888",
+          "resultado": "COLOCADO ✓ (diferencia visible 899 por redondeo de monedas mostradas y devengo)"
+        },
+        {
+          "id": "cama_squishy",
+          "precio_catalogo": 1500,
+          "HUD_monedas_antes": "10,890",
+          "HUD_monedas_despues": "9,391",
+          "resultado": "COLOCADO ✓"
+        },
+        {
+          "id": "estante_extra",
+          "precio_catalogo": 2400,
+          "HUD_monedas_antes": "9,393",
+          "HUD_monedas_despues": "6,994",
+          "resultado": "COLOCADO ✓"
+        },
+        {
+          "id": "butaca_fresa",
+          "precio_catalogo": 4200,
+          "HUD_monedas_antes": "6,996",
+          "HUD_monedas_despues": "2,797",
+          "resultado": "COLOCADO ✓"
+        }
+      ],
+      "estado_servidor_tras_compras": {
+        "owned": 20,
+        "casa_count": 8,
+        "casa": [
+          "alfombra_nube",
+          "cuadro_squishy",
+          "planta_suculenta",
+          "lampara_nube",
+          "mesita_te",
+          "cama_squishy",
+          "estante_extra",
+          "butaca_fresa"
+        ],
+        "colocados": [
+          "alfombra_nube",
+          "cuadro_squishy",
+          "planta_suculenta",
+          "lampara_nube",
+          "mesita_te",
+          "cama_squishy",
+          "estante_extra",
+          "butaca_fresa"
+        ],
+        "partes_muebles_colocadas": 80,
+        "guardados": 27,
+        "modo": "DataStore",
+        "estado": "listo",
+        "persisteEntreReinicios": true
+      },
+      "sonido": {
+        "buyCount": 8,
+        "ultimoEvento": "mueble_colocado",
+        "nota": "Cada compra valida reutilizo el grupo buy del set ASMR existente; los rechazos usan reject."
+      }
+    },
+    "sesion_2": {
+      "lectura_DataStore_tras_sesion_1": {
+        "version": 4,
+        "coins": 3054.843,
+        "muebles": [
+          "alfombra_nube",
+          "cuadro_squishy",
+          "planta_suculenta",
+          "lampara_nube",
+          "mesita_te",
+          "cama_squishy",
+          "estante_extra",
+          "butaca_fresa"
+        ],
+        "lock_owner": "",
+        "lock_expiresAt": 0
+      },
+      "carga_nueva": {
+        "owned": 20,
+        "rate": 200,
+        "casa_count": 8,
+        "colocados_count": 8,
+        "partes_colocadas": 80,
+        "boton_HUD": "CASA · 8/8 · DECORAR",
+        "botones": "los 8 en COLOCADO ✓",
+        "modo": "DataStore",
+        "estado": "listo",
+        "persiste": true,
+        "lampara_Brightness": 0.28,
+        "lampara_Range": 10
+      },
+      "conclusion": "Los 8 muebles comprados persistieron entre dos sesiones reales y se recolocaron en sus posiciones fijas desde el perfil."
+    },
+    "antitrampa": [
+      {
+        "caso": "mueble_inexistente",
+        "envio": "ComprarMueble:FireServer(\"mueble_inexistente\",0,{precio=0,monedas=999999})",
+        "HUD": "Mueble desconocido: el servidor rechazó la compra.",
+        "servidor": "casa=[] colocados=[]; solo devengo normal",
+        "sonido": "mueble_rechazado; rejectCount 0->1"
+      },
+      {
+        "caso": "precio_falso",
+        "envio": "ComprarMueble:FireServer(\"alfombra_nube\",0,-999999,{precio=0,monedas=999999})",
+        "servidor": "Ignora argumentos extra; cobra 50 del catalogo y coloca la alfombra; verificado en sesion_1",
+        "sonido": "mueble_colocado"
+      },
+      {
+        "caso": "duplicado",
+        "envio": "ComprarMueble:FireServer(\"alfombra_nube\",0,0,{precio=0}) ya poseida",
+        "HUD": "Ya tienes ese mueble colocado en tu mini casa.",
+        "servidor": "Sin descuento; monedas 3,271->3,272 solo por devengo; rejectCount 0->1; ultimoEvento=mueble_rechazado"
+      },
+      {
+        "caso": "sin_monedas",
+        "almacen": "SquishyMiniatura_QA_CasaSinMonedas_20261230",
+        "perfil": "owned=0, coins=0, rate=0, casa=[]",
+        "envio": "ComprarMueble:FireServer(\"alfombra_nube\",0,-500,{precio=0,monedas=999999})",
+        "HUD": "Monedas insuficientes. El servidor rechazó la compra.",
+        "servidor": "coins=0.0000, owned=0, rate=0, casa=[], colocados=[]; boton sigue COMPRAR · 50 activo; rejectCount=1"
+      }
+    ],
+    "caminata": {
+      "llegada_exterior": "character_navigation por MCP dejo al personaje en (9.93,3.25,10.77), frente a la puerta.",
+      "entrar": {
+        "metodo": "Camara orientada hacia +Z y tecla W 650 ms por input real MCP",
+        "inicio": "Piso exterior, HRP (10.50,3.20,10.80)",
+        "fin": "HRP (10.50,3.60,21.65)",
+        "resultado": "Dentro de X[0.6,20.4] y Z[12.8,23.2], de pie sobre piso y=0.5, estado Running"
+      },
+      "salir": {
+        "metodo": "Personaje en interior (10.50,3.60,18.50); camara fija +Z; tecla S 900 ms",
+        "fin": "HRP (10.50,3.09,4.19)",
+        "resultado": "Fuera por la misma puerta, estado Running"
+      },
+      "nota": "El teletransporte se uso solo para colocarlo en el punto inicial de cada tramo; el recorrido a traves del vano fue movimiento fisico con W/S."
+    }
+  },
+  "regresion_produccion": {
+    "almacen": "SquishyMiniatura_Perfiles_v3",
+    "antes": {
+      "version": 3,
+      "owned": 20,
+      "coins": 4082.538,
+      "stats": {
+        "recogidas": 99,
+        "repeticiones": 79
+      },
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true
+      },
+      "casaMuebles": 0,
+      "daily": "2026-12-30/rebote_total"
+    },
+    "play_final": {
+      "almacen_observado": "SquishyMiniatura_Perfiles_v3",
+      "modo": "DataStore",
+      "estado": "listo",
+      "persiste": true,
+      "owned": 20,
+      "coins": 4203.1297,
+      "rate": 200,
+      "upgrades": "true,true",
+      "reto": "rebote_total 5/5 completado=true reclamado=false",
+      "casa": [],
+      "colocados": 0,
+      "audio_ready": "11/11",
+      "HUDguardado": "● Guardado: DataStore activo",
+      "botonCasa": "CASA · 0/8 · DECORAR",
+      "botonSonido": "SONIDO ON"
+    },
+    "despues_lectura_directa": {
+      "version": 4,
+      "owned": 20,
+      "coins": 4344.152,
+      "stats": {
+        "recogidas": 99,
+        "repeticiones": 79
+      },
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true
+      },
+      "daily": "2026-12-30/rebote_total 5/5 reclamado=false",
+      "casaMuebles": 0,
+      "lock_owner": "",
+      "lock_expiresAt": 0,
+      "updatedAt": 1798647520
+    },
+    "interpretacion": "owned, stats, upgrades y reto permanecieron igual. coins +261.6140 = devengo normal de 200/min durante 78.4842 s. El perfil migro de version3 a version4 con casa.muebles={} sin perdida de datos.",
+    "sonido_y_regresion": {
+      "mueble_fantasma": "HUD Mueble desconocido: el servidor rechazó la compra.; rejectCount 0->1; ultimoEvento=mueble_rechazado",
+      "tienda": "Comprar trampolin_mejor ya poseido => HUD Ya tienes esa mejora permanente.; rejectCount ->2; ultimoEvento=compra_rechazada; sin compra ni cambio de perfil"
+    },
+    "consola": {
+      "LogService_servidor": {
+        "history": 1,
+        "errores": 0,
+        "avisos": 0
+      },
+      "LogService_cliente": {
+        "history": 1,
+        "errores": 0,
+        "avisos": 0
+      },
+      "get_console_output": [
+        "[BattleMon] connector listo",
+        "[BattleMon] connector listo"
+      ]
+    }
+  },
+  "regresion_sistemas": [
+    "Aparicion rotativa 12/12 sobre 35 puntos",
+    "Tienda existente responde y suena",
+    "Reto diario Rebote total 5/5 visible",
+    "Guardado DataStore v4 con candado y migracion",
+    "Antitrampa de tienda y muebles",
+    "Sonido ASMR 11/11 cargado y rechazo de mueble/tienda reproducido",
+    "Sin Robux, intercambio, cancion ni audios nuevos"
+  ],
+  "evidencia": [
+    {
+      "archivo": "01_casa_vacia_interior.jpg",
+      "bytes": 175197,
+      "sha256": "3f18ff15e04294502d33de980febb64c01fb1acf066acab74305a55f7d899870"
+    },
+    {
+      "archivo": "02_catalogo_casa_vacia.jpg",
+      "bytes": 337366,
+      "sha256": "47f09fc0d21a90351b08e8e1b8c97cef948d7dde451ce9469dfc8d5eba27eede"
+    },
+    {
+      "archivo": "03_catalogo_8_de_8_colocados.jpg",
+      "bytes": 330955,
+      "sha256": "4f43241b07d0b67037e7e70a29a559d0f648f359d6bfae2d23122fade8b28c40"
+    },
+    {
+      "archivo": "04_casa_decorada_sesion2.jpg",
+      "bytes": 265478,
+      "sha256": "acec122eda7dc2f5bc03188615dd9fc5f377b1836bd785a9fbf5ab830b16f5fb"
+    },
+    {
+      "archivo": "05_casa_exterior_con_vitrina.jpg",
+      "bytes": 243175,
+      "sha256": "deb310f5c306dc83923ba2cea0c336b93452f32ac608155bd64028bf485d5a92"
+    },
+    {
+      "archivo": "06_casa_decorada_limpia.jpg",
+      "bytes": 163697,
+      "sha256": "7d3dd942c24278a3db24b78169b964145e5c8eb4a9c295e59faec88a9d022666"
+    },
+    {
+      "archivo": "07_casa_decorada_rincon.jpg",
+      "bytes": 170491,
+      "sha256": "898021ac7389365f26c7d37db0d7be3765d13baa0b706734cc142293a08f6ebf"
+    }
+  ],
+  "hashes_codigo": {
+    "CasaCatalogo": "9c499c067996f89362e4e9e4d879e7fb6157149e8c3b1fcee3e4982570bc68dd",
+    "CasaMuebles": "86d790bfab404c79d0b4eb6ecd5b476e57954b6a030de087cd3c1082d54fdc8b",
+    "build_casa": "55316443e87c57684b96ed0be0cc9038539dc2852bb617a0d05691762c6b38bc"
+  },
+  "limites": [
+    "Las compras y la decoracion se validaron en un almacen QA aislado con copia del perfil real y monedas ajustadas; el perfil de produccion no compro muebles y conserva casa vacia.",
+    "El catalogo modal y la colocacion se probaron con el cliente MCP enviando el ID por RemoteEvent:FireServer, mismo camino que el boton; se comprobo que los botones del HUD cambian a COLOCADO y que el panel se abre/cierra con la tecla C.",
+    "La caminata de entrada/salida se valido con W/S reales por MCP tras orientar la camara y colocar el personaje en el punto inicial; no se recorrio manualmente todo el trayecto desde el spawn por parkour.",
+    "No se grabo video dedicado de la casa; la evidencia son capturas de la casa vacia, catalogo, compra/colocado, casa decorada en sesion 2, exterior con vitrina y estado de servidor/DataStore.",
+    "Las cifras de monedas HUD de compra varian +/-1 por redondeo de la etiqueta y devengo continuo de +200/min; el precio cobrado por el servidor es el del catalogo.",
+    "El personaje en sesiones QA siguio ganando monedas/stats por el juego normal mientras estaba abierto; no afecta las pruebas de muebles ni toca produccion."
+  ]
+}

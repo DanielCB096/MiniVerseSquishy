@@ -9,11 +9,13 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
+local CasaCatalogo = require(ReplicatedStorage:WaitForChild("CasaCatalogo"))
 
 local Guardado = {}
 Guardado.__index = Guardado
 
-local VERSION_PERFIL = 3
+local VERSION_PERFIL = 4
+-- Se conserva el nombre histórico del almacén para no perder perfiles v3.
 local NOMBRE_ALMACEN = "SquishyMiniatura_Perfiles_v3"
 
 local function copiar(tabla)
@@ -35,6 +37,9 @@ function Guardado.nuevoPerfil()
 		upgrades = {
 			trampolinMejor = false,
 			accesoZonaAlta = false,
+		},
+		casa = {
+			muebles = {},
 		},
 		stats = {
 			recogidas = 0,
@@ -61,6 +66,7 @@ function Guardado.nuevo(opciones)
 	self.ultimoGuardado = nil
 	self.ultimaCarga = nil
 	self._ids = Catalogo.IdsValidos()
+	self._mueblesValidos = CasaCatalogo.IdsValidos()
 	self._memoria = {}
 	self._store = nil
 	self._bloqueos = {}
@@ -212,6 +218,13 @@ function Guardado:sanitizar(raw)
 			local valor = raw.stats[campo]
 			if type(valor) == "number" and valor == valor and valor >= 0 and valor < 1e12 then
 				perfil.stats[campo] = math.floor(valor)
+			end
+		end
+	end
+	if type(raw.casa) == "table" and type(raw.casa.muebles) == "table" then
+		for id, valor in pairs(raw.casa.muebles) do
+			if valor == true and self._mueblesValidos[id] == true then
+				perfil.casa.muebles[id] = true
 			end
 		end
 	end

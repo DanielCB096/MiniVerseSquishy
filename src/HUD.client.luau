@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local TiendaCatalogo = require(ReplicatedStorage:WaitForChild("TiendaCatalogo"))
+local CasaCatalogo = require(ReplicatedStorage:WaitForChild("CasaCatalogo"))
 local dataFolder = ReplicatedStorage:WaitForChild("SquishyMiniatura")
 local estadoHUD = dataFolder:WaitForChild("EstadoHUD") :: RemoteEvent
 local avisoRecogida = dataFolder:WaitForChild("AvisoRecogida") :: RemoteEvent
@@ -18,6 +19,8 @@ local comprarRemoto = dataFolder:WaitForChild("Comprar") :: RemoteEvent
 local resultadoCompra = dataFolder:WaitForChild("ResultadoCompra") :: RemoteEvent
 local reclamarRetoRemoto = dataFolder:WaitForChild("ReclamarReto") :: RemoteEvent
 local avisoReto = dataFolder:WaitForChild("AvisoReto") :: RemoteEvent
+local comprarMuebleRemoto = dataFolder:WaitForChild("ComprarMueble") :: RemoteEvent
+local resultadoMueble = dataFolder:WaitForChild("ResultadoMueble") :: RemoteEvent
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local screenGui = Instance.new("ScreenGui")
@@ -552,6 +555,176 @@ local dailyToastUntil = 0
 local shopFeedbackUntil = 0
 
 --------------------------------------------------------------------------------
+-- MINI CASA: catálogo de muebles con compra validada por servidor
+--------------------------------------------------------------------------------
+local casaOpenButton = makeButton(screenGui, "BotonCasa", UDim2.new(0.5, 0, 1, -18), UDim2.fromOffset(236, 44), "CASA · 0/8 · DECORAR", rgb(177, 126, 238), WHITE)
+casaOpenButton.AnchorPoint = Vector2.new(0.5, 1)
+casaOpenButton.TextSize = 12.5
+casaOpenButton.ZIndex = 26
+
+local casaShadow = frame(screenGui, "SombraCasa", UDim2.fromScale(0.5, 0.5), UDim2.new(0.9, 0, 0.88, 0), rgb(111, 81, 139), 0.8, 58)
+casaShadow.AnchorPoint = Vector2.new(0.5, 0.5)
+local casaShadowSize = Instance.new("UISizeConstraint")
+casaShadowSize.MaxSize = Vector2.new(840, 640)
+casaShadowSize.Parent = casaShadow
+addCorner(casaShadow, 34)
+casaShadow.Visible = false
+
+local casaPanel = frame(screenGui, "PanelCasa", UDim2.fromScale(0.5, 0.5), UDim2.new(0.9, 0, 0.88, 0), rgb(255, 250, 253), 0.02, 60)
+casaPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+local casaPanelSize = Instance.new("UISizeConstraint")
+casaPanelSize.MaxSize = Vector2.new(840, 640)
+casaPanelSize.Parent = casaPanel
+addCorner(casaPanel, 34)
+addStroke(casaPanel, rgb(190, 174, 240), 2.8, 0)
+casaPanel.Visible = false
+
+label(casaPanel, {
+	Name = "Titulo",
+	Position = UDim2.fromOffset(26, 15),
+	Size = UDim2.new(1, -270, 0, 24),
+	Font = Enum.Font.GothamBlack,
+	Text = "MI MINI CASA · DECORACIÓN",
+	TextSize = 20,
+	TextColor3 = INK,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 63,
+})
+label(casaPanel, {
+	Name = "Subtitulo",
+	Position = UDim2.fromOffset(26, 42),
+	Size = UDim2.new(1, -300, 0, 18),
+	Font = Enum.Font.GothamMedium,
+	Text = "Compra con monedas. El servidor coloca cada mueble en su sitio fijo.",
+	TextSize = 11.5,
+	TextColor3 = INK_SOFT,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 63,
+})
+local casaCoins = label(casaPanel, {
+	Name = "MonedasCasa",
+	Position = UDim2.new(1, -236, 0, 17),
+	Size = UDim2.fromOffset(126, 22),
+	Font = Enum.Font.GothamBold,
+	Text = "0 monedas",
+	TextSize = 14,
+	TextColor3 = GOLD,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	ZIndex = 63,
+})
+local casaCount = label(casaPanel, {
+	Name = "Colocados",
+	Position = UDim2.new(1, -236, 0, 41),
+	Size = UDim2.fromOffset(126, 18),
+	Font = Enum.Font.GothamBold,
+	Text = "0 / " .. tostring(CasaCatalogo.Total()) .. " colocados",
+	TextSize = 10.5,
+	TextColor3 = rgb(78, 142, 120),
+	TextXAlignment = Enum.TextXAlignment.Right,
+	ZIndex = 63,
+})
+local casaClose = makeButton(casaPanel, "CerrarCasa", UDim2.new(1, -96, 0, 16), UDim2.fromOffset(70, 32), "CERRAR", rgb(225, 214, 230), rgb(112, 88, 129))
+casaClose.TextSize = 10
+casaClose.ZIndex = 63
+
+local casaScroll = Instance.new("ScrollingFrame")
+casaScroll.Name = "ListaMuebles"
+casaScroll.Position = UDim2.fromOffset(20, 72)
+casaScroll.Size = UDim2.new(1, -40, 1, -126)
+casaScroll.BackgroundTransparency = 1
+casaScroll.BorderSizePixel = 0
+casaScroll.ScrollBarThickness = 6
+casaScroll.ScrollBarImageColor3 = rgb(190, 174, 240)
+casaScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+casaScroll.CanvasSize = UDim2.fromOffset(0, 0)
+casaScroll.ZIndex = 62
+casaScroll.Parent = casaPanel
+
+local casaRows = {}
+for index, muebleId in ipairs(CasaCatalogo.Orden) do
+	local def = CasaCatalogo.Muebles[muebleId]
+	local rowColor = def.Color:Lerp(rgb(255, 255, 255), 0.82)
+	local row = frame(casaScroll, "Fila_" .. muebleId, UDim2.fromOffset(0, (index - 1) * 64), UDim2.new(1, -12, 0, 60), rowColor, 0.0, 63)
+	addCorner(row, 18)
+	addStroke(row, def.Color:Lerp(rgb(130, 104, 150), 0.25), 1.3, 0.25)
+	local colorDot = frame(row, "Color", UDim2.fromOffset(14, 17), UDim2.fromOffset(26, 26), def.Color, 0, 64)
+	addCorner(colorDot, 999)
+	label(row, {
+		Name = "Nombre",
+		Position = UDim2.fromOffset(52, 6),
+		Size = UDim2.new(1, -230, 0, 20),
+		Font = Enum.Font.GothamBold,
+		Text = def.nombre,
+		TextSize = 14,
+		TextColor3 = INK,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 64,
+	})
+	label(row, {
+		Name = "Descripcion",
+		Position = UDim2.fromOffset(52, 26),
+		Size = UDim2.new(1, -230, 0, 30),
+		Font = Enum.Font.GothamMedium,
+		Text = def.descripcion,
+		TextSize = 11,
+		TextColor3 = INK_SOFT,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		ZIndex = 64,
+	})
+	local button = makeButton(row, "BotonComprar", UDim2.new(1, -164, 0, 12), UDim2.fromOffset(150, 36), "COMPRAR · " .. tostring(def.precio), PINK, WHITE)
+	button.TextSize = 11
+	button.ZIndex = 65
+	button.Activated:Connect(function()
+		-- Solo viaja el ID. El servidor decide precio, monedas y posición.
+		comprarMuebleRemoto:FireServer(muebleId)
+	end)
+	casaRows[muebleId] = { button = button, def = def }
+end
+
+local casaFeedback = label(casaPanel, {
+	Name = "MensajeCasa",
+	Position = UDim2.new(0, 26, 1, -42),
+	Size = UDim2.new(1, -52, 0, 24),
+	Font = Enum.Font.GothamBold,
+	Text = "Elige un mueble para tu mini casa.",
+	TextSize = 11.5,
+	TextColor3 = INK_SOFT,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Center,
+	ZIndex = 63,
+})
+
+local casaColocadosCount = 0
+local function actualizarBotonCasa()
+	if casaPanel.Visible then
+		casaOpenButton.Text = "CERRAR CASA"
+	else
+		casaOpenButton.Text = "CASA · " .. tostring(casaColocadosCount) .. "/" .. tostring(CasaCatalogo.Total()) .. " · DECORAR"
+	end
+end
+
+local function alternarCasa()
+	local nuevo = not casaPanel.Visible
+	casaPanel.Visible = nuevo
+	casaShadow.Visible = nuevo
+	actualizarBotonCasa()
+end
+
+casaOpenButton.Activated:Connect(alternarCasa)
+casaClose.Activated:Connect(alternarCasa)
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == Enum.KeyCode.C then
+		alternarCasa()
+	end
+end)
+actualizarBotonCasa()
+
+--------------------------------------------------------------------------------
 -- AVISO TEMPORAL DE RECOGIDA
 --------------------------------------------------------------------------------
 local popup = frame(screenGui, "AvisoRecogida", UDim2.fromScale(0.54, 0.035), UDim2.fromOffset(378, 92), rgb(255, 251, 253), 0.03, 30)
@@ -751,6 +924,45 @@ local function actualizarPista(pista)
 	end
 end
 
+local function actualizarCasa(estado)
+	local casa = type(estado.casa) == "table" and estado.casa or {}
+	local muebles = type(casa.muebles) == "table" and casa.muebles or {}
+	local coins = tonumber(estado.monedas) or 0
+	local colocados = 0
+	for _, muebleId in ipairs(CasaCatalogo.Orden) do
+		local row = casaRows[muebleId]
+		if row then
+			local def = row.def
+			local button = row.button
+			if muebles[muebleId] == true then
+				colocados += 1
+				button.Text = "COLOCADO ✓"
+				button.TextSize = 10.5
+				button.BackgroundColor3 = rgb(166, 226, 201)
+				button.TextColor3 = rgb(42, 104, 86)
+				button.Active = false
+				button.AutoButtonColor = false
+			else
+				button.Text = "COMPRAR · " .. tostring(def.precio)
+				button.TextSize = 11
+				button.Active = true
+				button.AutoButtonColor = true
+				if coins >= def.precio then
+					button.BackgroundColor3 = PINK
+					button.TextColor3 = WHITE
+				else
+					button.BackgroundColor3 = rgb(225, 214, 230)
+					button.TextColor3 = rgb(124, 105, 135)
+				end
+			end
+		end
+	end
+	casaColocadosCount = colocados
+	casaCoins.Text = formatNumber(coins) .. " monedas"
+	casaCount.Text = tostring(colocados) .. " / " .. tostring(CasaCatalogo.Total()) .. " colocados"
+	actualizarBotonCasa()
+end
+
 local lastCoins = nil
 local coinTween = nil
 
@@ -775,6 +987,7 @@ local function aplicarEstado(estado)
 	actualizarTienda(estado)
 	actualizarDiario(estado.daily)
 	actualizarPista(estado.pista)
+	actualizarCasa(estado)
 
 	local pendientes = estado.pendientes or {}
 	for _, rarezaKey in ipairs(Catalogo.OrdenRarezas) do
@@ -851,6 +1064,28 @@ local function mostrarResultadoCompra(payload)
 	shopFeedbackUntil = os.clock() + 6
 end
 
+local function mostrarResultadoMueble(payload)
+	if type(payload) ~= "table" then
+		return
+	end
+	local nombre = payload.nombre or tostring(payload.muebleId or "mueble")
+	if payload.ok == true then
+		casaFeedback.Text = "✓ " .. nombre .. " colocado en tu mini casa."
+		casaFeedback.TextColor3 = rgb(44, 129, 104)
+	else
+		local motivos = {
+			monedas_insuficientes = "Monedas insuficientes. El servidor rechazó la compra.",
+			mueble_ya_comprado = "Ya tienes ese mueble colocado en tu mini casa.",
+			mueble_desconocido = "Mueble desconocido: el servidor rechazó la compra.",
+			mueble_invalido = "Solicitud inválida: el servidor rechazó la compra.",
+			colocacion_fallida = "El servidor no pudo colocar el mueble. No se cobró.",
+			sesion_no_lista = "El perfil aún no está listo.",
+		}
+		casaFeedback.Text = motivos[payload.motivo] or ("Compra rechazada: " .. tostring(payload.motivo))
+		casaFeedback.TextColor3 = rgb(190, 72, 95)
+	end
+end
+
 local function mostrarAvisoReto(payload)
 	if type(payload) ~= "table" then
 		return
@@ -880,6 +1115,7 @@ dailyButton.Activated:Connect(function()
 end)
 
 resultadoCompra.OnClientEvent:Connect(mostrarResultadoCompra)
+resultadoMueble.OnClientEvent:Connect(mostrarResultadoMueble)
 avisoReto.OnClientEvent:Connect(mostrarAvisoReto)
 
 RunService.RenderStepped:Connect(function()

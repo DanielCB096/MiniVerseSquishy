@@ -15,22 +15,25 @@ local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local ZonasCocina = require(ReplicatedStorage:WaitForChild("ZonasCocina"))
 local TiendaCatalogo = require(ReplicatedStorage:WaitForChild("TiendaCatalogo"))
 local RetosDiarios = require(ReplicatedStorage:WaitForChild("RetosDiarios"))
+local CasaCatalogo = require(ReplicatedStorage:WaitForChild("CasaCatalogo"))
 local Guardado = require(ServerScriptService:WaitForChild("Guardado"))
 local Apariciones = require(ServerScriptService:WaitForChild("Apariciones"))
+local CasaMuebles = require(ServerScriptService:WaitForChild("CasaMuebles"))
 
--- En Studio se puede aislar una sesión de QA de audio en un almacén propio
--- mediante el atributo temporal Workspace.AlmacenPruebaAudio. Sin ese atributo
--- (y siempre fuera de Studio) se usa el DataStore de producción.
+-- En Studio se puede aislar una sesión de QA en un almacén propio mediante el
+-- atributo temporal Workspace.AlmacenPrueba (o el histórico AlmacenPruebaAudio).
+-- Sin ese atributo (y siempre fuera de Studio) se usa el DataStore de producción.
 local opcionesGuardado = nil
 if RunService:IsStudio() then
-	local almacenPrueba = workspace:GetAttribute("AlmacenPruebaAudio")
-	if type(almacenPrueba) == "string" and string.match(almacenPrueba, "^SquishyMiniatura_QA_Audio_[%w_]+$") then
+	local almacenPrueba = workspace:GetAttribute("AlmacenPrueba") or workspace:GetAttribute("AlmacenPruebaAudio")
+	if type(almacenPrueba) == "string" and string.match(almacenPrueba, "^SquishyMiniatura_QA_[%w_]+$") then
 		opcionesGuardado = { nombreAlmacen = almacenPrueba }
 	end
 end
 local guardado = Guardado.nuevo(opcionesGuardado)
 local root = workspace:WaitForChild("SquishyMiniatura")
 local collectibleFolder = root:WaitForChild("Coleccionables")
+local casaFolder = root:WaitForChild("MiniCasa"):WaitForChild("Colocados")
 local dataFolder = ReplicatedStorage:WaitForChild("SquishyMiniatura")
 
 local function obtenerRemote(nombre)
@@ -53,6 +56,8 @@ local comprarRemoto = obtenerRemote("Comprar")
 local resultadoCompra = obtenerRemote("ResultadoCompra")
 local reclamarRetoRemoto = obtenerRemote("ReclamarReto")
 local avisoReto = obtenerRemote("AvisoReto")
+local comprarMuebleRemoto = obtenerRemote("ComprarMueble")
+local resultadoMueble = obtenerRemote("ResultadoMueble")
 
 local eventos = ServerStorage:WaitForChild("SquishyEventos")
 local perfilEvent = eventos:WaitForChild("PerfilActualizado") :: BindableEvent
@@ -125,7 +130,7 @@ local function diagnosticoGuardado(session)
 			persisteEntreReinicios = false,
 			guardados = d.guardados,
 			cargas = d.cargas,
-			version = 3,
+			version = 4,
 			temporal = true,
 		}
 	end
@@ -137,7 +142,7 @@ local function diagnosticoGuardado(session)
 		persisteEntreReinicios = d.persisteEntreReinicios,
 		guardados = d.guardados,
 		cargas = d.cargas,
-		version = 3,
+		version = 4,
 	}
 end
 
@@ -255,6 +260,17 @@ local function enviarEstado(session)
 		mejoras = {
 			trampolinMejor = perfil.upgrades.trampolinMejor == true,
 			accesoZonaAlta = perfil.upgrades.accesoZonaAlta == true,
+		},
+		casa = {
+			muebles = (function()
+				local copia = {}
+				for id, valor in pairs(perfil.casa.muebles) do
+					if valor == true then
+						copia[id] = true
+					end
+				end
+				return copia
+			end)(),
 		},
 		pista = pista,
 		apariciones = {
@@ -512,6 +528,43 @@ local function procesarCompra(session, productoId)
 	return true, "compra_ok"
 end
 
+local function procesarCompraMueble(session, muebleId)
+	if not session.ready then
+		return false, "sesion_no_lista"
+	end
+	if type(muebleId) ~= "string" then
+		return false, "mueble_invalido"
+	end
+	local mueble = CasaCatalogo.Obtener(muebleId)
+	if not mueble then
+		return false, "mueble_desconocido"
+	end
+	local perfil = session.profile
+	if type(perfil.casa) ~= "table" then
+		perfil.casa = { muebles = {} }
+	end
+	if type(perfil.casa.muebles) ~= "table" then
+		perfil.casa.muebles = {}
+	end
+	if perfil.casa.muebles[muebleId] == true then
+		return false, "mueble_ya_comprado"
+	end
+	-- El precio y la posición salen siempre del catálogo del servidor.
+	if perfil.coins + 1e-9 < mueble.precio then
+		return false, "monedas_insuficientes"
+	end
+	local model, errorColocacion = CasaMuebles.colocar(mueble, casaFolder)
+	if not model then
+		warn("[Squishy][Casa] No se pudo colocar " .. tostring(muebleId) .. ": " .. tostring(errorColocacion))
+		return false, "colocacion_fallida"
+	end
+	perfil.coins = math.max(0, perfil.coins - mueble.precio)
+	perfil.casa.muebles[muebleId] = true
+	enviarEstado(session)
+	programarGuardado(session)
+	return true, "compra_ok"
+end
+
 local function cajaPersonaje(character)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not character or not humanoid or humanoid.Health <= 0 then
@@ -585,6 +638,7 @@ local function iniciarSesion(player)
 			player:SetAttribute("RetoDiarioId", session.reto.id)
 			player:SetAttribute("GuardadoTemporal", true)
 			aplicarZonaAlta(false)
+			CasaMuebles.sincronizar({}, casaFolder)
 			publicarPerfil(session)
 			enviarEstado(session)
 			return
@@ -601,6 +655,7 @@ local function iniciarSesion(player)
 		player:SetAttribute("ZonaAltaDesbloqueada", perfil.upgrades.accesoZonaAlta == true)
 		player:SetAttribute("RetoDiarioId", session.reto.id)
 		aplicarZonaAlta(perfil.upgrades.accesoZonaAlta == true)
+		CasaMuebles.sincronizar(perfil.casa.muebles, casaFolder)
 		publicarPerfil(session)
 		enviarEstado(session)
 		if resetDiario or (session.reto and session.profile.updatedAt == nil) then
@@ -650,6 +705,22 @@ comprarRemoto.OnServerEvent:Connect(function(player, productoId)
 		ok = ok,
 		productoId = productoId,
 		nombre = producto and producto.nombre or nil,
+		motivo = motivo,
+	})
+end)
+
+comprarMuebleRemoto.OnServerEvent:Connect(function(player, muebleId)
+	-- Solo viaja el ID; precio, posición y constructor viven en el servidor.
+	local session = sesiones[player.UserId]
+	if not session then
+		return
+	end
+	local ok, motivo = procesarCompraMueble(session, muebleId)
+	local mueble = type(muebleId) == "string" and CasaCatalogo.Obtener(muebleId) or nil
+	resultadoMueble:FireClient(player, {
+		ok = ok,
+		muebleId = type(muebleId) == "string" and muebleId or nil,
+		nombre = mueble and mueble.nombre or nil,
 		motivo = motivo,
 	})
 end)
@@ -836,6 +907,8 @@ if RunService:IsStudio() then
 				coleccion = session.ready and contarColeccion(session.profile) or 0,
 				owned = session.ready and session.profile.owned or {},
 				upgrades = session.ready and session.profile.upgrades or {},
+				casa = session.ready and session.profile.casa or {},
+				mueblesColocados = CasaMuebles.inspeccionar(casaFolder),
 				stats = session.ready and session.profile.stats or {},
 				daily = session.ready and session.profile.daily or nil,
 				reto = session.reto,
@@ -893,6 +966,17 @@ if RunService:IsStudio() then
 					trampolinMejor = session.profile.upgrades.trampolinMejor,
 					accesoZonaAlta = session.profile.upgrades.accesoZonaAlta,
 				},
+				casa = {
+					muebles = (function()
+						local copia = {}
+						for id, valor in pairs(session.profile.casa.muebles) do
+							if valor == true then
+								copia[id] = true
+							end
+						end
+						return copia
+					end)(),
+				},
 				daily = session.profile.daily and {
 					dia = session.profile.daily.dia,
 					retoId = session.profile.daily.retoId,
@@ -921,6 +1005,7 @@ if RunService:IsStudio() then
 			session.lastAutoSave = os.clock()
 			session.lastCoinSent = -1
 			session.player:SetAttribute("TrampolinMejor", cargado.upgrades.trampolinMejor == true)
+			CasaMuebles.sincronizar(cargado.casa.muebles, casaFolder)
 			publicarPerfil(session)
 			enviarEstado(session)
 			local despues = {
@@ -929,6 +1014,17 @@ if RunService:IsStudio() then
 				upgrades = {
 					trampolinMejor = cargado.upgrades.trampolinMejor,
 					accesoZonaAlta = cargado.upgrades.accesoZonaAlta,
+				},
+				casa = {
+					muebles = (function()
+						local copia = {}
+						for id, valor in pairs(cargado.casa.muebles) do
+							if valor == true then
+								copia[id] = true
+							end
+						end
+						return copia
+					end)(),
 				},
 				daily = cargado.daily and {
 					dia = cargado.daily.dia,
@@ -954,9 +1050,11 @@ if RunService:IsStudio() then
 				ownedRestaurado = despues.owned,
 				upgradesAntes = antes.upgrades,
 				upgradesDespues = despues.upgrades,
+				casaAntes = antes.casa,
+				casaDespues = despues.casa,
 				dailyAntes = antes.daily,
 				dailyDespues = despues.daily,
-				todoCoincide = igual(antes.upgrades, despues.upgrades) and igual(antes.daily, despues.daily) and antes.owned == despues.owned,
+				todoCoincide = igual(antes.upgrades, despues.upgrades) and igual(antes.casa, despues.casa) and igual(antes.daily, despues.daily) and antes.owned == despues.owned,
 				monedasAntes = antes.coins,
 				monedasDespues = despues.coins,
 				diferenciaMonedas = despues.coins - antes.coins,
