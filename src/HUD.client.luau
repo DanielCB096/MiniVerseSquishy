@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Catalogo = require(ReplicatedStorage:WaitForChild("CatalogoSquishys"))
 local TiendaCatalogo = require(ReplicatedStorage:WaitForChild("TiendaCatalogo"))
@@ -292,6 +293,47 @@ local function makeButton(parent, name, position, size, text, background, textCo
 	addCorner(button, 14)
 	return button
 end
+
+--------------------------------------------------------------------------------
+-- SONIDO ASMR: botón en el panel principal y tecla M; el estado local lo lee
+-- AudioSquishy. No se guarda en el perfil ni interfiere con DataStore.
+--------------------------------------------------------------------------------
+local soundMuted = false
+local soundToggle = makeButton(main, "BotonSonido", UDim2.fromOffset(282, 62), UDim2.fromOffset(72, 30), "SONIDO ON", rgb(177, 126, 238), WHITE)
+soundToggle.TextSize = 9.5
+soundToggle.TextWrapped = false
+soundToggle.AutoButtonColor = false
+soundToggle.Active = true
+
+local function actualizarBotonSonido()
+	if soundMuted then
+		soundToggle.Text = "SONIDO OFF"
+		soundToggle.BackgroundColor3 = rgb(225, 214, 230)
+		soundToggle.TextColor3 = rgb(112, 88, 129)
+	else
+		soundToggle.Text = "SONIDO ON"
+		soundToggle.BackgroundColor3 = rgb(177, 126, 238)
+		soundToggle.TextColor3 = WHITE
+	end
+	soundToggle:SetAttribute("Silenciado", soundMuted)
+	Players.LocalPlayer:SetAttribute("SonidoSilenciado", soundMuted)
+end
+
+local function alternarSonido()
+	soundMuted = not soundMuted
+	actualizarBotonSonido()
+end
+
+soundToggle.Activated:Connect(alternarSonido)
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == Enum.KeyCode.M then
+		alternarSonido()
+	end
+end)
+actualizarBotonSonido()
 
 local dailyShadow = frame(screenGui, "SombraReto", UDim2.new(1, -14, 0, 28), UDim2.fromOffset(324, 140), rgb(111, 81, 139), 0.9, 0)
 dailyShadow.AnchorPoint = Vector2.new(1, 0)

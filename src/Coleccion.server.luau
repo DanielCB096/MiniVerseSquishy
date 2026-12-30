@@ -18,7 +18,17 @@ local RetosDiarios = require(ReplicatedStorage:WaitForChild("RetosDiarios"))
 local Guardado = require(ServerScriptService:WaitForChild("Guardado"))
 local Apariciones = require(ServerScriptService:WaitForChild("Apariciones"))
 
-local guardado = Guardado.nuevo()
+-- En Studio se puede aislar una sesión de QA de audio en un almacén propio
+-- mediante el atributo temporal Workspace.AlmacenPruebaAudio. Sin ese atributo
+-- (y siempre fuera de Studio) se usa el DataStore de producción.
+local opcionesGuardado = nil
+if RunService:IsStudio() then
+	local almacenPrueba = workspace:GetAttribute("AlmacenPruebaAudio")
+	if type(almacenPrueba) == "string" and string.match(almacenPrueba, "^SquishyMiniatura_QA_Audio_[%w_]+$") then
+		opcionesGuardado = { nombreAlmacen = almacenPrueba }
+	end
+end
+local guardado = Guardado.nuevo(opcionesGuardado)
 local root = workspace:WaitForChild("SquishyMiniatura")
 local collectibleFolder = root:WaitForChild("Coleccionables")
 local dataFolder = ReplicatedStorage:WaitForChild("SquishyMiniatura")

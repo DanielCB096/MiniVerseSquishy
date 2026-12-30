@@ -1,199 +1,208 @@
-# SquishyMiniatura — prueba 4: publicación privada y DataStore real
+# SquishyMiniatura — prueba 5: set ASMR original por código
 
-**Proyecto:** MiniVerseSquishy (nombre interno del repositorio) · **Fecha:** 29 de diciembre de 2026 (America/Mexico_City)
-**Base:** prueba 3, commit `46b6136` · **Estado:** cerrada técnicamente; experiencia publicada con visibilidad **PRIVATE**, sin lanzamiento público.
-**Alcance:** publicación privada autorizada, acceso de Studio a APIs, DataStore real, bloqueo de sesión, modo degradado seguro, dos sesiones reales con persistencia y regresión. Sin Robux, intercambio, audio ni publicación pública.
+**Proyecto:** MiniVerseSquishy · **Fecha local:** 29 de diciembre de 2026 (America/Mexico_City; la medianoche UTC del día 30 ocurrió durante la prueba)
+**Base:** commit `8b1f8b7` (prueba 4) · **Estado:** cerrada técnicamente; experiencia **PRIVATE**, sin publicación pública nueva.
+**Alcance:** síntesis ASMR propia, subida a Roblox, conexión cliente/servidor, volumen suave, botón/tecla de silencio, evidencia con audio y regresión. Sin samples, Robux, intercambio ni audio de terceros.
+
+El archivo `roblox-squishy-miniatura-concepto.md` no apareció en el workspace en ninguna de las búsquedas de la prueba; se trabajó con el concepto completo y las 10 reglas que Dani aportó en la conversación.
 
 ## Resultado
 
-La experiencia quedó creada en la cuenta de Dani como **SquishyMiniatura Dev**, universo **10797046397**, root place **134002430007901**, con visibilidad **PRIVATE** confirmada por Open Cloud. El diálogo de Studio indicó «Solo disponible para ti y tus colaboradores»; no se pulsó «Lanzamiento público» ni se invitó a nadie.
+Se generó por código un set de **11 sonidos ASMR originales** con numpy y la biblioteca estándar: tres aplastamientos húmedos con variantes de tono, un pop ascendente de rebote, cuatro campanitas de recogida (común, raro, épico y legendario, cada vez más brillantes), compra, premio de reto y rechazo suave. Ocupan **494,884 bytes** en WAV mono 48 kHz/16 bits y duran **5.15 s en total**.
 
-Se activó el acceso de Studio a los servicios API y se reemplazó la simulación por **DataStore real** en el almacén `SquishyMiniatura_Perfiles_v3`, clave `User_<UserId>`, esquema 3. Se endureció el guardado con un candado atómico por usuario, renovación periódica, guardado al salir y modo degradado que nunca escribe un perfil vacío.
+Los 11 WAV se importaron a Roblox desde el **Asset Manager de Studio** en la cuenta de Dani; los 11 quedaron como **Audio v1**, cargaron en el juego con `IsReady=true` y duraciones coincidentes, y se reprodujeron durante la prueba. No hubo rechazo de moderación observable. Roblox no expuso el campo oficial `moderationState` con los permisos MCP disponibles; ese límite se documenta abajo.
 
-**Prueba principal:** una sesión real en Studio cargó un perfil nuevo (0/20). El personaje recolectó 5 squishys, el reto **Caza dulce** llegó a 5/5, se reclamaron **+150 monedas**, se compraron **Trampolín mejor**, **Acceso zona alta** y una **Pista de raro** temporal, y se salió. Un Play nuevo cargó el mismo perfil con **5/20**, **37.338335 monedas**, ambos upgrades permanentes, el reto **5/5 ya reclamado** y la pista temporal ausente. El autosave incrementó el contador de guardados sin salir y el bloqueo rechazó a una segunda instancia de guardado.
+El cliente reproduce únicamente eventos decididos por el servidor: reutiliza `AvisoRecogida`, `ResultadoCompra` y `AvisoReto`, y añade `SonidoCojin`, que el servidor envía **solo al ocupante** en las transiciones de pisar/soltar. Se añadió un botón **SONIDO ON/OFF** en el HUD y la tecla **M**; con el silencio activado el servidor sigue emitiendo eventos, pero el cliente no reproduce ni recibe spam hacia otros.
 
-> **Avance adicional observado:** tras la segunda sesión, el perfil siguió jugando y recolectando mientras el Play estaba abierto. La comprobación extra cargó 6/20 guardados y luego el personaje local llegó a **13/20** con **408.072 monedas** en DataStore. No envié entradas de movimiento en esa tanda; el servidor solo mostraba al jugador local. Se registra como avance real adicional del mismo perfil, no como parte del conteo controlado.
+Prueba real: clip de cojines/recogidas con **11 eventos y 11 reproducciones** (4 comunes, 2 raros, 1 épico, 2 squash, 2 pop); compra de Pista, rechazo por mejora ya poseída y reclamo de reto con **+150 monedas**; al pulsar M el HUD cambió a **SONIDO OFF** y un rechazo posterior subió `EventosServidor` de 3→4 sin cambiar `Reproducciones` (3→3), con el audio en silencio; al reactivar volvió a reproducir. En producción el perfil real cargó intacto (20/20, upgrades, stats), los 11 audios estaban listos, un rechazo de compra reprodujo su sonido y **LogService quedó con 0 errores y 0 avisos** en servidor y cliente.
 
-## 1. Publicación privada y marca neutral
+## 1. Sonidos generados: origen y síntesis
 
-| Dato | Valor |
+Todo fue sintetizado desde cero por [`tools/audio/generate_asmr.py`](tools/audio/generate_asmr.py), Python 3.14.7 y numpy 2.5.5. No se usó scipy ni una librería de audio. La única dependencia extra del proyecto para **capturar evidencia** es `soundcard` (loopback del altavoz), que no interviene en la síntesis ni en el juego.
+
+- **Cero samples**, grabaciones, música, audios de Creator Store o librerías comerciales.
+- Fuentes constructivas: senoidales, parciales inarmónicos, ruido blanco con semilla fija filtrado por FFT, envolventes de ataque/decaimiento, gliss y modulación.
+- **Dither TPDF determinista**; la regeneración produjo el mismo manifiesto y los mismos hashes. `manifest.json` y el generador dieron el mismo SHA-256 antes y después de regenerar.
+- Aviso de procedencia: [`audio/asmr/ORIGEN.md`](audio/asmr/ORIGEN.md). El contenido es obra original del proyecto y no requiere licencia de terceros.
+
+### Lista completa
+
+| Archivo fuente | ID Roblox | Duración | Bytes | Pico WAV | Volumen juego | Pico efectivo est. | Síntesis |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `asmr_squash_01.wav` | `119453269513981` | 0.240 s | 23,084 | −6.5 dBFS | 0.30 | −17.0 dBFS | Cuerpo grave 145→58 Hz + segundo modo 188 Hz + ruido húmedo 210–2300 Hz con 4 micro-burbujas |
+| `asmr_squash_02.wav` | `117896451939217` | 0.225 s | 21,644 | −6.5 dBFS | 0.30 | −17.0 dBFS | Misma receta con tono 1.09×, semilla distinta, 225 ms y cola algo más corta |
+| `asmr_squash_03.wav` | `72261186519795` | 0.255 s | 24,524 | −6.5 dBFS | 0.30 | −17.0 dBFS | Tono 0.92×, semilla distinta, 255 ms y cola húmeda más larga |
+| `asmr_bounce_pop.wav` | `140662061203174` | 0.220 s | 21,164 | −7.0 dBFS | 0.28 | −18.1 dBFS | Gliss ascendente 245→720 Hz, segundo parcial leve, envolvente suave y soplo filtrado |
+| `asmr_collect_comun.wav` | `91012791525984` | 0.360 s | 34,604 | −6.5 dBFS | 0.30 | −17.0 dBFS | 2 campanitas G5→C6, brillo 0.18, decaimiento 150 ms, sin aire añadido |
+| `asmr_collect_raro.wav` | `74062778447767` | 0.480 s | 46,124 | −6.0 dBFS | 0.31 | −16.2 dBFS | 3 campanitas G5→B5→D6, brillo 0.38, decaimiento 190 ms, polvo de luz 0.012 |
+| `asmr_collect_epico.wav` | `132522157322654` | 0.620 s | 59,564 | −5.5 dBFS | 0.32 | −15.4 dBFS | 4 campanitas G5→C6→E6→G6, brillo 0.62, decaimiento 220 ms, polvo de luz 0.022 |
+| `asmr_collect_legendario.wav` | `127719972743388` | 0.920 s | 88,364 | −5.0 dBFS | 0.34 | −14.4 dBFS | 5 campanitas G5→C6→E6→G6→C7, brillo 0.86, cola de 260 ms y polvo de luz 0.038 |
+| `asmr_buy_mejora.wav` | `122112363815235` | 0.550 s | 52,844 | −6.5 dBFS | 0.30 | −17.0 dBFS | Arpegio cálido C5→E5→G5 con brillo 0.30 y tic sedoso tenue a 1568 Hz |
+| `asmr_claim_reto.wav` | `106151897380389` | 0.950 s | 91,244 | −5.5 dBFS | 0.31 | −15.7 dBFS | C5→E5→G5→C6→E6, brillo 0.50, acorde final G5+C6 y polvo de luz 0.030 |
+| `asmr_reject_suave.wav` | `115871093904024` | 0.330 s | 31,724 | −9.0 dBFS | 0.25 | −21.0 dBFS | Dos notas redondas descendentes 355→286 Hz y 285→228 Hz, filtro a 1900 Hz |
+
+Cada pico efectivo es `pico_wav + 20·log10(volumen)`; todos quedan por debajo de **−14.3 dBFS**. El detalle de parciales, semillas y SHA-256 está en [`audio/asmr/manifest.json`](audio/asmr/manifest.json) y la visualización de las ondas en [09_formas_de_onda.png](evidencia/prueba5/09_formas_de_onda.png).
+
+## 2. Límites de Roblox y subida
+
+Según la guía vigente de **Audio assets** consultada el 29/12/2026 (`https://create.roblox.com/docs/audio/assets.md`):
+
+| Requisito | Límite de Roblox | Nuestro set |
+|---|---|---|
+| Derechos | Tener derechos legales del audio | Original sintetizado por código |
+| Formatos | Un solo stream `mp3`, `ogg`, `wav` o `flac` | WAV PCM mono 16 bits |
+| Tamaño | Menos de **20 MB** por archivo | Máximo **91,244 bytes** |
+| Duración | Menos de **7 minutos** | Máximo **0.95 s** |
+| Frecuencia | **≤ 48 kHz** | **48 kHz** |
+| Canales | Mono o stereo 2.0/3.0/5.1 | Mono |
+| Importaciones/mes | 2,000 gratis/30 días con ID verificada; 100 sin verificar | 11 archivos; no se consultó el estado de verificación |
+
+### Proceso y permisos
+
+`open_cloud_invoke` devolvió `Scope 'asset:read' has not been granted`, por lo que el agente usó el flujo oficial de Studio: **Ventana → Gestor de recursos → Importar**, seleccionó los 11 WAV originales y confirmó la cola. El importador de Studio transcodificó y creó **11 assets permanentes de tipo Audio, versión v1**, en la cuenta de Dani, con coste **0 Robux**. No apareció captcha, 2FA ni solicitud de permiso adicional.
+
+El inventario mostró nombre, ID y tipo de los 11 recursos (evidencia [08_inventario_audio_ids.png](evidencia/prueba5/08_inventario_audio_ids.png)); la cola de importación los mostró a los 11 con marca verde (evidencia [07_asset_manager_11_importados.png](evidencia/prueba5/07_asset_manager_11_importados.png)). La prueba de carga del motor fue posterior a la guarda:
+
+- **11/11 `AudioPlayer.IsReady=true`** en la partida QA y de nuevo en producción.
+- `TimeLength` devolvió **0.240, 0.225, 0.255, 0.220, 0.360, 0.480, 0.620, 0.920, 0.550, 0.950 y 0.330 s**, exactamente los WAV fuente.
+- Se verificó `GetWaveformAsync` en uno de los audios (16 muestras disponibles) además de reproducción audible real.
+
+### Estado de moderación
+
+| Aspecto | Resultado |
 |---|---|
-| Nombre visible | **SquishyMiniatura Dev** |
-| Universo | **10797046397** |
-| Root place | **134002430007901** |
-| Propietario | Cuenta de Dani |
-| Visibilidad | **PRIVATE** |
-| Creada | `2026-12-29T21:09:33.277Z` |
-| Dispositivos | Desktop, móvil y tablet habilitados; consola no |
-| Consulta pública de games | Devolvió `id=0`, `[TITLE UNAVAILABLE]`, `isContentRestricted=true`; no expone ficha ni datos del juego privado |
+| Assets rechazados | **0** |
+| Assets pendientes observados | **0**; los 11 ya estaban cargados, listos y reproducibles |
+| Estado operativo de cada uno | **Sin rechazo; cargado y reproducible en la experiencia privada**. La tabla de la sección 1 es uno por uno |
+| `moderationResult.moderationState` oficial | **No consultable** en esta sesión: MCP no tiene `asset:read`; el endpoint de assets sin OAuth/API key respondió `Invalid authentication data provided` y Creator Dashboard no mostró los elementos en la sesión observada |
 
-La consulta autenticada `GET /cloud/v2/universes/10797046397` respondió **200** con `"visibility":"PRIVATE"`. El lugar interno de Studio conserva el nombre genérico `Lugar de Daniel_CB096: 12292026_1`; el nombre de experiencia, que es el visible, sí es el autorizado.
+No se declara un literal oficial «Approved» que no se pudo leer; se documenta la comprobación operativa real (carga, duración, reproducción y ausencia de rechazo) para cada asset. Si se necesita el literal de moderación, falta conceder `asset:read` en MCP o consultarlo en Creator Hub.
 
-### Qué hizo el agente y qué necesitó a Dani
+## 3. Conexión en el juego y seguridad
 
-| Paso | Responsable |
+| Archivo | Papel |
 |---|---|
-| Reemplazar «MINIVERSE SQUISHY» en el HUD por **SQUISHY MINIATURA** y el letrero por **VITRINA · SQUISHYMINIATURA** | Agente |
-| Archivo → Publicar como → crear experiencia nueva | Agente desde Studio |
-| Escribir el nombre provisional ya autorizado y avanzar en los dos pasos del asistente | Agente desde Studio |
-| Esperar la subida y cerrar el diálogo de audiencia sin invitar ni hacer público | Agente desde Studio |
-| Verificar visibilidad con Open Cloud y la API pública | Agente por MCP |
-| Archivo → Configuración de experiencia → Seguridad → activar acceso de Studio a los servicios API → Guardar | Agente desde Studio |
-| Subir los scripts endurecidos y guardar la place en la nube | Agente por MCP y Studio UI |
-| Decisión adicional durante el flujo | **Ninguna** |
+| [SonidosCatalogo.luau](src/SonidosCatalogo.luau) | Catálogo data-driven: 9 grupos, 3 variantes de squash, IDs, volumen, rango de velocidad y duración esperada |
+| [AudioSquishy.client.luau](src/AudioSquishy.client.luau) | LocalScript que crea y escucha los AudioPlayer, reproduce eventos del servidor y respeta el silencio |
+| [HUD.client.luau](src/HUD.client.luau) | Botón `BotonSonido` en el panel principal y tecla M; escribe `SonidoSilenciado` local |
+| [SquishyPlatform.server.luau](src/SquishyPlatform.server.luau) | Crea `SonidoCojin`; guarda el ocupante de cada cojín y envía `pisar`/`soltar` solo a ese jugador en cambios reales de estado |
+| [Coleccion.server.luau](src/Coleccion.server.luau) | Ya enviaba los eventos de recogida, compra y reto; se le añadió solo el selector Studio-only de almacén QA |
 
-La sesión de Studio ya estaba iniciada con la cuenta correcta. No apareció captcha, 2FA, solicitud de nombre adicional ni permisos; no fue necesario pedir intervención a Dani. `MiniVerseSquishy` permanece solo como nombre interno del repositorio/documentación y no aparece en la experiencia.
+Se usó la API modular recomendada: **11 `AudioPlayer` → `Wire` → `AudioDeviceOutput`** local, sin `Sound` clásico ni emisores 3D. Cada variante se precarga con `AutoLoad=true`. La salida es 2D local, apropiada para ASMR cercano.
 
-### Enlaces entregados para entrar desde el celular
+### Mapa de eventos
 
-- Página/arranque: https://www.roblox.com/games/start?placeId=134002430007901
-- Ficha: https://www.roblox.com/games/134002430007901
-- App de Roblox: `roblox://experiences/start?placeId=134002430007901`
+| Hecho autoritativo del servidor | Evento recibido por el cliente | Sonido |
+|---|---|---|
+| Recoger una aparición | `AvisoRecogida.rareza` | `collect_comun`, `collect_raro`, `collect_epico` o `collect_legendario` |
+| Compra aceptada | `ResultadoCompra.ok=true` | `buy` |
+| Compra rechazada | `ResultadoCompra.ok=false` | `reject` |
+| Premio de reto pagado | `AvisoReto.tipo="premio"` | `claim` |
+| Reclamo rechazado | `AvisoReto.tipo="rechazado"` | `reject` |
+| Personaje pisa un cojín | `SonidoCojin "pisar"` solo al ocupante | Uno de los tres `squash`, con tono aleatorio 0.92–1.08 |
+| Personaje suelta el cojín | `SonidoCojin "soltar"` solo al ocupante | `pop`, tono 0.97–1.03 |
 
-Solo funcionan con la cuenta de Dani o colaboradores autorizados. La versión en la nube de la place llegó a **v5** con el código endurecido.
+**Control de abuso:** el cliente no dispara RemoteEvents de sonido ni puede pedir que suene algo en otro cliente. `SonidoCojin` no tiene `OnServerEvent`; lo emite el servidor desde el Heartbeat de plataformas, que es la autoridad física. `AvisoRecogida`, `ResultadoCompra` y `AvisoReto` ya eran servidor→cliente y su emisión depende de compras, recogidas o reclamos validados. El cliente solo escucha y reproduce localmente; un script local malicioso no puede ampliar el audio de otros jugadores.
 
-## 2. DataStore real
+**Volumen:** `AudioPlayer.Volume` entre **0.25 y 0.34** (escala 0–10). Los picos efectivos estimados están entre −21.0 y −14.4 dBFS. En los videos finales el pico real medido fue **−18.3 dBFS** (clip A) y **−18.5 dBFS** (clip B), sin clipping ni picos fuertes. La pista de silencio quedó en −91 dBFS. Se usan tres squash distintos y velocidad ligeramente aleatoria para que el rebote no suene idéntico.
 
-El primer Play en la place publicada devolvió `502: API Services rejected request with error. Error code: 7 Reason: Studio access to APIs is not allowed.` Al activar **Seguridad → Activar el acceso de Studio a los servicios API** y guardar, el Play siguiente cargó `modo=DataStore`, `estado=listo`, `persisteEntreReinicios=true`. El HUD cambió de la etiqueta ámbar de simulación a verde **«● Guardado: DataStore activo»**.
+**Silencio:** el botón alterna `SONIDO ON` ↔ `SONIDO OFF`; la tecla **M** hace lo mismo. `AudioSquishy` detiene los audios que estén sonando al silenciar y no reproduce eventos posteriores. El ajuste es local de sesión; no se escribió en el perfil ni en DataStore.
 
-| Parámetro | Valor |
-|---|---|
-| Servicio | `DataStoreService` |
-| Almacén | `SquishyMiniatura_Perfiles_v3` |
-| Clave de perfil | `User_<UserId>` |
-| Clave de candado | `User_<UserId>:lock` |
-| Versión de esquema | 3 |
-| Campos | `owned`, `coins`, `upgrades.trampolinMejor`, `upgrades.accesoZonaAlta`, `stats.recogidas`, `stats.repeticiones`, `daily` y `updatedAt` |
+## 4. Pruebas con audio real
 
-La simulación en memoria se conserva únicamente como recurso de desarrollo si `GetDataStore` no está disponible en un place local; en la experiencia publicada con API activa la ruta es DataStore. Un fallo de lectura ya no activa la memoria simulada: abre una sesión temporal degradada y bloquea la escritura.
+### Aislamiento de la sesión de QA
 
-## 3. Guardado seguro para producción mínima
+El perfil real de Dani ya tenía 20/20, ambas mejoras y el reto reclamado, así que no era posible ejercitar una compra y un reclamo positivos sin alterarlo. Se añadió en `Coleccion` un selector **solo Studio** que lee el atributo temporal `Workspace.AlmacenPruebaAudio` con el patrón `^SquishyMiniatura_QA_Audio_[%w_]+$`. Para la grabación se usó el almacén separado `SquishyMiniatura_QA_Audio_20261229_1625`. Sin ese atributo —y siempre fuera de Studio— se usa el DataStore de producción. El atributo se retiró antes de guardar y la lectura posterior confirmó `Workspace.AlmacenPruebaAudio=nil`.
 
-Archivos: [Guardado.luau](src/Guardado.luau) · [Coleccion.server.luau](src/Coleccion.server.luau) · [HUD.client.luau](src/HUD.client.luau).
+El perfil QA final quedó con 12/20, 549.74 monedas, ambos upgrades, stats 17/5 y el reto del nuevo día UTC **Rebote total 5/5 reclamado**. Es un almacén de prueba aparte, no el perfil de Dani.
 
-### Bloqueo de sesión
+### Clip A: cojines, squash/pop y varias rarezas
 
-- Antes de leer, cada servidor adquiere `User_<UserId>:lock` con **`UpdateAsync`** atómico. El valor guarda un `owner` único (JobId y reloj de alta resolución) y `expiresAt`.
-- Si existe un propietario vigente distinto, el segundo servidor **no lee ni escribe el perfil**: devuelve `sesion_abierta_en_otro_servidor`.
-- TTL de **60 s**, renovado por el Heartbeat cada **20 s**. Si la renovación falla o el propietario cambió, la sesión pasa a degradada y deja de guardar.
-- `Guardar` comprueba que la instancia posea el candado; sin él devuelve `sin_bloqueo_de_sesion` y no llama a `SetAsync`.
-- La salida normal libera el candado (`owner=""`, `expiresAt=0`). Si un servidor muere sin liberarlo, otro puede entrar al caducar el TTL.
+Archivo: [prueba5_01_cojines_y_raridades.mp4](evidencia/prueba5/prueba5_01_cojines_y_raridades.mp4), 15.47 s, 1728×800, H.264 + AAC estéreo 48 kHz, media −37.9 dB, pico −18.3 dBFS.
 
-**Prueba real durante la sesión 1:** una segunda instancia de `Guardado` intentó cargar al mismo usuario y obtuvo `exito=false`, `motivo=sesion_abierta_en_otro_servidor`, `perfil=nil`. Su `Guardar` con un perfil nuevo devolvió `exito=false`, `motivo=sin_bloqueo_de_sesion`. La sesión original continuó intacta y las sesiones siguientes cargaron el perfil real, lo que confirma también la liberación del candado.
+- El personaje se posiciona con el fixture de QA en las apariciones activas; el **servidor real** detecta contacto, ejecuta `otorgar`, actualiza colección, HUD, reto y guardado QA.
+- En `cojin_limon` se ve/oye el primer **squash/pop** al pisar y soltar; el HUD muestra `SONIDO ON` y el contador de colección avanza de 8/20 a 12/20.
+- Popups y sonidos observados: **Conejita Menta (común)**, **Dragón Turquesa (épico)**, **Dulce Fresa (raro)**, **Florcita Rosa (común)**, **Nube Lavanda (común)** y **Cerdito Vainilla (común)**, además de una segunda recogida rara, **Sandía Mágica**, al final del clip.
+- Contadores del cliente al terminar: `EventosServidor=11`, `Reproducciones=11`, `Cuenta_collect_comun=4`, `Cuenta_collect_raro=2`, `Cuenta_collect_epico=1`, `Cuenta_squash=2`, `Cuenta_pop=2`.
 
-### Cuándo se guarda
+### Clip B: comprar, rechazar, reclamar y silenciar
 
-| Momento | Comportamiento |
-|---|---|
-| Cada recogida, compra o reclamo | Programa guardado inmediato; las escrituras concurrentes se serializan con `saving`/`needsSave` |
-| Autosave | Cada **60 s** por sesión lista |
-| Salida del jugador | `Players.PlayerRemoving` guarda antes de liberar el candado |
-| Cierre del servidor | `game:BindToClose` guarda y libera cada sesión |
-| Sesión degradada | Nunca guarda; salir o cerrar el servidor tampoco escribe |
+Archivo tienda/recompensa: [prueba5_02_tienda_y_recompensa.mp4](evidencia/prueba5/prueba5_02_tienda_y_recompensa.mp4), 5.23 s, 1728×800, AAC estéreo, media −36.4 dB, pico −18.5 dBFS.
 
-### Si DataStore falla o el perfil está bloqueado
+| Orden | Acción cliente (mismo camino que HUD) | Resultado del servidor | HUD / sonido |
+|---:|---|---|---|
+| 1 | `Comprar:FireServer("pista_raro")` | Aceptada, −20 monedas, pista 20 s | «Pista activada: sigue la flecha…», botón RENOVAR, sonido `buy` |
+| 2 | `Comprar:FireServer("trampolin_mejor")` ya poseído | Rechazo `ya_comprado` | «Ya tienes esa mejora permanente.», sonido `reject` |
+| 3 | `ReclamarReto:FireServer()` | Premio **+150**, botón ENTREGADO | «¡Premio recibido! +150 monedas.», sonido `claim` |
 
-1. `Cargar` intenta el candado y hasta tres lecturas. Si no puede, devuelve error; **no crea ni guarda un perfil vacío**.
-2. `iniciarSesion` abre una sesión **temporal jugable** con perfil nuevo, ingreso 0, sin mejoras, reto reiniciado y `degradado=true`.
-3. El HUD muestra **«! Guardado temporal: DataStore no disponible»**. `programarGuardado` retorna sin escribir, y salida/cierre omiten la escritura.
-4. Si una escritura falla sin degradar el bloqueo, el HUD muestra **«! Sin guardar: reintentando DataStore»** y el siguiente autosave o mutación vuelve a intentarlo.
+**Prueba de silencio** (captura [06_silencio_activo.jpg](evidencia/prueba5/06_silencio_activo.jpg) y clip [prueba5_03_silencio.mp4](evidencia/prueba5/prueba5_03_silencio.mp4), 2.97 s, audio −91 dB):
 
-### Prueba controlada del modo degradado
+| Paso | Botón | `SonidoSilenciado` | `EventosServidor` | `Reproducciones` | `reject_1.IsPlaying` |
+|---|---|---:|---:|---:|---|
+| Después de compra, rechazo y reclamo | SONIDO ON | false | 3 | 3 | — |
+| Se pulsa M por MCP | SONIDO OFF | true | 3 | 3 | — |
+| Llega otro rechazo de compra estando mudo | SONIDO OFF | true | **3 → 4** | **3 → 3** | **false** |
+| Se pulsa M de nuevo | SONIDO ON | false | 4 | 3 | — |
+| Llega otro rechazo ya reactivado | SONIDO ON | false | **4 → 5** | **3 → 4** | **true** |
 
-Con Studio en Edit se colocó temporalmente un candado ajeno en `User_<UserId>:lock` y se abrió Play. La sesión devolvió `origen=temporal_sin_guardado`, `motivo=sesion_abierta_en_otro_servidor`; el HUD mostró **«! Guardado temporal: DataStore no disponible»**. Se envió `W` por MCP y el juego siguió jugable: el personaje recolectó squishys y el HUD temporal llegó a **3/20**, reto temporal **3/5**, sin ningún guardado (`guardados=0`).
+El HUD siguió mostrando el rechazo mientras estaba silenciado, pero ningún sonido se reprodujo. Al reactivar, el siguiente rechazo sí incrementó reproducciones y `reject_1` pasó a `IsPlaying=true`.
 
-Después de detener la sesión degradada, una **lectura directa con `GetAsync`** confirmó que el perfil real seguía exactamente en **13/20**, **408.072 monedas**, stats **19 recogidas / 6 repeticiones**, ambos upgrades en `true`, reto Caza dulce **5/5 reclamado**. El candado de prueba se retiró de forma condicional y la lectura final dio `owner=""`, `expiresAt=0`.
+### Cobertura del legendario y confirmación por altavoz
 
-**Límite de esta validación:** se probó el camino de candado ajeno, no un fallo de red espontáneo de `GetAsync`; el reintento de escritura ante un `SetAsync` fallido está implementado pero no se forzó un fallo real de escritura.
+- En la sesión QA previa se emitió desde el servidor un `AvisoRecogida` de prueba con rareza **Legendario** (Rey Mantequilla). El contador `Cuenta_collect_legendario` llegó a 1, el popup de leyenda apareció y el asset `collect_legendario_1` estaba listo con duración 0.920 s. Fue una cobertura de sonido por evento del servidor, no una recogida física en el video principal.
+- Se grabó en paralelo la salida real del altavoz con [`tools/audio/record_loopback.py`](tools/audio/record_loopback.py) (WASAPI loopback, `soundcard`): clip A pico **−18.383 dBFS**, RMS −43.015, 7.377 % de muestras activas; clip B pico **−18.569 dBFS**, RMS −45.276, 4.187 % activas. Esto confirma que el sonido salía por el altavoz real. La captura loopback de B emitió un aviso de discontinuidad de buffer; la pista embebida de Roblox no tuvo warnings y es la fuente del video final.
+- Video completo concatenado: [prueba5_video_completo.mp4](evidencia/prueba5/prueba5_video_completo.mp4), **23.71 s**, 1728×800, AAC 48 kHz, media −38.1 dB, pico −18.3 dBFS.
 
-## 4. Dos sesiones reales con progreso persistente
+## 5. Regresión de producción: DataStore, privacidad y consola
 
-Ambas sesiones controladas se ejecutaron en **Studio Play sobre la experiencia privada publicada**, con la cuenta de Dani y DataStore real. No se usaron fixtures `LlenarColeccion` ni perfiles de memoria.
+La prueba final se hizo **sin** `AlmacenPruebaAudio`, contra `SquishyMiniatura_Perfiles_v3`. El HUD mostró de nuevo **«● Guardado: DataStore activo»**.
 
-| Momento | Colección | Monedas exactas | Ingreso | Upgrades permanentes | Reto Caza dulce | Pista temporal |
-|---|---:|---:|---:|---|---|---|
-| Inicio sesión 1 (perfil nuevo) | 0/20 | 0.000000 | 0/min | ambos `false` | 0/5, sin reclamar | no |
-| Sesión 1, sondeo final antes de salir | 5/20 | 32.089397 | +9/min | ambos `true` | 5/5, reclamado | expiró |
-| **Guardado de sesión 1 y carga de sesión 2** | **5/20** | **37.338335** | **+9/min** | **ambos `true`** | **5/5, reclamado** | **no reaparece** |
-| Guardado al salir de sesión 2, leído en la comprobación posterior | 6/20 | 53.371973 | +10/min | ambos `true` | 5/5, reclamado | no |
-| Cierre de la comprobación extra (lectura directa de DataStore) | 13/20 | 408.072000 | +181/min | ambos `true` | 5/5, reclamado | no |
+| Lectura directa de DataStore | Antes de la prueba | Después de la prueba |
+|---|---:|---:|
+| Owned | 20/20 | **20/20** |
+| Monedas | 1856.7910 | 2113.0620 |
+| Stats recogidas / repeticiones | 74 / 54 | **74 / 54** |
+| Upgrades trampolín / acceso | ambos `true` | **ambos `true`** |
+| Reto | 2026-12-29 Caza dulce 5/5 reclamado | **2026-12-30 Rebote total 0/5**, reinicio diario normal |
+| `updatedAt` | 1798581333 | 1798590732 |
 
-La diferencia de **5.248938 monedas** entre el sondeo final de la sesión 1 y lo que cargó la sesión 2 es exactamente el devengo normal de +9/min durante los segundos que la sesión siguió abierta antes de salir y guardar. No hubo bonificaciones ni monedas offline.
+Las **256.271 monedas** de diferencia son el devengo normal de +200/min durante los **76.88 s** que duró el playtest final; no hubo compras ni reclamos en producción. El reto se reinició por el cambio de fecha UTC y el nuevo estado quedó guardado. La colección, las mejoras y las estadísticas no cambiaron.
 
-### Sesión 1
+- En el Play final: `almacen=SquishyMiniatura_Perfiles_v3`, `modo=DataStore`, `estado=listo`, `persiste=true`, 20/20, ingreso +200/min, 11/11 audio listos, botón `SONIDO ON`.
+- Se disparó solo una compra rechazada de `trampolin_mejor` ya poseído: el servidor devolvió `compra_rechazada`, el HUD mostró «Ya tienes esa mejora permanente.» y el cliente pasó a `Reproducciones=1`, `reject_1.IsPlaying=true`, `Cuenta_reject=1`. No modificó el perfil.
+- Tras salir, el candado de producción quedó `owner=""`, `expiresAt=0`.
+- **LogService final:** Server `history=1, errores=0, avisos=0`; Client `history=1, errores=0, avisos=0`. `get_console_output` mostró solo las dos líneas heredadas `[BattleMon] connector listo`. No hubo errores ni avisos de los scripts del prototipo.
+- La place se guardó en Roblox como **versión 9**; la copia local `SquishyMiniatura.rbxl` se descargó de esa versión. La experiencia sigue **PRIVATE**; no se tocó su visibilidad, no se publicó de nuevo ni se activó Robux o intercambio.
 
-- **Recogidas reales:** `cerdito_vainilla`, `dino_menta`, `gatito_limon`, `pulpito_uva`, `ranita_cielo` (4 comunes + 1 raro). Stats: 5 recogidas, 0 repeticiones; ingreso resultante **+9/min**.
-- **Reto:** `Caza dulce`, día `2026-12-29`, progreso **5/5**, `completado=true`. `ReclamarReto:FireServer()` pagó **+150** una vez; botón **ENTREGADO** y estado `premioReclamado=true`.
-- **Compras:** Trampolín mejor **−40** permanente, Acceso zona alta **−80** permanente, Pista de raro **−20** temporal. Total gastado **140**; ambos permanentes quedaron `ACTIVO`.
-- **Pista temporal:** el HUD mostró `PISTA ACTIVA · 12 s` con objetivo **Rey Mantequilla · Legendario**, botón `RENOVAR`; luego expiró y el servidor devolvió `pista=nil`. No reapareció en la sesión 2.
-- **Estado del guardado:** `bloqueosActivos=1`, TTL 60 s, renovación 20 s, `guardados=14`, `cargas=1`, `escrituraBloqueada=false`, `ultimoError=nil`.
-
-### Sesión 2
-
-- Cargó `modo=DataStore`, `estado=listo`, `persiste=true`, **cargas=1**, **bloqueosActivos=1**.
-- Restauró los **5 IDs exactos**, **37.338335 monedas**, ingreso **+9/min**, stats **5/0**, `trampolinMejor=true`, `accesoZonaAlta=true` y el reto `caza_dulce` con **5/5**, `completado=true`, `premioReclamado=true`. `pista=nil`.
-- **Autosave periódico:** sin salir ni comprar, el contador de guardados pasó de **0 a 1** y el sondeo mostró **46.560466 monedas** manteniendo +9/min y el resto del perfil.
-- **Avance extra:** la sesión siguiente cargó **6/20** con `osito_cacao`, **53.371973 monedas**, +10/min y stats 6/0, ya guardados al salir de la sesión 2.
-
-### Antitrampa y regresión en la sesión 2
-
-- `ReclamarReto:FireServer({completado=true, premio=999999})` estando ya reclamado no pagó de nuevo.
-- `Comprar:FireServer("producto_falso", -999999, 1)` no activó producto ni descontó monedas.
-- `Comprar:FireServer("acceso_zona_alta", 0, 0)` estando ya poseído no alteró upgrades ni saldo.
-- Las monedas solo subieron por el devengo normal; el servidor mantuvo 5/20 y los valores del perfil.
-- La aparición rotativa siguió activa (12/12 en HUD, 35 puntos), la tienda y el reto funcionaron con servidor autoritativo y no se añadieron Robux ni intercambio.
-
-### Comprobación extra y avance no controlado
-
-La tercera apertura de Play se hizo solo para comprobar el guardado de salida de la sesión 2 y ya cargó **6/20 y 53.371973 monedas**. Durante esa estancia el personaje local continuó moviéndose, rebotando en cojines y recolectando sin que este agente enviara teclado, mouse ni `character_navigation` en esa tanda. El servidor listaba **un solo jugador local**. No se determinó si fue interacción humana en el escritorio remoto o algún control residual.
-
-El perfil llegó a **13/20**, ingreso **+181/min**, stats **19/6**, incluyendo los 6 comunes, 3 raros, 3 épicos y el legendario **Rey Mantequilla**. El último sondeo en sesión fue **386.232089 monedas**, **16 guardados** y `ultimoError=nil`; al detener el Play, la lectura directa de DataStore devolvió **408.072000 monedas**, **13 IDs**, ambos upgrades y el reto reclamado. Se documenta como evidencia adicional del guardado real y de la jugabilidad, no como parte del conteo controlado de dos sesiones.
-
-## 5. Consola
-
-| Sesión | Resultado |
-|---|---|
-| Sesión 1 | **0 errores y 0 avisos de scripts del juego**. `get_console_output` mostró solo las dos líneas heredadas `[BattleMon] connector listo`. El sondeo final de `LogService` registró además **1 error `AssistantCommand`** causado por un comando de diagnóstico mío y **1 aviso del servicio** por cola de solicitudes de DataStore durante el sondeo. Se documentan aquí sin ocultarlos; no son fallos del prototipo. |
-| Sesión 2 | `LogService` en **Server** y **Client**: historial=1, **errores=0, avisos=0**; la única línea es `[BattleMon] connector listo`. `get_console_output` mostró solo BattleMon. |
-
-BattleMon es un plugin preexistente de Studio y no forma parte del prototipo. No se registraron errores de los scripts `Guardado`, `Coleccion`, `HUD` ni de los sistemas de la prueba 3.
-
-## 6. Evidencia
+## 6. Evidencia entregada
 
 | Archivo | Contenido |
 |---|---|
-| [01_experiencia_privada_publicada.png](evidencia/prueba4/01_experiencia_privada_publicada.png) | Diálogo de Studio: «SquishyMiniatura Dev está listo… Solo disponible para ti y tus colaboradores». Recorte sin overlays personales. |
-| [02_configuracion_api_studio.png](evidencia/prueba4/02_configuracion_api_studio.png) | Configuración de experiencia → Seguridad con «Activar el acceso de Studio a los servicios API» activado, antes de Guardar. |
-| [03_sesion1_reto_completado_data_store.jpg](evidencia/prueba4/03_sesion1_reto_completado_data_store.jpg) | Sesión 1: **5/20**, +9/min, **Caza dulce 5/5** con botón RECLAMAR, DataStore activo. |
-| [04_sesion1_progreso_mejoras_entregado.jpg](evidencia/prueba4/04_sesion1_progreso_mejoras_entregado.jpg) | Sesión 1: botón **ENTREGADO**, **Trampolín ACTIVO**, **Acceso zona alta ACTIVO**, **Pista activa 12 s** hacia Rey Mantequilla, 5/20, DataStore activo. |
-| [05_sesion2_progreso_restaurado.jpg](evidencia/prueba4/05_sesion2_progreso_restaurado.jpg) | Sesión 2 nueva: **5/20**, **37 monedas**, +9/min, ambos upgrades ACTIVO, reto **5/5 ENTREGADO**, DataStore activo y sin pista temporal. |
-| [06_sesion_extra_13_de_20.jpg](evidencia/prueba4/06_sesion_extra_13_de_20.jpg) | Avance adicional real: **13/20**, 317 monedas, +181/min, DataStore activo, upgrades activos, rarezas épica y legendaria completas. |
-| [07_modo_degradado_jugable_sin_guardado.jpg](evidencia/prueba4/07_modo_degradado_jugable_sin_guardado.jpg) | Prueba de candado ajeno: HUD **«! Guardado temporal: DataStore no disponible»** con sesión temporal jugable y colección temporal. |
-| [verificacion_prueba4.json](evidencia/prueba4/verificacion_prueba4.json) | Números antes/después, IDs, visibilidad, motivo de cada prueba, consola, límites y lecturas directas de DataStore. |
+| [prueba5_video_completo.mp4](evidencia/prueba5/prueba5_video_completo.mp4) | Video ensamblado de 23.71 s: cojines/raridades + tienda/reto + silencio, con audio AAC |
+| [prueba5_01_cojines_y_raridades.mp4](evidencia/prueba5/prueba5_01_cojines_y_raridades.mp4) | Clip A completo con audio |
+| [prueba5_02_tienda_y_recompensa.mp4](evidencia/prueba5/prueba5_02_tienda_y_recompensa.mp4) | Clip B: compra, rechazo, reclamo +150 |
+| [prueba5_03_silencio.mp4](evidencia/prueba5/prueba5_03_silencio.mp4) | Cambio del botón a SONIDO OFF; pista en silencio |
+| [01_recoger_comun_conejita_menta.jpg](evidencia/prueba5/01_recoger_comun_conejita_menta.jpg) | Popup común, HUD con SONIDO ON y DataStore activo |
+| [02_recoger_epico_dragon_turquesa.jpg](evidencia/prueba5/02_recoger_epico_dragon_turquesa.jpg) | Popup épico Dragón Turquesa |
+| [03_recoger_raro_dulce_fresa.jpg](evidencia/prueba5/03_recoger_raro_dulce_fresa.jpg) | Popup raro Dulce Fresa |
+| [04_comprar_pista_y_rechazo.jpg](evidencia/prueba5/04_comprar_pista_y_rechazo.jpg) | Pista activa, RENOVAR, HUD de rechazo y sonido ON |
+| [05_reclamar_reto_entregado.jpg](evidencia/prueba5/05_reclamar_reto_entregado.jpg) | Reto ENTREGADO, «Premio recibido +150» |
+| [06_silencio_activo.jpg](evidencia/prueba5/06_silencio_activo.jpg) | Botón del HUD en SONIDO OFF, reto entregado y DataStore activo |
+| [07_asset_manager_11_importados.png](evidencia/prueba5/07_asset_manager_11_importados.png) | Cola de importación con los 11 WAV y su estado verde |
+| [08_inventario_audio_ids.png](evidencia/prueba5/08_inventario_audio_ids.png) | Inventario de audio con los 11 IDs de Roblox |
+| [09_formas_de_onda.png](evidencia/prueba5/09_formas_de_onda.png) | Formas de onda de los 11 WAV originales |
+| [verificacion_prueba5.json](evidencia/prueba5/verificacion_prueba5.json) | Lista completa por sonido, IDs, estado operativo, límites, pruebas, contadores, hashes y límites de evidencia |
 
-Las capturas de escritorio se recortaron para excluir la barra de tareas y el overlay personal de soporte remoto. No se incluyen correos, cookies ni tokens.
+Código y fuentes: [`src/AudioSquishy.client.luau`](src/AudioSquishy.client.luau), [`src/SonidosCatalogo.luau`](src/SonidosCatalogo.luau), [`tools/audio/generate_asmr.py`](tools/audio/generate_asmr.py), [`tools/audio/record_loopback.py`](tools/audio/record_loopback.py), [`audio/asmr/`](audio/asmr/) y [`SquishyMiniatura.rbxl`](SquishyMiniatura.rbxl).
 
-## 7. Archivos modificados y límites
+## 7. Límites y notas honestas
 
-- **Nuevos en la prueba:** `tools/mcp_stdio_set.py` (reemplazo de `Source` por MCP oficial para los tres scripts), `evidencia/prueba4/` y este reporte. El reporte de la prueba 3 se conserva como [REPORTE_prueba3.md](REPORTE_prueba3.md).
-- **Modificados:** `src/Guardado.luau` (candad, lectura segura, diagnóstico), `src/Coleccion.server.luau` (sesión degradada, guardado condicionado, renovación), `src/HUD.client.luau` (mensajes de estado y marca neutra), `tools/build_prueba2_entorno.luau` (letrero de documentación) y `SquishyMiniatura.rbxl` (copia local descargada de la place en la nube con el código endurecido).
-- **No se tocaron** los datos de catálogo, puntos de aparición, precios ni reglas de rarezas de la prueba 3. La regresión es la misma economía más el guardado nuevo.
+1. **Moderación oficial:** no se obtuvo el literal `moderationState` de Roblox por falta de `asset:read` en MCP; los 11 assets cargan y reproducen y ninguno fue rechazado. El estado operativo uno por uno está en la tabla y en el JSON.
+2. **Video QA:** las recogidas del clip A se hicieron con teletransporte de QA del servidor para ser deterministas; la lógica de colisión, `otorgar`, reto, apariciones y sonido fue la real. No es parkour manual. El clip B usa `FireServer`, el mismo camino de los botones del HUD; no se afirma un clic físico del usuario en esos botones.
+3. **Silencio:** se probó con la tecla M real enviada por MCP; el botón tiene el mismo handler y se verificó visualmente su cambio a SONIDO OFF, pero no se hizo una prueba separada de clic físico sobre el botón. El clip corto de silencio no contiene un sonido audible antes de M; la prueba cuantitativa del bloqueo durante un evento está en los contadores.
+4. **Legendario:** el sonido del legendario se cubrió con un evento de servidor QA, no con una recogida física legendaria dentro del video principal.
+5. **Loopback:** la captura WASAPI de B tuvo un aviso de discontinuidad de buffer; la pista embebida del video de Roblox no tuvo warnings y es la fuente final.
+6. **Día UTC:** el reto pasó de Caza dulce (29) a Rebote total (30) a medianoche UTC durante la prueba. Se validó el reinicio y reclamo del nuevo reto en QA y el reinicio a 0/5 en producción.
+7. **Tiempo:** la actividad se pausó a pedido de Dani entre aproximadamente las 16:35 y las 18:12. Tiempo activo aproximado: **65–70 minutos**, excluyendo la pausa de 1 h 36 min. Inicio 15:56:36; cierre documental posterior a las 18:40.
 
-### Límites a tener presentes
-
-1. **No se confirmó una partida separada desde el celular.** Se entregaron los enlaces, pero la evidencia de persistencia controlada es Studio Play contra la experiencia privada real. El avance adicional observado no permite saber quién o qué lo produjo; solo que ese mismo perfil real se guardó.
-2. **El modo degradado** se validó con un propietario de candado ajeno real y el HUD correspondiente; no con un fallo de red espontáneo. El fallo de `SetAsync` con reintento y su aviso están implementados, no se forzó un error de escritura real.
-3. **Un jugador por servidor:** la vitrina física, las galletas y la pista mantienen ese supuesto de diseño. El candado es por `UserId` y el `Guardado` usa un estado de bloqueo global por instancia de servidor, suficiente para el alcance actual de un jugador.
-4. **Protección por TTL:** si un servidor muere de forma abrupta, el perfil queda protegido hasta que caduque el candado (60 s desde la última renovación). No hay reclamo administrativo fuera de banda.
-5. **Monedas y reloj:** el autosave congela el saldo al momento de guardar; el tiempo entre el último autosave y la salida lo persiste el guardado de `PlayerRemoving`. El reto usa la fecha UTC del servidor; no se probó cruzar medianoche en tiempo real.
-6. **Consola:** hubo 1 error de `AssistantCommand` y 1 aviso de cola de DataStore en la sesión 1 causados por mis propias consultas. Los scripts del juego no emitieron errores ni avisos en ninguna de las sesiones controladas.
-
-## 8. Tiempo y estado final
-
-- Inicio de la rama y trabajo de la prueba 4: **15:06:03**; cierre verificado en el remoto: **15:45:33**.
-- Publicación privada verificada: **15:09:40** aproximadamente.
-- DataStore real activado y primera carga: antes de **15:26**.
-- Endurecimiento subido a la nube y guardado v5: **15:29**.
-- Sesión 1: **15:29–15:33**. Sesión 2: **15:33–15:35**. Comprobación extra: **15:36–15:39**. Prueba degradada: **15:40–15:42**. Documentación y commit: **15:42–cierre**.
-- **Tiempo total:** **39.5 minutos** (unos **40 minutos** redondeados).
-- La experiencia permanece **privada**. No se activó ningún intercambio ni compra con Robux. Se espera indicación de Dani antes de cualquier publicación pública o nueva fase.
+La experiencia sigue privada. El set ASMR queda conectado, documentado como obra original y listo para que Dani lo escuche y dé indicaciones.

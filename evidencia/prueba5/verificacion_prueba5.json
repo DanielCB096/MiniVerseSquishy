@@ -1,0 +1,668 @@
+{
+  "prueba": 5,
+  "proyecto": "MiniVerseSquishy",
+  "fecha_local_inicio": "2026-12-29",
+  "zona_horaria": "America/Mexico_City",
+  "base_commit": "8b1f8b7",
+  "rama": "prueba-5-sonido-asmr",
+  "publicado_nuevamente": false,
+  "experiencia_sigue_privada": true,
+  "universe_id": 10797046397,
+  "root_place_id": 134002430007901,
+  "version_guardada_en_nube": 9,
+  "nota_concepto": "El archivo roblox-squishy-miniatura-concepto.md no estaba en el workspace; se tomaron el concepto y las 10 reglas ya aportados por Dani en la conversacion.",
+  "generacion_propia": {
+    "script": "tools/audio/generate_asmr.py",
+    "python": "3.14.7",
+    "numpy": "2.5.5",
+    "scipy_usado": false,
+    "dependencias_sintesis": "numpy y biblioteca estandar (wave, json, hashlib, math)",
+    "origen": "Síntesis original por código con numpy y la librería estándar de Python; sin samples, grabaciones, librerías comerciales ni licencias de terceros.",
+    "aviso_origen": "audio/asmr/ORIGEN.md",
+    "reproducible": true,
+    "determinismo": "Mismas semillas, dither TPDF determinista; manifiesto y WAV regenerados con SHA-256 identico.",
+    "formato": {
+      "contenedor": "WAV RIFF",
+      "codificacion": "PCM lineal con signo, little-endian",
+      "frecuencia_hz": 48000,
+      "canales": 1,
+      "profundidad_bits": 16,
+      "dither": "TPDF determinista una vez por archivo"
+    },
+    "ganancia": {
+      "unidad": "amplitud lineal 0..1 de AudioPlayer.Volume",
+      "pico_efectivo_estimado_dbfs": "pico_wav_dbfs + 20*log10(volumen_en_juego)",
+      "objetivo": "ASMR suave; todos los picos efectivos por debajo de -13 dBFS"
+    },
+    "resumen": {
+      "cantidad": 11,
+      "duracion_total_s": 5.15,
+      "bytes_totales_wav": 494884,
+      "pico_wav_max_dbfs": -5.0,
+      "pico_efectivo_max_dbfs": -14.371,
+      "duracion_max_s": 0.95,
+      "tamano_max_bytes": 91244
+    },
+    "fuentes_en_repo": "audio/asmr/*.wav + manifest.json + ORIGEN.md",
+    "nota_licencia": "Obra original del proyecto; sin samples, librerias comerciales, audios de Creator Store ni material sin licencia verificable."
+  },
+  "sonidos": [
+    {
+      "id": "squash_01",
+      "nombre": "Aplastar 01 · grave y húmedo",
+      "archivo_fuente": "audio/asmr/asmr_squash_01.wav",
+      "bytes": 23084,
+      "duracion_s": 0.24,
+      "sha256_wav": "a495854f6ee4d431b1185649891887d7897f31b2523f8f4a1d9460baa9e27d81",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -6.5,
+      "rms_wav_dbfs": -22.017,
+      "cresta_db": 15.517,
+      "volumen_en_juego": 0.3,
+      "pico_efectivo_estimado_dbfs": -16.958,
+      "sintesis": "Cuerpo senoidal grave con gliss descendente (145→58 Hz), segundo modo a 188 Hz, ruido filtrado 210–2300 Hz con cuatro micro-burbujas y blorp de silicona 305→110 Hz; fundido de 30 ms.",
+      "asset_id_roblox": 119453269513981,
+      "roblox_nombre_importado": "asmr_squash_01",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.24,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "squash_02",
+      "nombre": "Aplastar 02 · brillante",
+      "archivo_fuente": "audio/asmr/asmr_squash_02.wav",
+      "bytes": 21644,
+      "duracion_s": 0.225,
+      "sha256_wav": "e29c8d5267f41e3c5ed4dad16501d2eb0e6ef835560eaf5c2efe8c8ccb0d4d91",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -6.5,
+      "rms_wav_dbfs": -20.872,
+      "cresta_db": 14.372,
+      "volumen_en_juego": 0.3,
+      "pico_efectivo_estimado_dbfs": -16.958,
+      "sintesis": "Misma receta húmeda con tono 1.09×, duración 225 ms y semilla distinta; corpo 158→63 Hz, ruido 228–2507 Hz y cuatro pulsos de burbuja.",
+      "asset_id_roblox": 117896451939217,
+      "roblox_nombre_importado": "asmr_squash_02",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.225,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "squash_03",
+      "nombre": "Aplastar 03 · pastoso",
+      "archivo_fuente": "audio/asmr/asmr_squash_03.wav",
+      "bytes": 24524,
+      "duracion_s": 0.255,
+      "sha256_wav": "2350ab10c4ca1c8142407d6c25c5d7b4367bf2b9e1c544bbfcd5552d6f8361c2",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -6.5,
+      "rms_wav_dbfs": -22.725,
+      "cresta_db": 16.225,
+      "volumen_en_juego": 0.3,
+      "pico_efectivo_estimado_dbfs": -16.958,
+      "sintesis": "Misma receta con tono 0.92×, duración 255 ms y semilla distinta; corpo 133→53 Hz, ruido 193–2116 Hz y cola húmeda algo más larga.",
+      "asset_id_roblox": 72261186519795,
+      "roblox_nombre_importado": "asmr_squash_03",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.255,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "pop",
+      "nombre": "Soltar · pop ascendente",
+      "archivo_fuente": "audio/asmr/asmr_bounce_pop.wav",
+      "bytes": 21164,
+      "duracion_s": 0.22,
+      "sha256_wav": "735381f79d3b3ec84657dcc1b05da2e9dd9ffdaa2a10225c1c7e5dabcfaf3e15",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -7.001,
+      "rms_wav_dbfs": -18.23,
+      "cresta_db": 11.229,
+      "volumen_en_juego": 0.28,
+      "pico_efectivo_estimado_dbfs": -18.057,
+      "sintesis": "Senoidal con gliss exponencial ascendente 245→720 Hz en 115 ms, segundo parcial leve, envolvente de ataque 6 ms/decaimiento 52 ms y soplo filtrado 520–3200 Hz.",
+      "asset_id_roblox": 140662061203174,
+      "roblox_nombre_importado": "asmr_bounce_pop",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.22,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "collect_comun",
+      "nombre": "Recoger común · dos campanitas",
+      "archivo_fuente": "audio/asmr/asmr_collect_comun.wav",
+      "bytes": 34604,
+      "duracion_s": 0.36,
+      "sha256_wav": "ec16b62c1952e53a7527e5ae28b8c7ca5bf2eca1e4312ec8885af137e3c17929",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -6.5,
+      "rms_wav_dbfs": -18.017,
+      "cresta_db": 11.517,
+      "volumen_en_juego": 0.3,
+      "pico_efectivo_estimado_dbfs": -16.958,
+      "sintesis": "Dos campanitas aditivas G5→C6 con parciales inarmónicos suaves, brillo 0.18, decaimiento 150 ms y 85 ms entre notas; sin aire añadido.",
+      "asset_id_roblox": 91012791525984,
+      "roblox_nombre_importado": "asmr_collect_comun",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.36,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "collect_raro",
+      "nombre": "Recoger raro · tres campanitas",
+      "archivo_fuente": "audio/asmr/asmr_collect_raro.wav",
+      "bytes": 46124,
+      "duracion_s": 0.48,
+      "sha256_wav": "fa127c93f98a4065f3cf891ffffadeee8d027a0d22e70001e600dc4d9a1beb3b",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -6.0,
+      "rms_wav_dbfs": -17.963,
+      "cresta_db": 11.963,
+      "volumen_en_juego": 0.31,
+      "pico_efectivo_estimado_dbfs": -16.173,
+      "sintesis": "Tres campanitas G5→B5→D6, brillo 0.38 creciente, parciales superiores más presentes, decaimiento 190 ms y polvo de luz muy leve (0.012).",
+      "asset_id_roblox": 74062778447767,
+      "roblox_nombre_importado": "asmr_collect_raro",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.48,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "collect_epico",
+      "nombre": "Recoger épico · cuatro campanitas",
+      "archivo_fuente": "audio/asmr/asmr_collect_epico.wav",
+      "bytes": 59564,
+      "duracion_s": 0.62,
+      "sha256_wav": "df3002376740cdf59fa8a4c4f1bd24d4a9cd9000a3c7d389ee4846ff0def0e78",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -5.501,
+      "rms_wav_dbfs": -20.068,
+      "cresta_db": 14.567,
+      "volumen_en_juego": 0.32,
+      "pico_efectivo_estimado_dbfs": -15.398,
+      "sintesis": "Cuatro campanitas G5→C6→E6→G6, brillo base 0.62, más parciales altos y decaimiento 220 ms; polvo de luz 0.022.",
+      "asset_id_roblox": 132522157322654,
+      "roblox_nombre_importado": "asmr_collect_epico",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.62,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "collect_legendario",
+      "nombre": "Recoger legendario · cinco campanitas",
+      "archivo_fuente": "audio/asmr/asmr_collect_legendario.wav",
+      "bytes": 88364,
+      "duracion_s": 0.92,
+      "sha256_wav": "96996ee7616c5b53efff8cb0001aa15f98c90e27c7936888f53005cc3e752b2b",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -5.0,
+      "rms_wav_dbfs": -19.727,
+      "cresta_db": 14.726,
+      "volumen_en_juego": 0.34,
+      "pico_efectivo_estimado_dbfs": -14.371,
+      "sintesis": "Cinco campanitas G5→C6→E6→G6→C7, brillo base 0.86 y parciales superiores más audibles, decaimiento 260 ms, cola larga y polvo de luz 0.038.",
+      "asset_id_roblox": 127719972743388,
+      "roblox_nombre_importado": "asmr_collect_legendario",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.92,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "buy",
+      "nombre": "Comprar mejora · confirmación cálida",
+      "archivo_fuente": "audio/asmr/asmr_buy_mejora.wav",
+      "bytes": 52844,
+      "duracion_s": 0.55,
+      "sha256_wav": "4ec8419178e19dacf23347c1ff9f8d36bd817a7d86604e976eb515d9e061c867",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -6.5,
+      "rms_wav_dbfs": -18.666,
+      "cresta_db": 12.166,
+      "volumen_en_juego": 0.3,
+      "pico_efectivo_estimado_dbfs": -16.958,
+      "sintesis": "Tres campanitas graves-media C5→E5→G5 con brillo 0.30, decaimiento 215 ms, espaciado 75 ms y un tic sedoso a 1568 Hz de baja amplitud.",
+      "asset_id_roblox": 122112363815235,
+      "roblox_nombre_importado": "asmr_buy_mejora",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.55,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "claim",
+      "nombre": "Reclamar reto · recompensa",
+      "archivo_fuente": "audio/asmr/asmr_claim_reto.wav",
+      "bytes": 91244,
+      "duracion_s": 0.95,
+      "sha256_wav": "72385c87d87ad52166dde11598aa93f336710032c6fe90291f5b3f1a80becd47",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -5.501,
+      "rms_wav_dbfs": -18.074,
+      "cresta_db": 12.574,
+      "volumen_en_juego": 0.31,
+      "pico_efectivo_estimado_dbfs": -15.673,
+      "sintesis": "Arpegio C5→E5→G5→C6→E6 con campanitas brillo 0.50, decaimiento 285 ms, espaciado 80 ms, acorde final G5+C6 y cola de polvo de luz 0.030.",
+      "asset_id_roblox": 106151897380389,
+      "roblox_nombre_importado": "asmr_claim_reto",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.95,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    },
+    {
+      "id": "reject",
+      "nombre": "Rechazo · dos notas redondas",
+      "archivo_fuente": "audio/asmr/asmr_reject_suave.wav",
+      "bytes": 31724,
+      "duracion_s": 0.33,
+      "sha256_wav": "bba62bd1272a6bad2a4bef2acad109cee070f28aceff462fd783acfa3ad6ca8c",
+      "formato_wav": "PCM 16-bit mono 48 kHz",
+      "pico_wav_dbfs": -9.001,
+      "rms_wav_dbfs": -19.095,
+      "cresta_db": 10.094,
+      "volumen_en_juego": 0.25,
+      "pico_efectivo_estimado_dbfs": -21.042,
+      "sintesis": "Dos tonos redondos descendentes 355→286 Hz y 285→228 Hz, envolventes de 8 ms/50 ms, segundo armónico tenue, soplo mínimo y filtro pasa-bajos a 1900 Hz.",
+      "asset_id_roblox": 115871093904024,
+      "roblox_nombre_importado": "asmr_reject_suave",
+      "roblox_asset_type": "Audio",
+      "roblox_version": "v1",
+      "roblox_time_length_observado_s": 0.33,
+      "roblox_is_ready_observado": true,
+      "moderacion_estado_observado": "sin rechazo; cargado y reproducible en la experiencia privada",
+      "moderacion_fuente": "AudioPlayer.IsReady + TimeLength + reproduccion real; AssetManager v1 Audio importado con marca verde y acceso restringido al creador.",
+      "moderation_state_oficial": null
+    }
+  ],
+  "limites_roblox_audio": {
+    "fuente": "https://create.roblox.com/docs/audio/assets.md (last_updated 2026-12-18)",
+    "derechos": "Se deben tener los derechos legales del audio; el set es original sintetizado por codigo.",
+    "formatos": "Un solo track/stream en mp3, ogg, wav o flac.",
+    "tamano_maximo": "menos de 20 MB por archivo",
+    "duracion_maxima": "menos de 7 minutos por archivo",
+    "frecuencia_maxima": "48 kHz o menos",
+    "canales": "mono o stereo 2.0, 3.0, 5.1 surround",
+    "limite_importacion_mensual": "2000 audios gratis por 30 dias si la cuenta esta verificada con ID; 100 si no lo esta. No se consulto si la cuenta estaba verificada; se importaron 11.",
+    "relacion_con_el_set": "11 WAV mono 48 kHz, maximo 0.95 s y maximo 91244 bytes: muy por debajo de todos los limites."
+  },
+  "subida_roblox": {
+    "via": "Studio > Ventana > Gestor de recursos > Importar; 11 archivos WAV originales seleccionados y confirmados en Importar cola.",
+    "motivo_no_open_cloud": "MCP no tiene concedido asset:read ni asset:write; open_cloud_invoke devolvio Scope asset:read has not been granted. Se uso el importador oficial de Studio con la cuenta ya iniciada de Dani.",
+    "costo_robux": 0,
+    "intervencion_de_Dani": "Ninguna durante la importacion; no hubo captcha, 2FA ni permisos adicionales.",
+    "resultado": "11 recursos Audio v1 en inventario de Daniel_CB096; Asset Manager mostro los 11 con marca verde; inventario mostro nombre e ID de cada uno.",
+    "evidencia_importacion": "07_asset_manager_11_importados.png",
+    "evidencia_ids": "08_inventario_audio_ids.png",
+    "moderacion": {
+      "estado_oficial_moderation_state": "No consultable: asset:read no fue concedido en MCP. Creator Dashboard no mostro elementos en la sesion observada y el endpoint /assets/v1/assets/{id} respondio Invalid authentication data provided sin OAuth/API key.",
+      "estado_operativo_por_audio": "Los 11 assets cargaron en AudioPlayer con IsReady=true y TimeLength coincidente con el WAV; se reprodujeron con audio real en la experiencia privada. Ningun audio fue rechazado.",
+      "rechazos": [],
+      "pendientes_observados": []
+    }
+  },
+  "arquitectura_juego": {
+    "cliente_reproductor": "src/AudioSquishy.client.luau",
+    "catalogo_datos": "src/SonidosCatalogo.luau",
+    "objetos_audio": "11 AudioPlayer (3 variantes de squash, 8 sonidos unicos) -> Wire -> AudioDeviceOutput local. API modular nueva; no se uso Sound.",
+    "eventos_servidor_a_cliente": {
+      "avisoRecogida": "rareza decide collect_comun/collect_raro/collect_epico/collect_legendario",
+      "resultadoCompra": "ok=true => buy; ok=false => reject",
+      "avisoReto": "tipo=premio => claim; tipo=rechazado => reject",
+      "SonidoCojin": "Nuevo RemoteEvent: servidor envia pisar/soltar solo al ocupante del cojin en cada transicion real."
+    },
+    "seguridad": "El cliente no emite sonidos a otros clientes. SonidoCojin no tiene OnServerEvent; SquishyPlatform lo dispara solo al dueno del personaje. El resto reutiliza eventos autoritativos existentes. El cliente solo escucha y reproduce localmente; un cliente malicioso solo podria afectar su propio audio.",
+    "variacion": "Squash elige una de 3 variantes y velocidad aleatoria 0.92..1.08; pop 0.97..1.03; campanitas 0.995..1.005; compra 0.995..1.005; claim/reject velocidad fija.",
+    "volumen": "AudioPlayer.Volume 0.25..0.34; ningun sonido supera 0.34. Picos efectivos estimados -21.04..-14.37 dBFS. En clips reales el pico maximo medido fue -18.3 dBFS y no hubo clipping.",
+    "silencio_control": "Boton BotonSonido en panel HUD (SONIDO ON/OFF) y tecla M. HUD escribe atributo local SonidoSilenciado; AudioSquishy lee el atributo, detiene todo audio activo y bloquea reproducciones futuras."
+  },
+  "prueba_qa_aislada": {
+    "almacen": "SquishyMiniatura_QA_Audio_20261229_1625",
+    "aislamiento": "Atributo temporal Workspace.AlmacenPruebaAudio solo en Studio; se retiro antes de guardar. Sin atributo y fuera de Studio se usa SquishyMiniatura_Perfiles_v3.",
+    "perfil_final_QA": {
+      "owned": 12,
+      "coins": 549.74,
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true
+      },
+      "stats": {
+        "recogidas": 17,
+        "repeticiones": 5
+      },
+      "daily": {
+        "dia": "2026-12-30",
+        "retoId": "rebote_total",
+        "progreso": 5,
+        "meta": 5,
+        "premioReclamado": true
+      },
+      "updatedAt": 1798590517
+    },
+    "por_que_QA": "El perfil real ya tenia todo comprado y el reto reclamado; QA permitio ejercitar compra y reclamo reales sin tocar el progreso de Dani."
+  },
+  "clip_A_cojines_y_raridades": {
+    "archivo_final": "prueba5_01_cojines_y_raridades.mp4",
+    "duracion_final_s": 15.466667,
+    "resolucion": "1728x800",
+    "eventos_servidor_a_cliente_reales_en_el_raw": {
+      "EventosServidor": 11,
+      "Reproducciones": 11,
+      "por_grupo": {
+        "collect_comun": 4,
+        "collect_raro": 2,
+        "collect_epico": 1,
+        "squash": 2,
+        "pop": 2
+      }
+    },
+    "contenido": [
+      "Aviso y sonido de recogida comun con Conejita Menta sobre cojin.",
+      "Squash y pop al pisar/soltar cojin_limon con Trampolin mejor.",
+      "Recogida epica Dragon Turquesa con brillo y sonido epico.",
+      "Recogida rara Dulce Fresa.",
+      "Recogidas comunes de Florcita Rosa, Nube Lavanda y Cerdito Vainilla.",
+      "La coleccion QA subio de 8 a 12; stats de 9/1 a 16/4."
+    ],
+    "metodo": "Recogidas ejecutadas por el servidor real mediante teletransporte de QA a los puntos activos; Heartbeat, tocaModelo, otorgar, AvisoRecogida y motor de apariciones son los reales. El teletransporte fue fixture de prueba, no juego manual.",
+    "audio_medido": {
+      "pico_dbfs": -18.3,
+      "media_volumen_dbf": -37.9,
+      "integrada_lufs": -30.9,
+      "stream": "AAC estereo 48 kHz"
+    }
+  },
+  "clip_B_tienda_reto_y_silencio": {
+    "archivo_final_tienda": "prueba5_02_tienda_y_recompensa.mp4",
+    "duracion_final_s": 5.233333,
+    "acciones": [
+      "Comprar:FireServer(pista_raro): exito, -20 monedas, HUD Pista activada, sonido buy.",
+      "Comprar:FireServer(trampolin_mejor) ya poseido: rechazo ya_comprado, HUD Ya tienes esa mejora permanente, sonido reject.",
+      "ReclamarReto:FireServer(): exito, +150 monedas, HUD Premio recibido +150 y boton ENTREGADO, sonido claim."
+    ],
+    "silencio": {
+      "metodo": "Tecla M enviada por input real de MCP al cliente.",
+      "antes_de_M": {
+        "EventosServidor": 3,
+        "Reproducciones": 3,
+        "boton": "SONIDO ON",
+        "SonidoSilenciado": false
+      },
+      "despues_de_M": {
+        "boton": "SONIDO OFF",
+        "SonidoSilenciado": true,
+        "SquishyAudioLocal_Silenciado": true
+      },
+      "evento_mientras_silenciado": {
+        "accion": "Comprar trampolin_mejor otra vez",
+        "EventosServidor_antes": 3,
+        "EventosServidor_despues": 4,
+        "Reproducciones_antes": 3,
+        "Reproducciones_despues": 3,
+        "reject_1_IsPlaying": false,
+        "HUD": "Ya tienes esa mejora permanente."
+      },
+      "despues_de_reactivar_con_M": {
+        "boton": "SONIDO ON",
+        "SonidoSilenciado": false,
+        "evento": "otra compra rechazada",
+        "EventosServidor_antes": 4,
+        "EventosServidor_despues": 5,
+        "Reproducciones_antes": 3,
+        "Reproducciones_despues": 4,
+        "reject_1_IsPlaying": true,
+        "Cuenta_reject": 2
+      }
+    },
+    "archivo_final_silencio": "prueba5_03_silencio.mp4",
+    "duracion_silencio_s": 2.966666,
+    "audio_medido_tienda": {
+      "pico_dbfs": -18.5,
+      "media_volumen_dbf": -36.4,
+      "integrada_lufs": -30.3,
+      "stream": "AAC estereo 48 kHz"
+    },
+    "audio_medido_silencio": {
+      "media_volumen_dbf": -91.0,
+      "pico_dbfs": -91.0,
+      "nota": "Pista digital casi silenciosa; ningun sonido del juego se reprodujo durante el evento silenciado."
+    },
+    "captura_silencio": "06_silencio_activo.jpg"
+  },
+  "video_completo": {
+    "archivo": "prueba5_video_completo.mp4",
+    "duracion_s": 23.709375,
+    "resolucion": "1728x800",
+    "video": "H.264 yuv420p",
+    "audio": "AAC estereo 48 kHz",
+    "media_volumen_dbf": -38.1,
+    "pico_dbfs": -18.3,
+    "integrada_lufs": -30.7
+  },
+  "cobertura_adicional_legendario": {
+    "prueba": "En la sesion QA previa se emitio desde el servidor un AvisoRecogida de prueba con rareza Legendario (Rey Mantequilla).",
+    "resultado": "Cuenta_collect_legendario=1, popup Legendario mostrado, asset collect_legendario_1 cargado IsReady=true TimeLength0.920. No altero el perfil (owned y monedas no cambiaron por este evento).",
+    "nota": "Fue una prueba de cobertura por evento de servidor, no una recogida fisica legendaria del video principal."
+  },
+  "regresion_produccion": {
+    "almacen": "SquishyMiniatura_Perfiles_v3",
+    "perfil_antes_de_la_prueba": {
+      "coins": 1856.791,
+      "owned": 20,
+      "stats": {
+        "recogidas": 74,
+        "repeticiones": 54
+      },
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true
+      },
+      "daily": {
+        "dia": "2026-12-29",
+        "retoId": "caza_dulce",
+        "progreso": 5,
+        "reclamado": true
+      },
+      "updatedAt": 1798581333
+    },
+    "perfil_despues_de_la_prueba": {
+      "coins": 2113.062,
+      "owned": 20,
+      "stats": {
+        "recogidas": 74,
+        "repeticiones": 54
+      },
+      "upgrades": {
+        "trampolinMejor": true,
+        "accesoZonaAlta": true
+      },
+      "daily": {
+        "dia": "2026-12-30",
+        "retoId": "rebote_total",
+        "progreso": 0,
+        "meta": 5,
+        "completado": false,
+        "premioReclamado": false
+      },
+      "updatedAt": 1798590732
+    },
+    "interpretacion": "owned, stats y upgrades intactos. Las monedas subieron 256.2710 por devengo normal de 200/min durante 76.88 s de prueba. El reto se reinicio por cambio de fecha UTC a 2026-12-30 y se guardo el nuevo estado 0/5. No se hizo compra ni reclamo en produccion.",
+    "lock_final": {
+      "owner": "",
+      "expiresAt": 0
+    },
+    "atributo_QA_final": null,
+    "play_final": {
+      "almacen_observado": "SquishyMiniatura_Perfiles_v3",
+      "modo": "DataStore",
+      "estado": "listo",
+      "persisteEntreReinicios": true,
+      "owned": 20,
+      "ingresoPorMinuto": 200,
+      "audio_players": 11,
+      "audio_ready": 11,
+      "HUDguardado": "● Guardado: DataStore activo",
+      "boton_sonido": "SONIDO ON"
+    },
+    "sonido_en_produccion": {
+      "evento": "compra_rechazada",
+      "motivo": "trampolin_mejor ya poseido",
+      "reproducciones": 1,
+      "reject_1_IsPlaying": true,
+      "Cuenta_reject": 1,
+      "cambio_al_perfil": "ninguno"
+    }
+  },
+  "consola_final_produccion": {
+    "LogService_servidor": {
+      "history": 1,
+      "errores": 0,
+      "avisos": 0
+    },
+    "LogService_cliente": {
+      "history": 1,
+      "errores": 0,
+      "avisos": 0
+    },
+    "get_console_output": [
+      "[BattleMon] connector listo",
+      "[BattleMon] connector listo"
+    ],
+    "nota": "BattleMon es plugin preexistente. No hubo errores ni avisos de scripts del juego."
+  },
+  "loopback_altavoz": {
+    "herramienta": "tools/audio/record_loopback.py con soundcard WASAPI sobre Altavoces Realtek; captura la salida real del sistema.",
+    "clipA": {
+      "duracion_s": 50.0,
+      "pico_dbfs": -18.383,
+      "rms_dbfs": -43.015,
+      "porcentaje_muestras_sobre_menos60dbfs": 7.377
+    },
+    "clipB": {
+      "duracion_s": 40.0,
+      "pico_dbfs": -18.569,
+      "rms_dbfs": -45.276,
+      "porcentaje_muestras_sobre_menos60dbfs": 4.187,
+      "aviso": "soundcard emitio un aviso de discontinuidad de buffer en esta captura; la pista embebida de Roblox no tuvo warning y es la usada en el video final."
+    },
+    "proposito": "Confirmar que el audio se oia en el altavoz real y no solo existia en una pista silenciosa."
+  },
+  "archivos_evidencia": [
+    {
+      "archivo": "01_recoger_comun_conejita_menta.jpg",
+      "bytes": 91434,
+      "sha256": "d30559b7eb7a08621204db0e4043cf66724bf85fbbea547651bdfe2b4d8e99c2"
+    },
+    {
+      "archivo": "02_recoger_epico_dragon_turquesa.jpg",
+      "bytes": 87477,
+      "sha256": "8d05657f094b2f787b50356fd4fc9b8a98e321bad1220ea8d332458985a0f055"
+    },
+    {
+      "archivo": "03_recoger_raro_dulce_fresa.jpg",
+      "bytes": 83821,
+      "sha256": "ba98e41654c332abdbcfb20487e4d49eca6160e4d8af182abfd4c7f7b94ae273"
+    },
+    {
+      "archivo": "04_comprar_pista_y_rechazo.jpg",
+      "bytes": 90181,
+      "sha256": "bb5f757605e0545524d1e27acc8ee7da9b5534dfec2972a5589ecdbd6cf34582"
+    },
+    {
+      "archivo": "05_reclamar_reto_entregado.jpg",
+      "bytes": 90025,
+      "sha256": "8c070af1eb853cbea7e3486378eb1c36316570784d7628e9173186a9bb0bb631"
+    },
+    {
+      "archivo": "06_silencio_activo.jpg",
+      "bytes": 406774,
+      "sha256": "5689343b2468d7b9ac985b56ca17b87fb016924beda937656a4af107a320c3f6"
+    },
+    {
+      "archivo": "07_asset_manager_11_importados.png",
+      "bytes": 80998,
+      "sha256": "414285677ccbe2c79ad3c4054f78d7aca4ef3b99ead8f18e89e873b176b33cb0"
+    },
+    {
+      "archivo": "08_inventario_audio_ids.png",
+      "bytes": 212360,
+      "sha256": "c1cc98da57b2de8f012d2e9925b46d4c8ea0e42ee4a73fb9ca82081f172565a0"
+    },
+    {
+      "archivo": "09_formas_de_onda.png",
+      "bytes": 52443,
+      "sha256": "ecbdc9e4967be8c19cedc441da69c563cbf798426cbad440e525873e0fb09074"
+    },
+    {
+      "archivo": "prueba5_01_cojines_y_raridades.mp4",
+      "bytes": 4045228,
+      "sha256": "b7559bdd2056767eca578842a396f4936d39b4387fcce434541233794f4b4faa"
+    },
+    {
+      "archivo": "prueba5_02_tienda_y_recompensa.mp4",
+      "bytes": 496008,
+      "sha256": "9ad6750a9891acf5fd6d8ec9916f5938d4dc28f371bd8aabac6347562e4dd87f"
+    },
+    {
+      "archivo": "prueba5_03_silencio.mp4",
+      "bytes": 342444,
+      "sha256": "b6b916afd9e67739afbf8b5419141f24f4094ec76d0d17e8539fbd2dee7930c1"
+    },
+    {
+      "archivo": "prueba5_video_completo.mp4",
+      "bytes": 4881004,
+      "sha256": "4eaf4366622c777ef4cd85a2115a82b59b9f54638065ec402b9b1c9c7a65aaaf"
+    }
+  ],
+  "hashes_clave": {
+    "manifest_json_sha256": "54dc4d8861cd2480fe48e494bb1474313cabb49aa64993cca57b973ca357bda4",
+    "generador_sha256": "f064a031e826b54786d51b73ff61621e4ffcf74eb8eb1bd311d378de04d26e05"
+  },
+  "limites": [
+    "El estado oficial moderationState de Roblox no fue consultable porque asset:read no esta concedido en MCP; se documento el estado operativo real de cada asset (carga, duracion, reproduccion y ausencia de rechazo).",
+    "Las recogidas del clip A usaron teletransporte de QA del servidor para ser deterministas; la logica de colision, otorgar, reto, aparicion y sonido del servidor fue la real. No fue parkour manual.",
+    "Las compras y el reclamo del clip B se enviaron con RemoteEvent:FireServer desde el cliente, el mismo camino del boton del HUD; el servidor valido precios, saldo y estado.",
+    "El boton de silencio tiene el mismo handler que la tecla M; la prueba de estado y audio se hizo con la tecla M fisica por MCP. No se hizo una prueba separada de clic fisico sobre el boton.",
+    "Un cojin con Trampolin mejor puede generar varios pares squash/pop seguidos mientras el personaje rebota; se mantuvieron volúmenes suaves y tres variantes de squash con velocidad aleatoria.",
+    "El clip de silencio no hace oir un sonido antes de M; la prueba cuantitativa de que el evento servidor no reprodujo audio mientras estaba silenciado esta en los contadores.",
+    "El reto cambio de Caza dulce a Rebote total al cruzar la medianoche UTC durante la prueba; se valido el reinicio diario en QA y produccion.",
+    "La actividad se pauso a solicitud de Dani y el tiempo activo aproximado fue de 65 minutos, excluyendo la pausa de 1 h 36 min."
+  ]
+}

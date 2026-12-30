@@ -5,12 +5,32 @@
 
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local root = workspace:WaitForChild("SquishyMiniatura")
 local squishyFolder = root:WaitForChild("Squishys")
 local eventos = ServerStorage:WaitForChild("SquishyEventos")
 local cojinPisado = eventos:WaitForChild("CojinPisado") :: BindableEvent
+local dataFolder = ReplicatedStorage:WaitForChild("SquishyMiniatura")
+
+local function obtenerRemote(nombre)
+	local existing = dataFolder:FindFirstChild(nombre)
+	if existing and existing:IsA("RemoteEvent") then
+		return existing
+	end
+	if existing then
+		existing:Destroy()
+	end
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = nombre
+	remote.Parent = dataFolder
+	return remote
+end
+
+-- El servidor es la única autoridad del evento de cojín. Solo el ocupante
+-- recibe "pisar"/"soltar"; este RemoteEvent no tiene OnServerEvent.
+local sonidoCojin = obtenerRemote("SonidoCojin")
 
 local platforms = {}
 
@@ -41,6 +61,7 @@ for _, model in ipairs(squishyFolder:GetChildren()) do
 				velocityY = 0,
 				velocityXZ = 0,
 				occupied = false,
+				occupant = nil,
 				pressCount = 0,
 				releaseCount = 0,
 				launchAt = nil,
@@ -118,9 +139,11 @@ RunService.Heartbeat:Connect(function(deltaTime)
 			if occupied then
 				state.pressCount += 1
 				state.model:SetAttribute("PulsosPresion", state.pressCount)
+				state.occupant = standingPlayer
 				-- Evento interno servidor->servidor para el reto diario "pisar cojines".
 				if standingPlayer then
 					cojinPisado:Fire(standingPlayer, state.model.Name)
+					sonidoCojin:FireClient(standingPlayer, "pisar")
 					-- Mejora de tienda: solo el atributo del servidor decide si hay impulso.
 					if standingPlayer:GetAttribute("TrampolinMejor") == true then
 						state.launchAt = os.clock() + 0.15
@@ -133,6 +156,11 @@ RunService.Heartbeat:Connect(function(deltaTime)
 			else
 				state.releaseCount += 1
 				state.model:SetAttribute("PulsosLiberacion", state.releaseCount)
+				local occupant = state.occupant
+				state.occupant = nil
+				if occupant and occupant.Parent ~= nil then
+					sonidoCojin:FireClient(occupant, "soltar")
+				end
 				state.launchAt = nil
 				state.launchUserId = nil
 			end
